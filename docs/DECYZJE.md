@@ -60,3 +60,55 @@ Dziennik ważnych decyzji, żeby nie trzymać ich w głowie ani w historii czatu
 ## Repozytorium
 
 Od 2026-12-05 projekt jest rozwijany w `NatAmilove/Claude-ADHD-app`. Wcześniejsza wersja leży na gałęzi `claude/new-session-l0ypzg` w repozytorium `NatAmilove/Nat`.
+
+## 2026-12-05 · Koncepcja: platforma modułowa (do przemyślenia, nic nie jest jeszcze budowane)
+
+**Idea właścicielki:** „każdy mózg myśli inaczej”. Darmowy trzon i moduły, które użytkownik sam włącza i wyłącza. Część modułów darmowa, część płatna, jak w ManageWP (GoDaddy). Dla siebie właścicielka nie chce pasków postępu (presja), ale chce sympatycznego zwierzaka w stylu tamagotchi oraz śledzenia nawyków.
+
+### Trzon i moduły
+
+- **Trzon** (zawsze włączony, darmowy): Skrzynka, Dzisiaj, kroki, „Zacznij teraz”, synchronizacja. Podstawowe odciążenie głowy nie trafia za płatność.
+- **Moduły** (włączane w ustawieniach, wyłączony znika z menu i z ekranu Dzisiaj):
+  - Nawyki
+  - Towarzysz (zwierzak)
+  - Liczby i postęp (paski, procenty, statystyki, serie)
+  - Praca i projekty (z najlepszymi elementami aplikacji „Dzionek”: minutnik 25/5, szablony, kalendarz tygodnia, tagi)
+  - Dom, Gotowanie i zakupy, Odpoczynek
+- **Pierwsze uruchomienie:** pytanie „Co Cię motywuje?” → *spokój, bez liczb* / *lubię widzieć postęp* / *lubię grę i nagrody*. Ustawia domyślne moduły, potem wszystko można zmienić.
+- **Technicznie:** system modułów warto wbudować wcześnie (tanio teraz, drogo później). Ustawienia modułów synchronizowane z kontem. Pole `users.plan` w bazie już istnieje.
+
+### Towarzysz (zwierzak) – wersja przyjazna dla ADHD
+
+- Nigdy nie umiera, nie choruje i nie smutnieje z powodu zaniedbania. Po przerwie po prostu cieszy się z powrotu, bez wyrzutów.
+- Reaguje na małe rzeczy: zrobiony krok, szklankę wody, także odpoczynek (zwierzak też drzemie).
+- Może rosnąć i się zmieniać (sztuczki, akcesoria, otoczenie), ale nigdy się nie cofa.
+- Naturalne miejsce na monetyzację bez presji: wybór zwierzaka, ubranka, wystrój kącika.
+
+### Nawyki
+
+- Odhaczanie jednym kliknięciem (np. woda: „+1 szklanka”).
+- Elastyczne cele („3 razy w tygodniu” zamiast „codziennie”).
+- Domyślnie bez serii dni z rzędu. Zamiast tego łagodne „w tym tygodniu: 4 spacery”. Serie tylko po włączeniu modułu „Liczby i postęp”.
+- Przypomnienia: opcjonalnie, w przyszłości.
+
+### Monetyzacja (na później)
+
+- Na start najprościej: darmowa wersja + jeden plan płatny („Plus”). Moduły kupowane pojedynczo dopiero później (komplikuje płatności, VAT w UE, rozliczenia).
+- Płatności przez stronę (Stripe / Przelewy24) zamiast sklepów z aplikacjami (prowizja 15–30%).
+- Przed pierwszą płatnością: regulamin, polityka prywatności, faktury i VAT, ostrożny język marketingu (bez obietnic „leczniczych”).
+
+### Proponowana kolejność (po decyzji właścicielki)
+
+1. System modułów + ekran „Moje moduły” (bez płatności).
+2. Nawyki.
+3. Towarzysz (zwierzak).
+4. Praca (z Dzionka), potem Dom i Gotowanie.
+5. Płatności – dopiero po testach z kilkoma osobami.
+
+### Otwarte pytania
+
+- [ ] Zwierzak: konkretne zwierzę lub styl (kot, pies, lis, coś fantastycznego, roślinka jak Kiełek)? Jeden czy do wyboru?
+- [ ] Pierwsze 3–4 nawyki właścicielki (określą sposób odhaczania: liczenie czy tak/nie).
+- [ ] Grupa docelowa: dorośli z ADHD i przeciążone głowy czy szerzej?
+- [ ] Płatności: jeden plan „Plus” czy dokupowanie modułów pojedynczo?
+- [ ] Aplikacja „Dzionek”: przenieść zapisane w niej zadania (eksport/import)?
