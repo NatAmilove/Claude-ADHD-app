@@ -30,21 +30,48 @@ easy.mbaw.eu/api/config.php   ← dane do bazy – tworzysz raz, ręcznie, tylko
 
 W panelu utwórz **osobne konto FTP z dostępem tylko do katalogu subdomeny** z kroku 1. Dzięki temu automatyczne wdrożenie nie dotknie innych stron na hostingu. Zapisz serwer FTP, login i hasło.
 
-## 4. Sekrety w GitHubie
+## 4. Sekrety w GitHubie (krok po kroku)
 
-W repozytorium otwórz **Settings → Secrets and variables → Actions → New repository secret** i dodaj:
+Sekrety to bezpieczny „sejf” GitHuba. Po zapisaniu nikt, łącznie z Tobą i Claude, nie zobaczy wartości. GitHub użyje ich tylko podczas wysyłania plików na serwer.
 
-| Nazwa | Wartość |
-|---|---|
-| `FTP_SERVER` | adres serwera FTP z panelu LH.pl |
-| `FTP_USERNAME` | login konta FTP z kroku 3 |
-| `FTP_PASSWORD` | hasło konta FTP |
-| `FTP_DIR` | `/` jeśli konto FTP prowadzi prosto do katalogu subdomeny. W innym przypadku ścieżka do niego zakończona `/`, np. `/easy.mbaw.eu/` |
+**Przygotuj z panelu LH.pl (krok 3) cztery rzeczy:**
+
+| Co | Gdzie to znaleźć | Uwagi |
+|---|---|---|
+| Adres serwera FTP | panel LH.pl → konta FTP → dane konta / „dane do połączenia” | sam adres, **bez** `ftp://` i bez `/` na końcu |
+| Login FTP | tamże | dokładnie tak, jak w panelu (czasem z `@` albo prefiksem) |
+| Hasło FTP | ustawiłaś przy tworzeniu konta | możesz je zmienić w panelu, jeśli nie pamiętasz |
+| Katalog | katalog, do którego ma dostęp konto FTP | patrz „FTP_DIR” niżej |
+
+**Dodawanie sekretów:**
+
+1. Zaloguj się na github.com i otwórz: https://github.com/NatAmilove/Claude-ADHD-app/settings/secrets/actions
+   (albo: repozytorium → zakładka **Settings** u góry → w menu po lewej **Secrets and variables** → **Actions**).
+2. Kliknij zielony przycisk **New repository secret**.
+3. W polu **Name** wpisz `FTP_SERVER`, w polu **Secret** wklej adres serwera FTP. Kliknij **Add secret**.
+4. Powtórz punkty 2–3 dla pozostałych:
+   - `FTP_USERNAME`: login FTP,
+   - `FTP_PASSWORD`: hasło FTP,
+   - `FTP_DIR`: patrz niżej.
+5. Na liście powinny być 4 pozycje: `FTP_DIR`, `FTP_PASSWORD`, `FTP_SERVER`, `FTP_USERNAME`.
+
+Nazwy wpisuj **dokładnie tak**: wielkimi literami, z podkreślnikiem, bez spacji. Pilnuj, żeby przy wklejaniu wartości nie doszła spacja na początku ani na końcu.
+
+**Jaką wartość wpisać w `FTP_DIR`:**
+
+- Jeśli konto FTP z kroku 3 ma ustawiony katalog subdomeny (np. `/easy.mbaw.eu`), to po zalogowaniu „jesteś już w środku”. Wpisz wtedy samo: `/`
+- Jeśli używasz głównego konta FTP hostingu, wpisz ścieżkę do katalogu subdomeny **z ukośnikiem na końcu**, np. `/easy.mbaw.eu/`. Dokładną ścieżkę zobaczysz w panelu przy ustawieniach subdomeny (krok 1).
+
+Pomyłkę w sekrecie poprawisz, klikając ołówek przy jego nazwie (**Update**) i wpisując wartość od nowa.
 
 ## 5. Pierwsze wdrożenie
 
-1. W repozytorium otwórz **Actions → „Testy i wdrożenie” → Run workflow**. Każda zmiana na `main` też uruchamia wdrożenie.
-2. Poczekaj na zielony znaczek (1–3 minuty).
+1. Otwórz https://github.com/NatAmilove/Claude-ADHD-app/actions
+2. Po lewej kliknij **Testy i wdrożenie**, potem po prawej **Run workflow** → zielony **Run workflow**.
+3. Po kilku sekundach pojawi się nowy wiersz z żółtym kółkiem. Poczekaj 1–3 minuty na **zielony znaczek ✓**.
+4. Czerwony ✗ oznacza błąd: kliknij wiersz, potem **build-deploy** i krok oznaczony na czerwono. Skopiuj komunikat i wyślij go Claude. Hasła nie pojawią się w komunikacie, GitHub je ukrywa.
+
+Od teraz każda zmiana na `main` sama uruchamia wdrożenie.
 
 Jeśli wysyłka FTP się nie powiedzie z błędem połączenia lub TLS, w pliku `.github/workflows/deploy.yml` zmień `protocol: ftps` na `protocol: ftp` albo daj mi znać, a poprawię to.
 
