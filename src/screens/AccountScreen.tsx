@@ -1,0 +1,232 @@
+import { useState } from 'react';
+import { goBack } from '../lib/router';
+import { useStore } from '../store/StoreContext';
+import { useSync, type SyncStatus } from '../sync/SyncContext';
+import { Icon } from '../components/Icon';
+
+const STATUS_TEXT: Record<SyncStatus, string> = {
+  off: 'Synchronizacja niedostępna w tej wersji.',
+  idle: 'Zapisane na tym urządzeniu.',
+  syncing: 'Synchronizuję…',
+  ok: 'Zsynchronizowane.',
+  offline: 'Brak internetu – zmiany są zapisane na urządzeniu i wyślą się same.',
+  error: 'Nie udało się zsynchronizować.',
+};
+
+export function AccountScreen() {
+  const sync = useSync();
+  return (
+    <main className="screen">
+      <div className="top-bar">
+        <button className="icon-btn" aria-label="Wróć" onClick={() => goBack()}>
+          <Icon name="back" />
+        </button>
+      </div>
+      <header className="screen-head">
+        <p className="eyebrow">Konto i synchronizacja</p>
+        <h1>{sync.loggedIn ? 'Twoje konto' : 'Te same sprawy wszędzie'}</h1>
+      </header>
+      {!sync.available ? (
+        <p className="note">
+          To jest wersja podglądowa – dane zapisują się tylko na tym urządzeniu. Synchronizacja działa w wersji na
+          serwerze.
+        </p>
+      ) : sync.loggedIn ? (
+        <AccountPanel />
+      ) : (
+        <AuthForm />
+      )}
+      <BackupBox />
+    </main>
+  );
+}
+
+function AuthForm() {
+  const sync = useSync();
+  const [mode, setMode] = useState<'login' | 'register'>(sync.session?.email ? 'login' : 'login');
+  const [email, setEmail] = useState(sync.session?.email ?? '');
+  const [password, setPassword] = useState('');
+  const [invite, setInvite] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | undefined>(sync.error);
+
+  const submit = async () => {
+    setBusy(true);
+    setErr(undefined);
+    try {
+      if (mode === 'login') await sync.login(email, password);
+      else await sync.register(email, password, invite);
+      goBack();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Coś poszło nie tak.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      className="auth-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <p className="muted">
+        Zaloguj się, żeby mieć te same sprawy na telefonie i komputerze. Aplikacja dalej działa bez internetu – zmiany
+        wyślą się, gdy połączenie wróci.
+      </p>
+      <div className="chips" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'login'}
+          className={`chip${mode === 'login' ? ' selected' : ''}`}
+          onClick={() => setMode('login')}
+        >
+          Mam konto
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'register'}
+          className={`chip${mode === 'register' ? ' selected' : ''}`}
+          onClick={() => setMode('register')}
+        >
+          Załóż konto
+        </button>
+      </div>
+      <label className="field">
+        <span className="field-label">E-mail</span>
+        <input className="text-input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      </label>
+      <label className="field">
+        <span className="field-label">Hasło{mode === 'register' ? ' (min. 8 znaków)' : ''}</span>
+        <input
+          className="text-input"
+          type="password"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          required
+          minLength={mode === 'register' ? 8 : undefined}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </label>
+      {mode === 'register' && (
+        <label className="field">
+          <span className="field-label">Kod zaproszenia</span>
+          <input className="text-input" autoComplete="off" value={invite} onChange={(e) => setInvite(e.target.value)} />
+        </label>
+      )}
+      {err && <p className="note">{err}</p>}
+      <button className="btn primary block" type="submit" disabled={busy}>
+        {busy ? 'Chwileczkę…' : mode === 'login' ? 'Zaloguj się' : 'Załóż konto'}
+      </button>
+      <p className="hint">Przykładowe sprawy nie zostaną zapisane na koncie. Twoje własne z tego urządzenia – tak.</p>
+    </form>
+  );
+}
+
+function AccountPanel() {
+  const sync = useSync();
+  const [confirm, setConfirm] = useState<'none' | 'logout' | 'delete'>('none');
+  const [password, setPassword] = useState('');
+  const [err, setErr] = useState<string>();
+  const last = sync.session?.lastSyncAt;
+
+  return (
+    <>
+      <section className="card">
+        <span className="eyebrow">Zalogowano jako</span>
+        <strong>{sync.session?.email}</strong>
+        <p className="muted small">
+          {STATUS_TEXT[sync.status]}
+          {last && sync.status !== 'syncing'
+            ? ` Ostatnio: ${new Date(last).toLocaleString('pl-PL', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}.`
+            : ''}
+        </p>
+        {sync.error && <p className="note">{sync.error}</p>}
+        <button className="btn soft" onClick={() => void sync.syncNow()} disabled={sync.status === 'syncing'}>
+          Synchronizuj teraz
+        </button>
+      </section>
+
+      {confirm === 'logout' ? (
+        <div className="card soft">
+          <p>Po wylogowaniu sprawy znikną z tego urządzenia. Na koncie zostają – wrócą po zalogowaniu.</p>
+          <div className="row gap">
+            <button className="btn ghost small" onClick={() => setConfirm('none')}>
+              Zostań
+            </button>
+            <button className="btn soft small" onClick={() => void sync.logout()}>
+              Wyloguj
+            </button>
+          </div>
+        </div>
+      ) : confirm === 'delete' ? (
+        <form
+          className="card soft"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setErr(undefined);
+            try {
+              await sync.deleteAccount(password);
+            } catch (x) {
+              setErr(x instanceof Error ? x.message : 'Nie udało się usunąć konta.');
+            }
+          }}
+        >
+          <p>Konto i wszystkie sprawy zostaną trwale usunięte z serwera. Tego nie da się cofnąć.</p>
+          <input
+            className="text-input"
+            type="password"
+            placeholder="Hasło, żeby potwierdzić"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {err && <p className="note">{err}</p>}
+          <div className="row gap">
+            <button type="button" className="btn ghost small" onClick={() => setConfirm('none')}>
+              Anuluj
+            </button>
+            <button type="submit" className="btn soft small" disabled={!password}>
+              Usuń konto na zawsze
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="row gap wrap-row">
+          <button className="btn ghost" onClick={() => setConfirm('logout')}>
+            Wyloguj
+          </button>
+          <button className="btn ghost quiet" onClick={() => setConfirm('delete')}>
+            Usuń konto
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Kopia zapasowa do pliku – działa także bez konta. */
+function BackupBox() {
+  const { state } = useStore();
+  const download = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `spokojny-dzien-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  return (
+    <section className="section">
+      <h2>Kopia zapasowa</h2>
+      <p className="muted small">Plik z wszystkimi sprawami z tego urządzenia.</p>
+      <button className="btn ghost" onClick={download}>
+        Pobierz kopię
+      </button>
+    </section>
+  );
+}

@@ -7,6 +7,7 @@ import { TodayScreen } from './screens/TodayScreen';
 import { InboxScreen } from './screens/InboxScreen';
 import { TaskScreen } from './screens/TaskScreen';
 import { FocusScreen } from './screens/FocusScreen';
+import { AccountScreen } from './screens/AccountScreen';
 
 export function App() {
   const route = useRoute();
@@ -21,6 +22,7 @@ export function App() {
       {route.name === 'inbox' && <InboxScreen today={today} />}
       {route.name === 'task' && <TaskScreen id={route.id} today={today} />}
       {route.name === 'focus' && <FocusScreen id={route.id} />}
+      {route.name === 'account' && <AccountScreen />}
       {showNav && <BottomNav route={route} inboxCount={inboxCount} />}
     </div>
   );

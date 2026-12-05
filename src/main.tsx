@@ -3,14 +3,17 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { StoreProvider } from './store/StoreContext';
 import { ToastProvider } from './components/Toast';
+import { SyncProvider } from './sync/SyncContext';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <StoreProvider>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
+      <SyncProvider>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </SyncProvider>
     </StoreProvider>
   </StrictMode>,
 );

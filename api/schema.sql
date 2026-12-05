@@ -1,0 +1,46 @@
+-- Schemat bazy dla „Spokojny dzień”. Zaimportuj w phpMyAdmin (MySQL 5.7+/8, MariaDB 10.3+).
+
+CREATE TABLE IF NOT EXISTS users (
+  id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  email         VARCHAR(190) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  -- Licznik zmian użytkownika: każda zapisana zmiana dostaje kolejny numer (kursor synchronizacji).
+  rev           BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  -- Pod przyszłą monetyzację: plan konta.
+  plan          VARCHAR(20) NOT NULL DEFAULT 'free',
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tokens (
+  token_hash   CHAR(64) NOT NULL PRIMARY KEY,
+  user_id      INT UNSIGNED NOT NULL,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_used_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY ix_tokens_user (user_id),
+  CONSTRAINT fk_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dane aplikacji: jeden wiersz = jedno zadanie ('task') albo ustawienia jednego dnia ('day').
+CREATE TABLE IF NOT EXISTS records (
+  user_id    INT UNSIGNED NOT NULL,
+  kind       VARCHAR(10) NOT NULL,
+  rec_id     VARCHAR(64) NOT NULL,
+  data       MEDIUMTEXT NULL,
+  -- Czas ostatniej zmiany z urządzenia (ISO 8601, UTC) – wygrywa nowsza zmiana.
+  updated_at VARCHAR(30) NOT NULL,
+  deleted    TINYINT(1) NOT NULL DEFAULT 0,
+  rev        BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (user_id, kind, rec_id),
+  KEY ix_records_rev (user_id, rev),
+  CONSTRAINT fk_records_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  ip         VARCHAR(45) NOT NULL,
+  email      VARCHAR(190) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY ix_attempts_ip (ip, created_at),
+  KEY ix_attempts_email (email, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

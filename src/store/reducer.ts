@@ -1,4 +1,4 @@
-import type { AppData, Category, DateStr, Energy, Step, Task } from '../data/types';
+import type { AppData, Category, DateStr, DayState, Energy, Step, Task } from '../data/types';
 import { MAX_PRIORITIES } from '../data/types';
 import { newId } from '../lib/id';
 import { parseQuickAdd } from '../lib/quickAdd';
@@ -25,7 +25,16 @@ export type Action =
   | { type: 'startTimer'; taskId: string; minutes: number; now?: number }
   | { type: 'clearTimer' }
   | { type: 'clearDemo' }
-  | { type: 'replaceAll'; data: AppData };
+  | { type: 'replaceAll'; data: AppData }
+  | { type: 'mergeRemote'; tasks: RemoteRecord<Task>[]; days: RemoteRecord<DayState>[] };
+
+/** Rekord przysłany z serwera. `data` jest puste, gdy rekord usunięto. */
+export interface RemoteRecord<T> {
+  id: string;
+  updatedAt: string;
+  deleted: boolean;
+  data: T | null;
+}
 
 const nowIso = () => new Date().toISOString();
 
@@ -90,7 +99,8 @@ export function reducer(state: AppData, action: Action): AppData {
     case 'restore': {
       if (state.tasks.some((t) => t.id === action.task.id)) return state;
       const tasks = [...state.tasks];
-      tasks.splice(Math.min(action.index, tasks.length), 0, action.task);
+      // Nowy czas zmiany: przywrócenie ma „wygrać” z usunięciem także na innych urządzeniach.
+      tasks.splice(Math.min(action.index, tasks.length), 0, { ...action.task, updatedAt: nowIso() });
       return { ...state, tasks };
     }
 
@@ -177,12 +187,12 @@ export function reducer(state: AppData, action: Action): AppData {
       }));
 
     case 'setEnergy': {
-      const day = { ...state.days[action.date], energy: action.energy };
+      const day = { ...state.days[action.date], energy: action.energy, updatedAt: nowIso() };
       return { ...state, days: { ...state.days, [action.date]: day } };
     }
 
     case 'setLowEnergy': {
-      const day = { ...state.days[action.date], lowEnergy: action.on };
+      const day = { ...state.days[action.date], lowEnergy: action.on, updatedAt: nowIso() };
       return { ...state, days: { ...state.days, [action.date]: day } };
     }
 
@@ -209,5 +219,41 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'replaceAll':
       return action.data;
+
+    case 'mergeRemote':
+      return mergeRemote(state, action.tasks, action.days);
   }
+}
+
+/** Łączy zmiany z serwera z danymi lokalnymi. Wygrywa nowsza zmiana (porównanie `updatedAt`). */
+export function mergeRemote(state: AppData, tasks: RemoteRecord<Task>[], days: RemoteRecord<DayState>[]): AppData {
+  if (tasks.length === 0 && days.length === 0) return state;
+  const byId = new Map(state.tasks.map((t) => [t.id, t] as const));
+  const fresh: Task[] = [];
+  for (const r of tasks) {
+    const local = byId.get(r.id);
+    if (local && local.updatedAt > r.updatedAt) continue; // lokalna zmiana jest nowsza – zostaje
+    if (r.deleted || !r.data) {
+      byId.delete(r.id);
+    } else if (local) {
+      byId.set(r.id, { ...r.data, id: r.id, updatedAt: r.updatedAt });
+    } else {
+      byId.delete(r.id);
+      fresh.push({ ...r.data, id: r.id, updatedAt: r.updatedAt });
+    }
+  }
+  // Zachowujemy lokalną kolejność; nowe sprawy z innych urządzeń trafiają na górę.
+  const kept = state.tasks.filter((t) => byId.has(t.id)).map((t) => byId.get(t.id)!);
+  const nextTasks = [...fresh.sort((a, b) => b.createdAt.localeCompare(a.createdAt)), ...kept];
+
+  const nextDays = { ...state.days };
+  for (const r of days) {
+    const local = nextDays[r.id];
+    if (local?.updatedAt && local.updatedAt > r.updatedAt) continue;
+    if (r.deleted || !r.data) delete nextDays[r.id];
+    else nextDays[r.id] = { ...(Array.isArray(r.data) ? {} : r.data), updatedAt: r.updatedAt };
+  }
+
+  const timerOk = !state.timer || nextTasks.some((t) => t.id === state.timer!.taskId);
+  return { ...state, tasks: nextTasks, days: nextDays, timer: timerOk ? state.timer : undefined };
 }

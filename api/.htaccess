@@ -1,0 +1,10 @@
+# Wszystkie zapytania /api/... trafiają do index.php
+Options -Indexes
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
+
+# Pliki pomocnicze nie są dostępne z przeglądarki
+<FilesMatch "^(config\.php|config\.example\.php|lib\.php|schema\.sql|.*\.md)$">
+  Require all denied
+</FilesMatch>

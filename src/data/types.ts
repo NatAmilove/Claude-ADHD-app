@@ -53,6 +53,8 @@ export interface DayState {
   energy?: Energy;
   /** Tryb „Mam dziś mało energii” – pokazuje tylko wersję minimum. */
   lowEnergy?: boolean;
+  /** Czas ostatniej zmiany (ISO) – potrzebny do synchronizacji. */
+  updatedAt?: string;
 }
 
 /** Trwający timer w trybie „Zacznij teraz”. Zapisany, żeby przetrwał odświeżenie strony. */

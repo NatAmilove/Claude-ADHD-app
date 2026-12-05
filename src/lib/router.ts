@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 
-// Minimalny router na hashu: #/ , #/inbox , #/task/:id , #/focus/:id
+// Minimalny router na hashu: #/ , #/inbox , #/account , #/task/:id , #/focus/:id
 export type Route =
   | { name: 'today' }
   | { name: 'inbox' }
+  | { name: 'account' }
   | { name: 'task'; id: string }
   | { name: 'focus'; id: string };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'inbox') return { name: 'inbox' };
+  if (parts[0] === 'account') return { name: 'account' };
   if (parts[0] === 'task' && parts[1]) return { name: 'task', id: parts[1] };
   if (parts[0] === 'focus' && parts[1]) return { name: 'focus', id: parts[1] };
   return { name: 'today' };
@@ -21,6 +23,8 @@ export function href(r: Route): string {
       return '#/';
     case 'inbox':
       return '#/inbox';
+    case 'account':
+      return '#/account';
     case 'task':
       return `#/task/${r.id}`;
     case 'focus':

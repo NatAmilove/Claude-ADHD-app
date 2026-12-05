@@ -11,6 +11,10 @@ npm test           # testy logiki
 npm run build      # wersja produkcyjna do katalogu dist/
 ```
 
+Synchronizacja lokalnie (opcjonalnie): potrzebne PHP 8.1+ i MySQL/MariaDB. Utwórz bazę, zaimportuj `api/schema.sql` i skopiuj `api/config.example.php` jako `api/config.php`. Potem uruchom `npm run api` (serwer PHP na :8000) razem z `npm run dev`.
+
+Wdrożenie na serwer (LH.pl, easy.mbaw.eu): [`docs/WDROZENIE.md`](docs/WDROZENIE.md).
+
 Na telefonie można dodać stronę do ekranu głównego („Dodaj do ekranu początkowego”). Otworzy się wtedy jak zwykła aplikacja.
 
 ## Co jest w Etapie 1 (MVP)
@@ -38,7 +42,7 @@ Na telefonie można dodać stronę do ekranu głównego („Dodaj do ekranu pocz
 ## Technologia
 
 - **Vite + React + TypeScript**: szybkie uruchamianie lokalnie, łatwo rozwijać dalej.
-- **Bez backendu i bez logowania.** Stan aplikacji to jeden obiekt `AppData` w `localStorage` (`src/data/storage.ts`). Później tę warstwę można podmienić na IndexedDB albo synchronizację.
+- **Najpierw dane na urządzeniu, potem synchronizacja.** Stan aplikacji to jeden obiekt `AppData` w `localStorage` (`src/data/storage.ts`). Po zalogowaniu zmiany synchronizują się w tle z API w PHP i bazą MySQL (`api/`, `src/sync/`). Bez konta aplikacja działa w pełni lokalnie.
 - **Stan:** `useReducer` + Context. Cała logika to czyste funkcje (`src/store/reducer.ts`, `src/store/selectors.ts`), pokryte testami Vitest.
 - **Router:** kilka linijek na hashu (`#/`, `#/inbox`, `#/task/:id`, `#/focus/:id`), bez zależności.
 - **Bez bibliotek UI.** Własne proste ikony SVG, CSS ze zmiennymi, automatyczny tryb ciemny.
@@ -49,7 +53,9 @@ src/
   store/       reducer.ts (akcje), selectors.ts (co pokazać), StoreContext.tsx, testy
   lib/         daty, router, szybkie dodawanie (#kategorie), odmiana liczebników
   components/  QuickAdd, TaskRow, BottomNav, Toast (z „Cofnij”), Icon
-  screens/     TodayScreen, InboxScreen, TaskScreen, FocusScreen
+  screens/     TodayScreen, InboxScreen, TaskScreen, FocusScreen, AccountScreen
+  sync/        changes.ts (co wysłać), api.ts, session.ts, SyncContext.tsx (synchronizacja w tle)
+api/           index.php (trasy), lib.php, schema.sql, config.example.php, .htaccess
 ```
 
 ### Model danych (skrót)

@@ -24,17 +24,32 @@ Dziennik ważnych decyzji, żeby nie trzymać ich w głowie ani w historii czatu
 
 **Priorytet na teraz:** testowanie przez właścicielkę. Monetyzacja jest celem docelowym i architektura ma ją umożliwiać, ale nie wdrażamy jej teraz.
 
-### Otwarte pytania (blokują wybór bazy i sposobu uruchomienia)
+### Odpowiedzi
 
-- [ ] Rodzaj serwera: VPS z SSH (Node.js/Docker), hosting współdzielony z obsługą Node.js czy hosting tylko z PHP i MySQL?
-- [ ] Domena lub subdomena dla aplikacji (np. `plan.twojadomena.pl`).
+- [x] Serwer: **hosting współdzielony LH.pl**, czyli PHP + MySQL, bez Node.js.
+- [x] Domena: **easy.mbaw.eu**
 
-### Proponowany kolejny krok (po odpowiedziach)
+## 2026-12-05 · Synchronizacja zbudowana
 
-1. API (Node.js) z logowaniem i endpointami synchronizacji. Baza dobrana do serwera: PostgreSQL lub MySQL, ewentualnie SQLite na start.
-2. Ekran logowania i synchronizacja w aplikacji, z przeniesieniem obecnych danych z przeglądarki na konto.
-3. Instrukcja wdrożenia na serwer krok po kroku.
-4. Potem powrót do Etapu 2 (Dom, Gotowanie i zakupy, Praca, Odpoczynek).
+- **API w PHP 8.1+ z bazą MySQL** (`api/`), bo LH.pl na hostingu współdzielonym nie uruchamia Node.js. Bez frameworka: dwa pliki PHP, zapytania przygotowane (PDO).
+- **Model w bazie:** `users`, `tokens`, `records` (jedno zadanie lub dzień = jeden wiersz z JSON-em), `login_attempts`. Pole `users.plan` przygotowane pod monetyzację.
+- **Synchronizacja:** kursor `rev` per użytkownik; przy konflikcie wygrywa nowsza zmiana (`updatedAt`); usunięcia jako „nagrobki”.
+- **Rejestracja wymaga kodu zaproszenia** (`invite_code` w `config.php`). Na czas testów konto założy tylko osoba, która zna kod.
+- **Po wylogowaniu** dane znikają z urządzenia, ale zostają na koncie.
+- **Przykładowe dane** nie trafiają na konto. Własne sprawy z urządzenia są przenoszone przy pierwszym logowaniu.
+- **Wdrożenie:** GitHub Actions → FTP na LH.pl. Instrukcja: [`docs/WDROZENIE.md`](WDROZENIE.md).
+
+### Do zrobienia po stronie właścicielki (jednorazowo)
+
+- [ ] Subdomena easy.mbaw.eu + SSL + PHP 8.1+ w panelu LH.pl
+- [ ] Baza MySQL + import `api/schema.sql`
+- [ ] Konto FTP i sekrety w GitHubie
+- [ ] `api/config.php` na serwerze
+
+### Następnie
+
+- Etap 2: Dom, Gotowanie i zakupy, Praca, Odpoczynek.
+- Później, przy monetyzacji: reset hasła e-mailem, płatności (np. Stripe), regulamin i polityka prywatności.
 
 ## Repozytorium
 

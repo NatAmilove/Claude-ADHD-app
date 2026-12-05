@@ -1,0 +1,58 @@
+name: Testy i wdrożenie
+
+# Przy każdej zmianie na main: testy, budowanie i (jeśli ustawione są sekrety FTP) wysyłka na serwer LH.pl.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalacja
+        run: npm ci
+
+      - name: Testy
+        run: npm test
+
+      - name: Sprawdzenie składni PHP
+        run: for f in api/*.php; do php -l "$f"; done
+
+      - name: Budowanie
+        run: |
+          npm run build
+          mkdir -p dist/api
+          cp api/index.php api/lib.php api/.htaccess api/config.example.php dist/api/
+
+      - name: Wysyłka na serwer (FTP)
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DIR }}
+          local-dir: ./dist/
+          protocol: ftps
+          # api/config.php tworzysz raz na serwerze – wdrożenie go nie nadpisuje ani nie usuwa.
+          exclude: |
+            **/.git*
+            **/.git*/**
+
+      - name: Brak sekretów FTP
+        if: env.FTP_SERVER == ''
+        run: echo "::notice::Zbudowano i przetestowano. Wysyłka pominięta – ustaw sekrety FTP_SERVER, FTP_USERNAME, FTP_PASSWORD i FTP_DIR (patrz docs/WDROZENIE.md)."

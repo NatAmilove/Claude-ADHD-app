@@ -18,6 +18,7 @@ import { Icon } from '../components/Icon';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskRow } from '../components/TaskRow';
 import { useToast } from '../components/Toast';
+import { useSync } from '../sync/SyncContext';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -55,9 +56,12 @@ export function TodayScreen({ today }: { today: string }) {
 
   return (
     <main className="screen">
-      <header className="screen-head">
-        <p className="eyebrow">Dzisiaj</p>
-        <h1 className="date">{formatLongDate(today)}</h1>
+      <header className="screen-head row">
+        <div>
+          <p className="eyebrow">Dzisiaj</p>
+          <h1 className="date">{formatLongDate(today)}</h1>
+        </div>
+        <SyncButton />
       </header>
 
       <section className="energy" aria-label="Poziom energii">
@@ -246,5 +250,20 @@ function TomorrowHint({ today }: { today: string }) {
         : `${left} ${plural(left, ['sprawa', 'sprawy', 'spraw'])} z wczoraj ${plural(left, ['czeka', 'czekają', 'czeka'])}`}{' '}
       spokojnie w Skrzynce. Nic nie przeniosło się samo.
     </p>
+  );
+}
+
+/** Mała ikona konta. Kropka mówi spokojnie o stanie synchronizacji – bez alarmów. */
+function SyncButton() {
+  const sync = useSync();
+  const label = !sync.available
+    ? 'Konto (wersja podglądowa)'
+    : sync.loggedIn
+      ? `Konto: ${sync.session?.email}`
+      : 'Zaloguj się, żeby synchronizować';
+  return (
+    <a className={`icon-btn sync-btn status-${sync.status}${sync.loggedIn ? ' in' : ''}`} href={href({ name: 'account' })} aria-label={label} title={label}>
+      <Icon name="cloud" />
+    </a>
   );
 }

@@ -1,0 +1,166 @@
+<?php
+declare(strict_types=1);
+
+// API „Spokojny dzień”. Wszystkie odpowiedzi to JSON.
+//   POST /api/register  {email, password, invite}
+//   POST /api/login     {email, password}
+//   POST /api/logout
+//   GET  /api/me
+//   POST /api/sync      {cursor, changes: [{kind, id, updatedAt, deleted, data}]}
+//   GET  /api/export
+//   POST /api/account/delete {password}
+
+require __DIR__ . '/lib.php';
+
+// Trasa: z .htaccess (?route=...) albo – przy `php -S` – z adresu.
+$route = $_GET['route'] ?? null;
+if ($route === null) {
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    $route = preg_replace('#^.*?/api/#', '', $path);
+}
+$route = trim((string)$route, '/');
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+try {
+    switch ("$method $route") {
+        case 'GET health':
+            db()->query('SELECT 1');
+            respond(200, ['ok' => true]);
+
+        case 'POST register':
+            $in = body();
+            $invite = (string)(config()['invite_code'] ?? '');
+            if ($invite !== '' && !hash_equals($invite, trim((string)($in['invite'] ?? '')))) {
+                throw new HttpError(403, 'Niepoprawny kod zaproszenia.');
+            }
+            $email = normalize_email($in['email'] ?? '');
+            $password = check_password($in['password'] ?? '');
+            throttle_login($email);
+            $exists = db()->prepare('SELECT 1 FROM users WHERE email = ?');
+            $exists->execute([$email]);
+            if ($exists->fetchColumn()) {
+                record_failed_login($email);
+                throw new HttpError(409, 'Konto z tym adresem już istnieje. Zaloguj się.');
+            }
+            db()->prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)')
+                ->execute([$email, password_hash($password, PASSWORD_DEFAULT)]);
+            $id = (int)db()->lastInsertId();
+            respond(201, ['token' => issue_token($id), 'user' => ['email' => $email, 'plan' => 'free']]);
+
+        case 'POST login':
+            $in = body();
+            $email = normalize_email($in['email'] ?? '');
+            $password = (string)($in['password'] ?? '');
+            throttle_login($email);
+            $stmt = db()->prepare('SELECT id, email, plan, password_hash FROM users WHERE email = ?');
+            $stmt->execute([$email]);
+            $user = $stmt->fetch();
+            if (!$user || !password_verify($password, $user['password_hash'])) {
+                record_failed_login($email);
+                throw new HttpError(401, 'Nieprawidłowy e-mail lub hasło.');
+            }
+            if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+                db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+                    ->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
+            }
+            respond(200, ['token' => issue_token((int)$user['id']), 'user' => public_user($user)]);
+
+        case 'POST logout':
+            $user = require_user();
+            db()->prepare('DELETE FROM tokens WHERE token_hash = ?')->execute([$user['token_hash']]);
+            respond(200, ['ok' => true]);
+
+        case 'GET me':
+            respond(200, ['user' => public_user(require_user())]);
+
+        case 'POST sync':
+            $user = require_user();
+            $in = body();
+            $cursor = max(0, (int)($in['cursor'] ?? 0));
+            $changes = $in['changes'] ?? [];
+            if (!is_array($changes) || count($changes) > MAX_CHANGES) {
+                throw new HttpError(422, 'Niepoprawna lista zmian.');
+            }
+            $changes = array_map('validate_change', $changes);
+            $uid = (int)$user['id'];
+            $pdo = db();
+
+            $pdo->beginTransaction();
+            try {
+                // Blokada wiersza użytkownika – zmiany z dwóch urządzeń zapisują się po kolei.
+                $lock = $pdo->prepare('SELECT rev FROM users WHERE id = ? FOR UPDATE');
+                $lock->execute([$uid]);
+                $rev = (int)$lock->fetchColumn();
+                $get = $pdo->prepare('SELECT updated_at FROM records WHERE user_id = ? AND kind = ? AND rec_id = ?');
+                $put = $pdo->prepare(
+                    'INSERT INTO records (user_id, kind, rec_id, data, updated_at, deleted, rev)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at),
+                       deleted = VALUES(deleted), rev = VALUES(rev)'
+                );
+                foreach ($changes as $c) {
+                    $get->execute([$uid, $c['kind'], $c['id']]);
+                    $current = $get->fetchColumn();
+                    // Wygrywa nowsza zmiana. Starsza (np. z urządzenia, które długo było offline) jest pomijana.
+                    if ($current !== false && strcmp($c['updatedAt'], (string)$current) < 0) {
+                        continue;
+                    }
+                    $rev++;
+                    $put->execute([$uid, $c['kind'], $c['id'], $c['data'], $c['updatedAt'], $c['deleted'] ? 1 : 0, $rev]);
+                }
+                $pdo->prepare('UPDATE users SET rev = ? WHERE id = ?')->execute([$rev, $uid]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;
+            }
+
+            $pull = $pdo->prepare(
+                'SELECT kind, rec_id, data, updated_at, deleted, rev FROM records
+                 WHERE user_id = ? AND rev > ? ORDER BY rev LIMIT ' . (PULL_LIMIT + 1)
+            );
+            $pull->execute([$uid, $cursor]);
+            $rows = $pull->fetchAll();
+            $more = count($rows) > PULL_LIMIT;
+            $rows = array_slice($rows, 0, PULL_LIMIT);
+            $newCursor = $rows ? (int)end($rows)['rev'] : max($cursor, $rev);
+            respond(200, [
+                'cursor' => $more ? $newCursor : max($newCursor, $rev),
+                'more' => $more,
+                'changes' => array_map('row_to_change', $rows),
+            ]);
+
+        case 'GET export':
+            $user = require_user();
+            $stmt = db()->prepare(
+                'SELECT kind, rec_id, data, updated_at, deleted FROM records WHERE user_id = ? AND deleted = 0 ORDER BY kind, rec_id'
+            );
+            $stmt->execute([(int)$user['id']]);
+            header('Content-Disposition: attachment; filename="spokojny-dzien-kopia.json"');
+            respond(200, [
+                'exportedAt' => gmdate('c'),
+                'user' => public_user($user),
+                'records' => array_map('row_to_change', $stmt->fetchAll()),
+            ]);
+
+        case 'POST account/delete':
+            $user = require_user();
+            $in = body();
+            $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ?');
+            $stmt->execute([(int)$user['id']]);
+            if (!password_verify((string)($in['password'] ?? ''), (string)$stmt->fetchColumn())) {
+                throw new HttpError(401, 'Nieprawidłowe hasło.');
+            }
+            // Kaskada usuwa też tokeny i wszystkie dane.
+            db()->prepare('DELETE FROM users WHERE id = ?')->execute([(int)$user['id']]);
+            respond(200, ['ok' => true]);
+
+        default:
+            throw new HttpError(404, 'Nie ma takiego adresu.');
+    }
+} catch (HttpError $e) {
+    respond($e->status, ['error' => $e->getMessage()]);
+} catch (Throwable $e) {
+    error_log('[spokojny-dzien] ' . $e);
+    respond(500, ['error' => 'Coś poszło nie tak po stronie serwera. Twoje dane na urządzeniu są bezpieczne.']);
+}
