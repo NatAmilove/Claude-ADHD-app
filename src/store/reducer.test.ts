@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AppData } from '../data/types';
 import { emptyData } from '../data/storage';
 import { reducer, type Action } from './reducer';
-import { extrasFor, inboxItems, minimumPlan, nextStep, prioritiesFor, suggestedTask, upcomingDue } from './selectors';
+import { extrasFor, inboxItems, minimumPlan, nextStep, prioritiesFor, scheduledItems, suggestedTask, upcomingDue } from './selectors';
 
 const TODAY = '2026-12-05';
 const run = (actions: Action[], start: AppData = emptyData()) => actions.reduce(reducer, start);
@@ -43,6 +43,15 @@ describe('plan dnia', () => {
     s = reducer(s, { type: 'plan', id: s.tasks[0].id, date: '2026-12-04', priority: true });
     expect(prioritiesFor(s, TODAY)).toHaveLength(0);
     expect(inboxItems(s, TODAY, all).map((t) => t.title)).toEqual(['wczorajsze']);
+  });
+
+  it('zadanie zaplanowane na konkretny dzień w przyszłości nie wisi w Skrzynce i pojawia się tego dnia w planie', () => {
+    let s = run([{ type: 'add', text: 'wtorek' }]);
+    s = reducer(s, { type: 'plan', id: s.tasks[0].id, date: '2026-12-08', priority: true });
+    expect(inboxItems(s, TODAY, all)).toHaveLength(0);
+    expect(scheduledItems(s, TODAY).map((t) => t.title)).toEqual(['wtorek']);
+    expect(prioritiesFor(s, '2026-12-08').map((t) => t.title)).toEqual(['wtorek']);
+    expect(scheduledItems(s, '2026-12-08')).toHaveLength(0);
   });
 
   it('odłożone sprawy znikają ze Skrzynki do wskazanej daty', () => {

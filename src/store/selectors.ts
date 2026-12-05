@@ -88,7 +88,7 @@ export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task
       if (t.status !== 'done') return false;
     } else {
       if (!isOpen(t)) return false;
-      if (t.plannedFor === today) return false;
+      if (t.plannedFor && t.plannedFor >= today) return false; // dziś lub zaplanowane na później
       if (isSnoozed(t, today)) return false;
       if (f.category === 'notes' && t.kind !== 'note') return false;
       if (f.category !== 'all' && f.category !== 'notes' && t.category !== f.category) return false;
@@ -100,6 +100,13 @@ export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task
       t.steps.some((s) => s.text.toLowerCase().includes(q))
     );
   });
+}
+
+/** Zadania zaplanowane na kolejne dni (od jutra), w kolejności dat. */
+export function scheduledItems(state: AppData, today: DateStr): Task[] {
+  return state.tasks
+    .filter((t) => isOpen(t) && t.kind === 'task' && !!t.plannedFor && t.plannedFor > today)
+    .sort((a, b) => a.plannedFor!.localeCompare(b.plannedFor!) || byPlanOrder(a, b));
 }
 
 export function snoozedCount(state: AppData, today: DateStr): number {

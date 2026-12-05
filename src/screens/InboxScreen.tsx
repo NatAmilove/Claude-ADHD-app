@@ -3,7 +3,7 @@ import type { Task } from '../data/types';
 import { CATEGORIES, MAX_PRIORITIES } from '../data/types';
 import { plural } from '../lib/plural';
 import { useStore } from '../store/StoreContext';
-import { inboxItems, prioritiesFor, snoozedCount, type InboxFilter } from '../store/selectors';
+import { inboxItems, prioritiesFor, scheduledItems, snoozedCount, type InboxFilter } from '../store/selectors';
 import { Icon } from '../components/Icon';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskRow } from '../components/TaskRow';
@@ -25,6 +25,15 @@ export function InboxScreen({ today }: { today: string }) {
 
   const items = inboxItems(state, today, filter);
   const snoozed = snoozedCount(state, today);
+  const q = filter.query.trim().toLowerCase();
+  const scheduled =
+    filter.category === 'done' || filter.category === 'notes'
+      ? []
+      : scheduledItems(state, today).filter(
+          (t) =>
+            (filter.category === 'all' || t.category === filter.category) &&
+            (!q || t.title.toLowerCase().includes(q)),
+        );
   const hasDemo = state.tasks.some((t) => t.demo);
 
   const planToday = (t: Task) => {
@@ -115,6 +124,17 @@ export function InboxScreen({ today }: { today: string }) {
             />
           ))}
         </div>
+      )}
+
+      {scheduled.length > 0 && (
+        <section className="section">
+          <h2>Zaplanowane na kolejne dni</h2>
+          <div className="list">
+            {scheduled.map((t) => (
+              <TaskRow key={t.id} task={t} today={today} />
+            ))}
+          </div>
+        </section>
       )}
 
       {snoozed > 0 && filter.category !== 'done' && (

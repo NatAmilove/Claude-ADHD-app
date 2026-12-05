@@ -23,7 +23,8 @@ export function TaskRow({ task, today, showNextStep, onToggleDone, actions }: Pr
     task.kind === 'note' ? 'notatka' : undefined,
     p.total > 0 ? `${p.done}/${p.total} kroków` : undefined,
     task.estimateMin ? `ok. ${task.estimateMin} min` : undefined,
-    task.due ? formatDue(task.due, today) : undefined,
+    task.plannedFor && task.plannedFor > today && !done ? `zaplanowane: ${formatDue(task.plannedFor, today)}` : undefined,
+    task.due ? `termin: ${formatDue(task.due, today)}` : undefined,
     task.status === 'waiting' ? 'czeka' : undefined,
   ].filter(Boolean);
 

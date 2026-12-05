@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Category, Energy, Status, Task } from '../data/types';
 import { CATEGORIES, MAX_PRIORITIES, STATUSES } from '../data/types';
-import { addDays, formatDue } from '../lib/date';
+import { addDays, formatDue, formatLongDate, parseDateStr } from '../lib/date';
 import { goBack, navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { prioritiesFor, progress } from '../store/selectors';
@@ -114,6 +114,15 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
         rows={2}
         onChange={(e) => update({ description: e.target.value || undefined })}
       />
+
+      <div className="field">
+        <span className="field-label">Kategoria</span>
+        <ChipSelect<Category>
+          options={CATEGORIES}
+          value={task.category}
+          onChange={(category) => update({ category })}
+        />
+      </div>
 
       {task.resumeNote && (
         <div className="card soft">
@@ -228,7 +237,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
 
       {!isNote && (
         <section className="section">
-          <h2>Plan</h2>
+          <h2>Kiedy?</h2>
           <div className="chips wrap">
             {plannedToday ? (
               <>
@@ -251,20 +260,43 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
                 >
                   <Icon name="sun" size={14} /> {prioritiesFull ? 'Na dziś, jeśli starczy sił' : 'Na dziś'}
                 </button>
-                <button
-                  className="chip"
-                  onClick={() => dispatch({ type: 'plan', id: task.id, date: addDays(today, 1), priority: true })}
-                >
-                  Na jutro
-                </button>
+                {quickDays(today).map((d) => (
+                  <button
+                    key={d.date}
+                    className={`chip${task.plannedFor === d.date ? ' selected' : ''}`}
+                    onClick={() => dispatch({ type: 'plan', id: task.id, date: d.date, priority: true })}
+                  >
+                    {d.label}
+                  </button>
+                ))}
               </>
             )}
           </div>
+          <label className="row gap pick-day">
+            <span className="field-label">Inny dzień:</span>
+            <input
+              type="date"
+              className="date-input"
+              min={today}
+              value={task.plannedFor && task.plannedFor > today ? task.plannedFor : ''}
+              onChange={(e) => {
+                if (e.target.value && e.target.value >= today) {
+                  dispatch({ type: 'plan', id: task.id, date: e.target.value, priority: true });
+                }
+              }}
+            />
+          </label>
           {plannedToday && !task.priority && prioritiesFull && (
             <p className="hint">Masz już trzy priorytety – i to wystarczy. To zadanie jest w „Jeśli starczy sił”.</p>
           )}
-          {task.plannedFor && !plannedToday && (
-            <p className="hint">Zaplanowane: {formatDue(task.plannedFor, today)}</p>
+          {task.plannedFor && task.plannedFor > today && (
+            <p className="hint">
+              Zaplanowane na: <strong>{formatLongDate(task.plannedFor)}</strong>. Tego dnia pojawi się na ekranie
+              Dzisiaj.{' '}
+              <button className="link-like small" onClick={() => dispatch({ type: 'unplan', id: task.id })}>
+                Zdejmij z planu
+              </button>
+            </p>
           )}
         </section>
       )}
@@ -276,13 +308,6 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
         </summary>
         <div className="details-body">
 
-        <Field label="Kategoria">
-          <ChipSelect<Category>
-            options={CATEGORIES}
-            value={task.category}
-            onChange={(category) => update({ category })}
-          />
-        </Field>
 
         {!isNote && (
           <>
@@ -392,9 +417,17 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
   );
 }
 
+/** Szybkie wybory dni: jutro, a w piątek–niedzielę także najbliższy poniedziałek. */
+function quickDays(today: string): { date: string; label: string }[] {
+  const out = [{ date: addDays(today, 1), label: 'Jutro' }];
+  const dow = parseDateStr(today).getDay(); // 0 = niedziela
+  const toMonday = (8 - dow) % 7 || 7;
+  if (toMonday > 1 && toMonday <= 3) out.push({ date: addDays(today, toMonday), label: 'W poniedziałek' });
+  return out;
+}
+
 function detailsSummary(t: Task, today: string): string {
   const bits = [
-    CATEGORIES.find((c) => c.id === t.category)?.label,
     t.estimateMin ? `${t.estimateMin} min` : undefined,
     t.due ? formatDue(t.due, today) : undefined,
     STATUSES.find((s) => s.id === t.status)?.label,
