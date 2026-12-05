@@ -1,0 +1,97 @@
+// Model danych aplikacji. Jeden obiekt AppData jest zapisywany lokalnie.
+// Pola opcjonalne są naprawdę opcjonalne – nic nie musi być uzupełnione od razu.
+
+/** Data w formacie YYYY-MM-DD (czas lokalny). */
+export type DateStr = string;
+
+export type Category = 'dom' | 'gotowanie' | 'praca' | 'rodzina' | 'zakupy' | 'inne';
+
+export type Status = 'todo' | 'doing' | 'waiting' | 'done';
+
+export type Energy = 'low' | 'mid' | 'high';
+
+export interface Step {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface Task {
+  id: string;
+  title: string;
+  /** 'note' = luźna notatka, nie zadanie do wykonania. */
+  kind: 'task' | 'note';
+  description?: string;
+  category?: Category;
+  steps: Step[];
+  /** Szacowany czas w minutach. */
+  estimateMin?: number;
+  /** Termin (opcjonalny). */
+  due?: DateStr;
+  status: Status;
+  /** Ile wysiłku wymaga zadanie – do planowania według energii. */
+  effort?: Energy;
+  /** Dzień, na który użytkowniczka sama zaplanowała zadanie. Nie jest przenoszony automatycznie. */
+  plannedFor?: DateStr;
+  /** Kolejność w planie dnia (rosnąco = w kolejności dodania do planu). */
+  planOrder?: number;
+  /** Czy to jeden z (maks. 3) priorytetów dnia `plannedFor`. */
+  priority?: boolean;
+  /** Odłożone – nie pokazuj w Skrzynce do tej daty. */
+  snoozedUntil?: DateStr;
+  /** Notatka „na czym skończyłam” zapisywana przy przerwaniu pracy. */
+  resumeNote?: string;
+  /** Kiedy ostatnio zatrzymano pracę (ISO). Służy do „Wróć do zadania”. */
+  pausedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Dane przykładowe – można je usunąć jednym przyciskiem. */
+  demo?: boolean;
+}
+
+export interface DayState {
+  energy?: Energy;
+  /** Tryb „Mam dziś mało energii” – pokazuje tylko wersję minimum. */
+  lowEnergy?: boolean;
+}
+
+/** Trwający timer w trybie „Zacznij teraz”. Zapisany, żeby przetrwał odświeżenie strony. */
+export interface FocusTimer {
+  taskId: string;
+  minutes: number;
+  /** ISO – kiedy timer się kończy. */
+  endsAt: string;
+}
+
+export interface AppData {
+  version: 1;
+  tasks: Task[];
+  days: Record<DateStr, DayState>;
+  timer?: FocusTimer;
+}
+
+export const CATEGORIES: { id: Category; label: string }[] = [
+  { id: 'dom', label: 'Dom' },
+  { id: 'gotowanie', label: 'Gotowanie' },
+  { id: 'praca', label: 'Praca' },
+  { id: 'rodzina', label: 'Rodzina' },
+  { id: 'zakupy', label: 'Zakupy' },
+  { id: 'inne', label: 'Inne' },
+];
+
+export const STATUSES: { id: Status; label: string }[] = [
+  { id: 'todo', label: 'Do zrobienia' },
+  { id: 'doing', label: 'W trakcie' },
+  { id: 'waiting', label: 'Czeka' },
+  { id: 'done', label: 'Zrobione' },
+];
+
+export const ENERGIES: { id: Energy; label: string }[] = [
+  { id: 'low', label: 'Niska' },
+  { id: 'mid', label: 'Średnia' },
+  { id: 'high', label: 'Wysoka' },
+];
+
+export const MAX_PRIORITIES = 3;
+/** Powyżej tylu zadań na dziś pokazujemy neutralną sugestię. */
+export const LONG_PLAN = 6;

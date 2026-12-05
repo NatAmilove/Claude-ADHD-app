@@ -1,0 +1,111 @@
+import type { AppData, Category, DateStr, Step, Task } from '../data/types';
+import { addDays, daysBetween } from '../lib/date';
+
+export const isOpen = (t: Task) => t.status !== 'done';
+
+export const isSnoozed = (t: Task, today: DateStr) => !!t.snoozedUntil && t.snoozedUntil > today;
+
+const byPlanOrder = (a: Task, b: Task) => (a.planOrder ?? 0) - (b.planOrder ?? 0);
+
+/** Priorytety na dany dzień (maks. 3), w kolejności dodania do planu. */
+export function prioritiesFor(state: AppData, date: DateStr): Task[] {
+  return state.tasks.filter((t) => t.plannedFor === date && t.priority && t.kind === 'task').sort(byPlanOrder);
+}
+
+/** Zadania zaplanowane na dziś, które nie są priorytetami („jeśli starczy sił”). */
+export function extrasFor(state: AppData, date: DateStr): Task[] {
+  return state.tasks.filter((t) => t.plannedFor === date && !t.priority && t.kind === 'task').sort(byPlanOrder);
+}
+
+/** Wszystko, co zaplanowane na dany dzień (także zrobione – żeby było widać, co się udało). */
+export function plannedFor(state: AppData, date: DateStr): Task[] {
+  return state.tasks
+    .filter((t) => t.plannedFor === date && t.kind === 'task')
+    .sort((a, b) => Number(!!b.priority) - Number(!!a.priority) || byPlanOrder(a, b));
+}
+
+/** Pierwszy niezrobiony krok – „mój następny mały krok”. */
+export function nextStep(t: Task): Step | undefined {
+  return t.steps.find((s) => !s.done);
+}
+
+export function progress(t: Task): { done: number; total: number } {
+  return { done: t.steps.filter((s) => s.done).length, total: t.steps.length };
+}
+
+/**
+ * Zadanie, od którego najłatwiej teraz zacząć:
+ * 1) ostatnio przerwane zadanie zaplanowane na dziś,
+ * 2) pierwszy niezrobiony priorytet,
+ * 3) pierwsze niezrobione zadanie „jeśli starczy sił”.
+ */
+export function suggestedTask(state: AppData, date: DateStr): Task | undefined {
+  const today = plannedFor(state, date).filter(isOpen);
+  const paused = today
+    .filter((t) => t.pausedAt)
+    .sort((a, b) => (b.pausedAt ?? '').localeCompare(a.pausedAt ?? ''))[0];
+  return paused ?? today.find((t) => t.priority) ?? today[0];
+}
+
+/** Ostatnio przerwane zadanie spoza dzisiejszego planu – do kafelka „Wróć do zadania”. */
+export function lastPaused(state: AppData, date: DateStr): Task | undefined {
+  return state.tasks
+    .filter((t) => isOpen(t) && t.pausedAt && t.plannedFor !== date && t.kind === 'task')
+    .sort((a, b) => (b.pausedAt ?? '').localeCompare(a.pausedAt ?? ''))[0];
+}
+
+/** Najbliższe terminy (od dziś do 7 dni). Przeszłych terminów nie wyciągamy na ekran Dzisiaj. */
+export function upcomingDue(state: AppData, date: DateStr, days = 7, limit = 3): Task[] {
+  const end = addDays(date, days);
+  return state.tasks
+    .filter((t) => isOpen(t) && t.due && t.due >= date && t.due <= end)
+    .sort((a, b) => (a.due! < b.due! ? -1 : a.due! > b.due! ? 1 : 0))
+    .slice(0, limit);
+}
+
+/**
+ * Wersja minimum na dzień z małą ilością energii: tylko lekkie sprawy z dzisiejszego planu (maks. 3).
+ * Gdy żadna nie jest oznaczona jako lekka – jedno sugerowane zadanie.
+ */
+export function minimumPlan(state: AppData, date: DateStr): Task[] {
+  const open = plannedFor(state, date).filter(isOpen);
+  const light = open.filter((t) => t.effort === 'low').slice(0, 3);
+  if (light.length > 0) return light;
+  const first = suggestedTask(state, date);
+  return first ? [first] : [];
+}
+
+export interface InboxFilter {
+  query: string;
+  category: Category | 'all' | 'notes' | 'done';
+}
+
+/** Skrzynka: wszystko otwarte, czego nie ma w dzisiejszym planie i co nie jest odłożone. */
+export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task[] {
+  const q = f.query.trim().toLowerCase();
+  return state.tasks.filter((t) => {
+    if (f.category === 'done') {
+      if (t.status !== 'done') return false;
+    } else {
+      if (!isOpen(t)) return false;
+      if (t.plannedFor === today) return false;
+      if (isSnoozed(t, today)) return false;
+      if (f.category === 'notes' && t.kind !== 'note') return false;
+      if (f.category !== 'all' && f.category !== 'notes' && t.category !== f.category) return false;
+    }
+    if (!q) return true;
+    return (
+      t.title.toLowerCase().includes(q) ||
+      (t.description ?? '').toLowerCase().includes(q) ||
+      t.steps.some((s) => s.text.toLowerCase().includes(q))
+    );
+  });
+}
+
+export function snoozedCount(state: AppData, today: DateStr): number {
+  return state.tasks.filter((t) => isOpen(t) && isSnoozed(t, today)).length;
+}
+
+export function isDueSoon(t: Task, today: DateStr): boolean {
+  return !!t.due && daysBetween(today, t.due) >= 0 && daysBetween(today, t.due) <= 2;
+}
