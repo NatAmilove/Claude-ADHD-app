@@ -24,7 +24,7 @@ interface SyncApi {
 const Ctx = createContext<SyncApi | null>(null);
 const BATCH = 400;
 const DEBOUNCE_MS = 1500;
-const POLL_MS = 60_000;
+const POLL_MS = 30_000;
 
 /**
  * Synchronizacja w tle: dane zawsze są najpierw zapisywane w urządzeniu,
@@ -132,12 +132,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     void syncNow();
     const onVisible = () => document.visibilityState === 'visible' && void syncNow();
     const onOnline = () => void syncNow();
+    // „focus”: powrót do okna przeglądarki na komputerze (zmiana karty to „visibilitychange”).
+    window.addEventListener('focus', onOnline);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onOnline);
     const id = window.setInterval(() => document.visibilityState === 'visible' && void syncNow(), POLL_MS);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('focus', onOnline);
       window.clearInterval(id);
     };
   }, [loggedIn, syncNow]);

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { goBack } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { useSync, type SyncStatus } from '../sync/SyncContext';
+import { collectChanges } from '../sync/changes';
+import { plural } from '../lib/plural';
 import { Icon } from '../components/Icon';
 
 const STATUS_TEXT: Record<SyncStatus, string> = {
@@ -129,6 +131,8 @@ function AuthForm() {
 
 function AccountPanel() {
   const sync = useSync();
+  const { state } = useStore();
+  const pending = sync.session ? collectChanges(state, sync.session.synced).length : 0;
   const [confirm, setConfirm] = useState<'none' | 'logout' | 'delete'>('none');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState<string>();
@@ -145,6 +149,11 @@ function AccountPanel() {
             ? ` Ostatnio: ${new Date(last).toLocaleString('pl-PL', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}.`
             : ''}
         </p>
+        {pending > 0 && sync.status !== 'syncing' && (
+          <p className="muted small">
+            Czeka na wysłanie: {pending} {plural(pending, ['zmiana', 'zmiany', 'zmian'])}.
+          </p>
+        )}
         {sync.error && <p className="note">{sync.error}</p>}
         <button className="btn soft" onClick={() => void sync.syncNow()} disabled={sync.status === 'syncing'}>
           Synchronizuj teraz
