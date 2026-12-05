@@ -73,7 +73,7 @@ Pomyłkę w sekrecie poprawisz, klikając ołówek przy jego nazwie (**Update**)
 
 Od teraz każda zmiana na `main` sama uruchamia wdrożenie.
 
-Jeśli wysyłka FTP się nie powiedzie z błędem połączenia lub TLS, w pliku `.github/workflows/deploy.yml` zmień `protocol: ftps` na `protocol: ftp` albo daj mi znać, a poprawię to.
+Pliki wysyła `lftp` przez szyfrowane FTP (FTPS). Przesyłane są tylko zmienione pliki, a nic na serwerze nie jest usuwane.
 
 ## 6. Plik konfiguracyjny na serwerze (raz)
 

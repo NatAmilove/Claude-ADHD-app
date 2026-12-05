@@ -38,20 +38,30 @@ jobs:
           mkdir -p dist/api
           cp api/index.php api/lib.php api/.htaccess api/config.example.php dist/api/
 
-      - name: Wysyłka na serwer (FTP)
+      - name: Wysyłka na serwer (FTPS)
         if: env.FTP_SERVER != ''
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DIR }}
-          local-dir: ./dist/
-          protocol: ftps
-          # api/config.php tworzysz raz na serwerze – wdrożenie go nie nadpisuje ani nie usuwa.
-          exclude: |
-            **/.git*
-            **/.git*/**
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          # lftp czyta hasło ze zmiennej LFTP_PASSWORD – znaki specjalne w haśle nie psują polecenia.
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+        # lftp: szyfrowane FTP (FTPS) z obsługą wznawiania sesji TLS, której wymaga serwer.
+        # Wysyła tylko zmienione pliki i niczego nie usuwa – api/config.php na serwerze zostaje nietknięty.
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          DIR="${FTP_DIR:-/}"
+          lftp -c "
+            set cmd:fail-exit yes;
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ftp:passive-mode true;
+            set ssl:verify-certificate yes;
+            set net:timeout 30;
+            set net:max-retries 3;
+            set net:reconnect-interval-base 5;
+            open --env-password -u \"$FTP_USERNAME\" \"$FTP_SERVER\";
+            mirror --reverse --verbose --only-newer --no-perms --parallel=2 --exclude-glob .git* ./dist/ \"$DIR\";
+          "
 
       - name: Brak sekretów FTP
         if: env.FTP_SERVER == ''
