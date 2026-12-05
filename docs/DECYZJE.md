@@ -41,10 +41,16 @@ Dziennik ważnych decyzji, żeby nie trzymać ich w głowie ani w historii czatu
 
 ### Do zrobienia po stronie właścicielki (jednorazowo)
 
-- [ ] Subdomena easy.mbaw.eu + SSL + PHP 8.1+ w panelu LH.pl
-- [ ] Baza MySQL + import `api/schema.sql`
-- [ ] Konto FTP i sekrety w GitHubie
-- [ ] `api/config.php` na serwerze
+- [x] Subdomena easy.mbaw.eu + SSL + PHP 8.1+ w panelu LH.pl
+- [x] Baza MySQL + import `api/schema.sql`
+- [x] Konto FTP i sekrety w GitHubie
+- [x] `api/config.php` na serwerze
+
+## 2026-12-05 · Aplikacja działa na https://easy.mbaw.eu
+
+- Wdrożenie automatyczne działa: push na `main` → testy → build → FTPS (lftp) na LH.pl.
+- `/api/health` zwraca `{"ok":true}`. `config.php` jest niedostępny z przeglądarki (403), a HTTP przekierowuje na HTTPS.
+- Zmiana narzędzia wysyłki: FTP-Deploy-Action zrywał kanał danych FTPS na LH.pl (ECONNRESET), więc zastąpiło go `lftp`.
 
 ### Następnie
 
