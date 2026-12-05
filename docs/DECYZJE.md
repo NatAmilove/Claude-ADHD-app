@@ -74,6 +74,7 @@ Od 2026-12-05 projekt jest rozwijany w `NatAmilove/Claude-ADHD-app`. Wcześniejs
   - Liczby i postęp (paski, procenty, statystyki, serie)
   - Praca i projekty (z najlepszymi elementami aplikacji „Dzionek”: minutnik 25/5, szablony, kalendarz tygodnia, tagi)
   - Dom, Gotowanie i zakupy, Odpoczynek
+  - Do przemyślenia (decyzje) – opis niżej
 - **Pierwsze uruchomienie:** pytanie „Co Cię motywuje?” → *spokój, bez liczb* / *lubię widzieć postęp* / *lubię grę i nagrody*. Ustawia domyślne moduły, potem wszystko można zmienić.
 - **Technicznie:** system modułów warto wbudować wcześnie (tanio teraz, drogo później). Ustawienia modułów synchronizowane z kontem. Pole `users.plan` w bazie już istnieje.
 
@@ -90,6 +91,26 @@ Od 2026-12-05 projekt jest rozwijany w `NatAmilove/Claude-ADHD-app`. Wcześniejs
 - Elastyczne cele („3 razy w tygodniu” zamiast „codziennie”).
 - Domyślnie bez serii dni z rzędu. Zamiast tego łagodne „w tym tygodniu: 4 spacery”. Serie tylko po włączeniu modułu „Liczby i postęp”.
 - Przypomnienia: opcjonalnie, w przyszłości.
+
+### Do przemyślenia (moduł pomagający podjąć decyzję) – pomysł z 2026-12-05, do przegadania
+
+**Słowami właścicielki:** miejsce jak ten dziennik decyzji. Wrzucam przemyślenia na temat, nad którym muszę dłużej pomyśleć. Opcje. Coś może za jakiś czas przestać być ważne. Muszę uzupełnić informacje, coś sprawdzić itp.
+
+Wstępne elementy (do ustalenia w rozmowie):
+
+- **Temat** (np. „Czy brać nowego klienta?”) i luźne notatki z przemyśleniami, dopisywane w czasie, z datami.
+- **Opcje** z plusami i minusami (bez wymogu wypełniania wszystkiego).
+- **„Czego mi brakuje”**: krótka lista rzeczy do sprawdzenia lub uzupełnienia. Każdą można jednym kliknięciem zamienić w zadanie w Skrzynce.
+- **Status:** myślę / czekam na informacje / zdecydowane / przestało być ważne. Spokojne zamknięcie tematu bez poczucia porażki.
+- **„Wróć do tego…”**: data, kiedy temat ma się sam przypomnieć (np. na ekranie Dzisiaj), oraz opcjonalnie „termin decyzji”.
+- **Zapis decyzji:** co wybrałam i dlaczego, żeby po czasie nie analizować tego od nowa.
+
+Otwarte pytania:
+
+- [ ] Ile struktury: luźna notatka z opcjonalnymi polami czy prowadzenie krok po kroku?
+- [ ] Czy tematy mają się przypominać same, a jeśli tak, to jak (na ekranie Dzisiaj, powiadomienie)?
+- [ ] Czy łączyć z zadaniami (rzeczy do sprawdzenia → Skrzynka)?
+- [ ] Moduł darmowy czy płatny?
 
 ### Monetyzacja (na później)
 
