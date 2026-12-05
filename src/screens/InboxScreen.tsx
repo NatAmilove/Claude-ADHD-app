@@ -21,6 +21,7 @@ export function InboxScreen({ today }: { today: string }) {
   const toast = useToast();
   const [filter, setFilter] = useState<InboxFilter>({ query: '', category: 'all' });
   const [searchOpen, setSearchOpen] = useState(false);
+  const [confirmDemo, setConfirmDemo] = useState(false);
 
   const items = inboxItems(state, today, filter);
   const snoozed = snoozedCount(state, today);
@@ -125,15 +126,29 @@ export function InboxScreen({ today }: { today: string }) {
 
       {hasDemo && (
         <div className="demo-box">
-          <p className="muted small">Widzisz przykładowe sprawy, żeby łatwiej było zacząć.</p>
-          <button
-            className="btn ghost small"
-            onClick={() => {
-              if (window.confirm('Usunąć przykładowe sprawy? Twoje własne zostaną.')) dispatch({ type: 'clearDemo' });
-            }}
-          >
-            Usuń przykłady
-          </button>
+          <p className="muted small">
+            {confirmDemo ? 'Usunąć przykłady? Twoje własne sprawy zostaną.' : 'Widzisz przykładowe sprawy, żeby łatwiej było zacząć.'}
+          </p>
+          {confirmDemo ? (
+            <div className="row gap">
+              <button className="btn ghost small" onClick={() => setConfirmDemo(false)}>
+                Zostaw
+              </button>
+              <button
+                className="btn soft small"
+                onClick={() => {
+                  dispatch({ type: 'clearDemo' });
+                  setConfirmDemo(false);
+                }}
+              >
+                Usuń
+              </button>
+            </div>
+          ) : (
+            <button className="btn ghost small" onClick={() => setConfirmDemo(true)}>
+              Usuń przykłady
+            </button>
+          )}
         </div>
       )}
     </main>
