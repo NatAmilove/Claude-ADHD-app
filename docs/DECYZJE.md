@@ -67,7 +67,7 @@ Od 2026-12-05 projekt jest rozwijany w `NatAmilove/Claude-ADHD-app`. Wcześniejs
 
 ### Trzon i moduły
 
-- **Trzon** (zawsze włączony, darmowy): Skrzynka, Dzisiaj, kroki, „Zacznij teraz”, synchronizacja. Podstawowe odciążenie głowy nie trafia za płatność.
+- **Trzon** (zawsze włączony, darmowy): Skrzynka, Dzisiaj, kroki, „Zacznij teraz”, synchronizacja, lista „ta-dam” (pomysł niżej). Podstawowe odciążenie głowy nie trafia za płatność.
 - **Moduły** (włączane w ustawieniach, wyłączony znika z menu i z ekranu Dzisiaj):
   - Nawyki
   - Towarzysz (zwierzak)
@@ -111,6 +111,36 @@ Otwarte pytania:
 - [ ] Czy tematy mają się przypominać same, a jeśli tak, to jak (na ekranie Dzisiaj, powiadomienie)?
 - [ ] Czy łączyć z zadaniami (rzeczy do sprawdzenia → Skrzynka)?
 - [ ] Moduł darmowy czy płatny?
+
+### Lista „ta-dam” i tokeny dla zwierzaka – pomysł z 2026-12-06, do przegadania
+
+**Słowami właścicielki:** w opozycji do listy „to do” lista „ta-dam”, na którą trafiają zadania już wykonane. Żeby odhaczanie nie było tylko obciążeniem, ale żeby wykonane rzeczy trafiały do puli nagród/tokenów do wymiany na gadżety dla zwierzaka.
+
+**Lista ta-dam (propozycja: część trzonu, darmowa):**
+
+- Liczy się wszystko: całe zadania, pojedyncze kroki, także odpoczynek.
+- Można dopisać rzeczy spoza planu („ogarnęłam nagłą sprawę z klientem”, „pomogłam dziecku z lekcjami”).
+- Spokojne podsumowanie dnia wieczorem, bez liczb i porównań. Liczby tylko z modułem „Liczby i postęp”.
+- Punkt wyjścia: istniejący filtr „Zrobione” w Skrzynce można przerobić na listę ta-dam.
+
+**Tokeny (propozycja: część modułu Towarzysz, opcjonalne):**
+
+1. Tokeny nigdy nie przepadają, nie mają daty ważności i nie ma dziennej normy.
+2. Odpoczynek też daje tokeny (zgodnie z zasadą, że odpoczynek nie jest nagrodą za zadania).
+3. Hojnie i po równo, bez przeliczania „trudności”. Mały krok też się liczy, więc nie opłaca się sztucznie dzielić zadań.
+4. To opcja do włączenia (z modułem zwierzaka lub w trybie „lubię grę i nagrody”).
+
+**Zasada etyczna przy monetyzacji (ważne przy odbiorcach skłonnych do impulsywnych zakupów):**
+
+- Gadżety za tokeny są zawsze osiągalne w rozsądnym czasie. Zdobywanie nie jest celowo spowalniane, żeby kusić zakupem.
+- Płatne dodatki to osobna pula (np. inny gatunek zwierzaka, specjalny wystrój) i nie przyspieszają zdobywania nagród.
+- Tokenów nie da się kupić za pieniądze.
+
+Otwarte pytania:
+
+- [ ] Jak wygląda podsumowanie dnia w ta-dam (kiedy się pokazuje, czy samo, czy po kliknięciu)?
+- [ ] Co można „kupić” za tokeny (akcesoria, jedzenie, wystrój kącika, sztuczki)?
+- [ ] Czy tokeny są widoczne jako liczba, czy np. jako przedmioty/smakołyki, żeby nie wprowadzać cyfr dla osób, które ich nie chcą?
 
 ### Monetyzacja (na później)
 
