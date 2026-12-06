@@ -162,7 +162,8 @@ Otwarte pytania:
 - [ ] Pierwsze 3–4 nawyki właścicielki (określą sposób odhaczania: liczenie czy tak/nie).
 - [ ] Grupa docelowa: dorośli z ADHD i przeciążone głowy czy szerzej?
 - [x] Płatności: moduły kupowane pojedynczo (decyzja 6.12.2026).
-- [ ] Cena modułu: miesięcznie czy jednorazowo? Czy zestaw kilku modułów taniej?
+- [x] Cena: 6 zł miesięcznie za moduł, proporcjonalnie do dni użycia, jedno rozliczenie w miesiącu (6.12.2026).
+- [ ] 6 zł brutto czy netto? Rabat przy kilku modułach? Minimalna kwota do pobrania?
 - [ ] Aplikacja „Dzionek”: przenieść zapisane w niej zadania (eksport/import)?
 
 ## Zbudowane: system modułów i Nawyki (6.12.2026)
@@ -188,6 +189,17 @@ Zastępuje wcześniejszy pomysł jednego planu „Plus”.
 - **Bez presji:** jedno spokojne przypomnienie kilka dni przed końcem okresu próbnego, z listą modułów, których użytkownik faktycznie używał. Bez odliczania na czerwono.
 - **Uwaga praktyczna:** przy kwotach 5–6 zł prowizje operatora (stała opłata za transakcję) są odczuwalne, więc warto umożliwić kupno kilku modułów w jednej płatności.
 
-Do ustalenia: płatność miesięczna czy jednorazowa; czy zestaw modułów taniej.
+### Uzupełnienie: rozliczenie według dni użycia (6.12.2026)
+
+- **6 zł miesięcznie za jeden moduł**, liczone proporcjonalnie do liczby dni, w których moduł był włączony w danym miesiącu.
+  - Przykład: moduł włączony od 16 dnia 30-dniowego miesiąca = 15/30 = 50% = 3 zł.
+  - Wzór: `6 zł × (dni z włączonym modułem ÷ dni w miesiącu)`, zaokrąglone do grosza.
+- **Włączenie i wyłączenie samo w sobie nic nie kosztuje.** Liczą się tylko dni. Moduł włączany i wyłączany kilka razy w miesiącu = suma dni, w których był włączony (dzień liczy się, jeśli moduł był włączony choć przez chwilę).
+- **Jedno rozliczenie na koniec miesiąca:** podsumowanie wszystkich modułów i jedna płatność. Rozwiązuje to problem prowizji przy małych kwotach.
+- W aplikacji przez cały miesiąc widać, ile wyniesie najbliższe rozliczenie (bez niespodzianek na koniec).
+- Dni w 21-dniowym okresie próbnym nie są liczone.
+- Technicznie: płatność cykliczna z zapisaną kartą albo BLIK cykliczny. Stripe ma gotowe rozliczanie według zużycia (metered billing). Serwer musi zapisywać historię włączeń i wyłączeń modułów z datami. Dziś zapisuje tylko stan bieżący, więc dziennik zmian dodamy przed płatnościami.
+
+Do ustalenia: cena brutto czy netto (VAT), rabat przy kilku modułach, minimalna kwota do pobrania (drobne kwoty można przenosić na kolejny miesiąc).
 
 Technicznie (do zrobienia razem z płatnościami): data założenia konta jest już w bazie (`users.created_at`), więc licznik 21 dni da się policzyć po stronie serwera. Lista kupionych modułów trafi do nowej tabeli. Do tego czasu w wersji testowej wszystkie moduły są dostępne.
