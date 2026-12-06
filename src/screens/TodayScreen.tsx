@@ -22,6 +22,7 @@ import { useSync } from '../sync/SyncContext';
 import { moduleOn } from '../data/modules';
 import { sortedHabits } from '../store/reducer';
 import { HabitTap } from '../components/HabitTap';
+import { TadamSection } from '../components/Tadam';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -186,6 +187,8 @@ export function TodayScreen({ today }: { today: string }) {
       )}
 
       <HabitsToday today={today} />
+
+      <TadamSection today={today} />
 
       {upcoming.length > 0 && (
         <section className="section">

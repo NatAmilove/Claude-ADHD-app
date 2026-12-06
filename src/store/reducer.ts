@@ -19,6 +19,7 @@ export type Action =
   | { type: 'snooze'; id: string; until: DateStr }
   | { type: 'pause'; id: string; note?: string }
   | { type: 'complete'; id: string }
+  | { type: 'addDone'; text: string; rest?: boolean; id?: string }
   | { type: 'reopen'; id: string }
   | { type: 'setEnergy'; date: DateStr; energy: Energy | undefined }
   | { type: 'setLowEnergy'; date: DateStr; on: boolean }
@@ -104,7 +105,32 @@ export function reducer(state: AppData, action: Action): AppData {
     }
 
     case 'update':
-      return patchTask(state, action.id, (t) => ({ ...t, ...action.patch }));
+      return patchTask(state, action.id, (t) => {
+        const next = { ...t, ...action.patch };
+        if (action.patch.status === 'done' && t.status !== 'done') next.doneAt = nowIso();
+        if (action.patch.status && action.patch.status !== 'done') next.doneAt = undefined;
+        return next;
+      });
+
+    case 'addDone': {
+      // Coś, co już się udało, choć nie było w planie – od razu na liście ta-dam.
+      const parsed = parseQuickAdd(action.text);
+      if (!parsed.title) return state;
+      const at = nowIso();
+      const task: Task = {
+        id: action.id ?? newId(),
+        title: parsed.title,
+        kind: 'task',
+        category: parsed.category,
+        steps: [],
+        status: 'done',
+        doneAt: at,
+        rest: action.rest || undefined,
+        createdAt: at,
+        updatedAt: at,
+      };
+      return { ...state, tasks: [task, ...state.tasks] };
+    }
 
     case 'delete':
       return {
@@ -191,6 +217,7 @@ export function reducer(state: AppData, action: Action): AppData {
       const s = patchTask(state, action.id, (t) => ({
         ...t,
         status: 'done',
+        doneAt: nowIso(),
         pausedAt: undefined,
         resumeNote: undefined,
       }));
@@ -201,6 +228,7 @@ export function reducer(state: AppData, action: Action): AppData {
       return patchTask(state, action.id, (t) => ({
         ...t,
         status: t.steps.some((st) => st.done) ? 'doing' : 'todo',
+        doneAt: undefined,
       }));
 
     case 'setEnergy': {

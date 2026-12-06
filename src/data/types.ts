@@ -47,6 +47,10 @@ export interface Task {
   updatedAt: string;
   /** Dane przykładowe – można je usunąć jednym przyciskiem. */
   demo?: boolean;
+  /** Kiedy oznaczono jako zrobione (ISO). Lista ta-dam. */
+  doneAt?: string;
+  /** Wpis „Odpoczęłam” na liście ta-dam – odpoczynek też się liczy. */
+  rest?: boolean;
 }
 
 export interface DayState {

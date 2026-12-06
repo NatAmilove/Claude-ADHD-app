@@ -231,3 +231,12 @@ Analiza w dokumencie dla partnera (sekcja „Ile powinien kosztować moduł”).
 Moduły współpracują, gdy oba są włączone (Ważne daty ↔ prezenty z Kolekcji; przeczytana książka ↔ nawyk „Czytanie”). Oba dodane w aplikacji na listę „wkrótce”.
 
 Do ustalenia: kolejność budowy względem Towarzysza; czy przypomnienia także e-mailem lub powiadomieniem na telefon (wymaga powiadomień push w PWA).
+
+## Zbudowane: lista ta-dam (6.12.2026)
+
+- [x] Na ekranie Dzisiaj sekcja **„Ta-dam! Dziś zrobione”**: zrobione sprawy, nawyki z osiągniętym celem (gdy moduł Nawyki jest włączony) i odpoczynek.
+- [x] Pole „Zrobiłam coś spoza planu? Dopisz”: rzecz od razu ląduje na liście jako zrobiona (z „Cofnij”).
+- [x] Przycisk **„🌿 Odpoczęłam”**: odpoczynek jest pełnoprawnym wpisem.
+- [x] Ekran **„To już za Tobą”** (#/tadam): historia z 30 dni, tylko dni, w których coś jest. Puste dni nie są pokazywane jako „dziury”.
+- Technicznie: zadanie ma nowe pola `doneAt` (kiedy zrobione) i `rest`; starsze zrobione zadania liczą się według daty ostatniej zmiany.
+- Lista ta-dam jest w darmowym trzonie. Tokeny dla zwierzaka dojdą razem z modułem Towarzysz.

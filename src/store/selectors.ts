@@ -1,5 +1,5 @@
 import type { AppData, Category, DateStr, Step, Task } from '../data/types';
-import { addDays, daysBetween } from '../lib/date';
+import { addDays, daysBetween, toDateStr } from '../lib/date';
 
 export const isOpen = (t: Task) => t.status !== 'done';
 
@@ -115,4 +115,17 @@ export function snoozedCount(state: AppData, today: DateStr): number {
 
 export function isDueSoon(t: Task, today: DateStr): boolean {
   return !!t.due && daysBetween(today, t.due) >= 0 && daysBetween(today, t.due) <= 2;
+}
+
+/** Dzień (lokalny), w którym zadanie zostało zrobione. Starsze zadania bez `doneAt` – według ostatniej zmiany. */
+export function doneDate(t: Task): DateStr | undefined {
+  if (t.status !== 'done') return undefined;
+  return toDateStr(new Date(t.doneAt ?? t.updatedAt));
+}
+
+/** Lista ta-dam: co zostało zrobione danego dnia, najnowsze na górze. */
+export function tadamFor(state: AppData, date: DateStr): Task[] {
+  return state.tasks
+    .filter((t) => t.kind === 'task' && doneDate(t) === date)
+    .sort((a, b) => (b.doneAt ?? b.updatedAt).localeCompare(a.doneAt ?? a.updatedAt));
 }

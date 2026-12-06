@@ -10,6 +10,7 @@ import { FocusScreen } from './screens/FocusScreen';
 import { AccountScreen } from './screens/AccountScreen';
 import { ModulesScreen } from './screens/ModulesScreen';
 import { HabitsScreen } from './screens/HabitsScreen';
+import { TadamScreen } from './screens/TadamScreen';
 import { moduleOn } from './data/modules';
 
 export function App() {
@@ -28,6 +29,7 @@ export function App() {
       {route.name === 'account' && <AccountScreen />}
       {route.name === 'modules' && <ModulesScreen />}
       {route.name === 'habits' && <HabitsScreen today={today} />}
+      {route.name === 'tadam' && <TadamScreen today={today} />}
       {showNav && <BottomNav route={route} inboxCount={inboxCount} habits={moduleOn(state, 'habits')} />}
     </div>
   );
