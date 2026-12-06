@@ -203,3 +203,12 @@ Zastępuje wcześniejszy pomysł jednego planu „Plus”.
 Do ustalenia: cena brutto czy netto (VAT), rabat przy kilku modułach, minimalna kwota do pobrania (drobne kwoty można przenosić na kolejny miesiąc).
 
 Technicznie (do zrobienia razem z płatnościami): data założenia konta jest już w bazie (`users.created_at`), więc licznik 21 dni da się policzyć po stronie serwera. Lista kupionych modułów trafi do nowej tabeli. Do tego czasu w wersji testowej wszystkie moduły są dostępne.
+
+### Propozycja do decyzji: progi cenowe i sufit (6.12.2026)
+
+Analiza w dokumencie dla partnera (sekcja „Ile powinien kosztować moduł”). Propozycja, jeszcze nie decyzja:
+
+- 1. i 2. moduł po 6 zł, 3. i 4. po 5 zł, 5. moduł 2 zł, kolejne bez dopłaty: **sufit 24 zł/mies.** za wszystkie moduły.
+- Z 6 zł (z VAT) po prowizji Przelewy24 zostaje ok. 4,50 zł, po Stripe ok. 3,75 zł (stała opłata 1 zł za transakcję).
+- Minimalna kwota do pobrania 5 zł, mniejsze przechodzą na kolejny miesiąc.
+- Do rozważenia: płatność roczna z rabatem ok. 20%.
