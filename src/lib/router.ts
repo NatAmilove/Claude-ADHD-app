@@ -8,6 +8,7 @@ export type Route =
   | { name: 'modules' }
   | { name: 'habits' }
   | { name: 'tadam' }
+  | { name: 'companion' }
   | { name: 'task'; id: string }
   | { name: 'focus'; id: string };
 
@@ -18,6 +19,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'modules') return { name: 'modules' };
   if (parts[0] === 'habits') return { name: 'habits' };
   if (parts[0] === 'tadam') return { name: 'tadam' };
+  if (parts[0] === 'companion') return { name: 'companion' };
   if (parts[0] === 'task' && parts[1]) return { name: 'task', id: parts[1] };
   if (parts[0] === 'focus' && parts[1]) return { name: 'focus', id: parts[1] };
   return { name: 'today' };
@@ -37,6 +39,8 @@ export function href(r: Route): string {
       return '#/habits';
     case 'tadam':
       return '#/tadam';
+    case 'companion':
+      return '#/companion';
     case 'task':
       return `#/task/${r.id}`;
     case 'focus':

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useRoute } from './lib/router';
 import { useToday } from './lib/useToday';
 import { useStore } from './store/StoreContext';
@@ -11,12 +12,18 @@ import { AccountScreen } from './screens/AccountScreen';
 import { ModulesScreen } from './screens/ModulesScreen';
 import { HabitsScreen } from './screens/HabitsScreen';
 import { TadamScreen } from './screens/TadamScreen';
+import { CompanionScreen } from './screens/CompanionScreen';
 import { moduleOn } from './data/modules';
 
 export function App() {
   const route = useRoute();
   const today = useToday();
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const opened = !!state.days[today]?.opened;
+  // Każdy dzień, w którym zaglądasz do aplikacji, to iskierka dla towarzysza.
+  useEffect(() => {
+    if (!opened) dispatch({ type: 'markOpened', date: today });
+  }, [today, opened, dispatch]);
   const inboxCount = inboxItems(state, today, { query: '', category: 'all' }).length;
   const showNav = route.name !== 'focus';
 
@@ -30,7 +37,8 @@ export function App() {
       {route.name === 'modules' && <ModulesScreen />}
       {route.name === 'habits' && <HabitsScreen today={today} />}
       {route.name === 'tadam' && <TadamScreen today={today} />}
-      {showNav && <BottomNav route={route} inboxCount={inboxCount} habits={moduleOn(state, 'habits')} />}
+      {route.name === 'companion' && <CompanionScreen today={today} />}
+      {showNav && <BottomNav route={route} inboxCount={inboxCount} habits={moduleOn(state, 'habits')} companion={moduleOn(state, 'companion')} />}
     </div>
   );
 }

@@ -57,6 +57,8 @@ export interface DayState {
   energy?: Energy;
   /** Tryb „Mam dziś mało energii” – pokazuje tylko wersję minimum. */
   lowEnergy?: boolean;
+  /** Czy tego dnia aplikacja była otwarta – za każdy taki dzień jest iskierka dla towarzysza. */
+  opened?: boolean;
   /** Czas ostatniej zmiany (ISO) – potrzebny do synchronizacji. */
   updatedAt?: string;
 }
@@ -111,6 +113,20 @@ export interface HabitLog {
   updatedAt: string;
 }
 
+export type PetSpecies = 'cat' | 'fox' | 'frog' | 'owl';
+export type GadgetSlot = 'hat' | 'neck' | 'place';
+
+/** Towarzysz: nigdy nie choruje, nie głodnieje i nie jest smutny przez użytkownika. */
+export interface Pet {
+  species: PetSpecies;
+  name: string;
+  /** Kupione gadżety (id z katalogu). Raz kupione zostają na zawsze. */
+  owned: string[];
+  wearing: Partial<Record<GadgetSlot, string>>;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AppData {
   version: 1;
   tasks: Task[];
@@ -120,6 +136,7 @@ export interface AppData {
   habits?: Habit[];
   /** Klucz: `${habitId}_${date}`. */
   habitLogs?: Record<string, HabitLog>;
+  pet?: Pet;
 }
 
 export const CATEGORIES: { id: Category; label: string }[] = [

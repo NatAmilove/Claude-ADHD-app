@@ -24,7 +24,6 @@ export const MODULES: ModuleInfo[] = [
     id: 'companion',
     name: 'Towarzysz',
     description: 'Sympatyczny zwierzak, który cieszy się z Twojego dnia. Nigdy nie choruje i nie jest smutny przez Ciebie.',
-    soon: true,
   },
   {
     id: 'think',

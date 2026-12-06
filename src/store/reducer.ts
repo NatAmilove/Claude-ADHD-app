@@ -1,4 +1,21 @@
-import type { AppData, Category, DateStr, DayState, Energy, Habit, HabitGoal, HabitLog, ModuleId, Settings, Step, Task } from '../data/types';
+import type {
+  AppData,
+  Category,
+  DateStr,
+  DayState,
+  Energy,
+  GadgetSlot,
+  Habit,
+  HabitGoal,
+  HabitLog,
+  ModuleId,
+  Pet,
+  PetSpecies,
+  Settings,
+  Step,
+  Task,
+} from '../data/types';
+import { gadget, sparkBalance } from './pet';
 import { MAX_PRIORITIES } from '../data/types';
 import { newId } from '../lib/id';
 import { parseQuickAdd } from '../lib/quickAdd';
@@ -33,6 +50,11 @@ export type Action =
   | { type: 'moveHabit'; id: string; dir: -1 | 1 }
   | { type: 'deleteHabit'; id: string }
   | { type: 'logHabit'; habitId: string; date: DateStr; delta: 1 | -1 }
+  | { type: 'markOpened'; date: DateStr }
+  | { type: 'adoptPet'; species: PetSpecies; name: string }
+  | { type: 'renamePet'; name: string }
+  | { type: 'buyGadget'; id: string }
+  | { type: 'wearGadget'; slot: GadgetSlot; id: string | undefined }
   | ({ type: 'mergeRemote' } & RemoteBundle);
 
 /** Wszystko, co przyszło z serwera w jednej odpowiedzi. */
@@ -42,6 +64,7 @@ export interface RemoteBundle {
   habits?: RemoteRecord<Habit>[];
   logs?: RemoteRecord<HabitLog>[];
   settings?: RemoteRecord<Settings>[];
+  pet?: RemoteRecord<Pet>[];
 }
 
 export const logKey = (habitId: string, date: DateStr) => `${habitId}_${date}`;
@@ -332,6 +355,47 @@ export function reducer(state: AppData, action: Action): AppData {
       return { ...state, habitLogs: { ...state.habitLogs, [key]: log } };
     }
 
+    case 'markOpened': {
+      if (state.days[action.date]?.opened) return state;
+      const day = { ...state.days[action.date], opened: true, updatedAt: nowIso() };
+      return { ...state, days: { ...state.days, [action.date]: day } };
+    }
+
+    case 'adoptPet': {
+      const at = nowIso();
+      const name = action.name.trim().slice(0, 30) || 'Towarzysz';
+      const pet: Pet = state.pet
+        ? { ...state.pet, species: action.species, name, updatedAt: at }
+        : { species: action.species, name, owned: [], wearing: {}, createdAt: at, updatedAt: at };
+      return { ...state, pet };
+    }
+
+    case 'renamePet': {
+      const name = action.name.trim().slice(0, 30);
+      if (!state.pet || !name) return state;
+      return { ...state, pet: { ...state.pet, name, updatedAt: nowIso() } };
+    }
+
+    case 'buyGadget': {
+      const g = gadget(action.id);
+      if (!state.pet || !g || state.pet.owned.includes(g.id) || sparkBalance(state) < g.price) return state;
+      const pet: Pet = {
+        ...state.pet,
+        owned: [...state.pet.owned, g.id],
+        wearing: { ...state.pet.wearing, [g.slot]: g.id },
+        updatedAt: nowIso(),
+      };
+      return { ...state, pet };
+    }
+
+    case 'wearGadget': {
+      if (!state.pet) return state;
+      if (action.id && (!state.pet.owned.includes(action.id) || gadget(action.id)?.slot !== action.slot)) return state;
+      const wearing = { ...state.pet.wearing, [action.slot]: action.id };
+      if (!action.id) delete wearing[action.slot];
+      return { ...state, pet: { ...state.pet, wearing, updatedAt: nowIso() } };
+    }
+
     case 'mergeRemote':
       return mergeRemote(state, action.tasks, action.days, action);
   }
@@ -356,7 +420,8 @@ export function mergeRemote(
   const habitsIn = extra.habits ?? [];
   const logsIn = extra.logs ?? [];
   const settingsIn = extra.settings ?? [];
-  if (tasks.length === 0 && days.length === 0 && habitsIn.length === 0 && logsIn.length === 0 && settingsIn.length === 0) {
+  const petIn = extra.pet ?? [];
+  if (tasks.length === 0 && days.length === 0 && habitsIn.length === 0 && logsIn.length === 0 && settingsIn.length === 0 && petIn.length === 0) {
     return state;
   }
   const byId = new Map(state.tasks.map((t) => [t.id, t] as const));
@@ -413,6 +478,16 @@ export function mergeRemote(
     if (local?.updatedAt && local.updatedAt > r.updatedAt) continue;
     if (r.deleted || !r.data) next.settings = undefined;
     else next.settings = { modules: { ...(Array.isArray(r.data.modules) ? {} : r.data.modules) }, updatedAt: r.updatedAt };
+  }
+  for (const r of petIn) {
+    if (next.pet && next.pet.updatedAt > r.updatedAt) continue;
+    if (r.deleted || !r.data) next.pet = undefined;
+    else {
+      const d = r.data;
+      // Kupione gadżety nigdy nie znikają: przy konflikcie łączymy obie listy.
+      const owned = [...new Set([...(next.pet?.owned ?? []), ...(d.owned ?? [])])];
+      next.pet = { ...d, owned, wearing: Array.isArray(d.wearing) ? {} : { ...d.wearing }, updatedAt: r.updatedAt };
+    }
   }
   return next;
 }

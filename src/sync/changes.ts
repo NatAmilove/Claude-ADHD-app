@@ -1,9 +1,9 @@
-import type { AppData, DayState, Habit, HabitLog, Settings, Task } from '../data/types';
+import type { AppData, DayState, Habit, HabitLog, Pet, Settings, Task } from '../data/types';
 import type { RemoteBundle, RemoteRecord } from '../store/reducer';
 
 // Czyste funkcje synchronizacji: co wysłać na serwer i jak zapamiętać, co już jest zsynchronizowane.
 
-export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings'] as const;
+export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export interface Change {
@@ -11,13 +11,13 @@ export interface Change {
   id: string;
   updatedAt: string;
   deleted: boolean;
-  data: Task | DayState | Habit | HabitLog | Settings | null;
+  data: Task | DayState | Habit | HabitLog | Settings | Pet | null;
 }
 
 /** Wersje rekordów (updatedAt), które serwer już zna. */
 export type SyncedMap = Record<Kind, Record<string, string>>;
 
-export const emptySynced = (): SyncedMap => ({ task: {}, day: {}, habit: {}, hlog: {}, settings: {} });
+export const emptySynced = (): SyncedMap => ({ task: {}, day: {}, habit: {}, hlog: {}, settings: {}, pet: {} });
 
 /** Uzupełnia mapę zapisaną przez starszą wersję aplikacji (bez nowych rodzajów rekordów). */
 export const normalizeSynced = (s: Partial<SyncedMap> | undefined): SyncedMap => ({ ...emptySynced(), ...s });
@@ -36,6 +36,7 @@ function localRecords(state: AppData): Record<Kind, LocalMap> {
     habit: toMap((state.habits ?? []).map((h) => [h.id, h])),
     hlog: toMap(Object.entries(state.habitLogs ?? {})),
     settings: toMap(state.settings ? [['main', state.settings]] : []),
+    pet: toMap(state.pet ? [['main', state.pet]] : []),
   };
 }
 
@@ -79,13 +80,14 @@ export function markSynced(
 }
 
 export function splitRemote(changes: Change[]): Required<RemoteBundle> {
-  const out: Required<RemoteBundle> = { tasks: [], days: [], habits: [], logs: [], settings: [] };
+  const out: Required<RemoteBundle> = { tasks: [], days: [], habits: [], logs: [], settings: [], pet: [] };
   const target = {
     task: out.tasks,
     day: out.days,
     habit: out.habits,
     hlog: out.logs,
     settings: out.settings,
+    pet: out.pet,
   } as Record<Kind, RemoteRecord<unknown>[]>;
   for (const c of changes) {
     target[c.kind]?.push({ id: c.id, updatedAt: c.updatedAt, deleted: c.deleted, data: c.data });

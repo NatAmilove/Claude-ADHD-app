@@ -240,3 +240,15 @@ Do ustalenia: kolejność budowy względem Towarzysza; czy przypomnienia także 
 - [x] Ekran **„To już za Tobą”** (#/tadam): historia z 30 dni, tylko dni, w których coś jest. Puste dni nie są pokazywane jako „dziury”.
 - Technicznie: zadanie ma nowe pola `doneAt` (kiedy zrobione) i `rest`; starsze zrobione zadania liczą się według daty ostatniej zmiany.
 - Lista ta-dam jest w darmowym trzonie. Tokeny dla zwierzaka dojdą razem z modułem Towarzysz.
+
+## Zbudowane: moduł Towarzysz i iskierki (6.12.2026)
+
+Decyzje właścicielki: wybór z kilku zwierząt; tokeny za każdy wpis ta-dam i za każdy dzień w aplikacji.
+
+- [x] **4 zwierzaki do wyboru:** kotek (Mruczek), lisek (Rudzia), żabka (Kumka), sówka (Huhu). Imię można zmienić; zwierzaka też (gadżety zostają). Własne, proste rysunki SVG.
+- [x] Towarzysz **nigdy nie jest smutny**: reaguje życzliwie (cieszy się z ta-dam, odpoczywa razem z Tobą, przy niskiej energii „siedzi obok i nigdzie się nie spieszy”). Delikatna animacja, wyłączana przy ustawieniu „ogranicz ruch”.
+- [x] **Iskierki ✨:** 1 za każdy wpis ta-dam (zrobione sprawy, odpoczynek, nawyki z osiągniętym celem) i 1 za każdy dzień, w którym aplikacja była otwarta. Liczone z danych, więc nie wygasają i są takie same na wszystkich urządzeniach. Nie da się ich kupić.
+- [x] **Gadżety (10):** na głowę (kokardka 3, wianek 6, czapka z pomponem 8, korona 15), na szyję (szalik 5, muszka 6), kącik (poduszka 5, roślinka 8, lampka 10, stosik książek 12). Raz kupione zostają na zawsze.
+- [x] Mały towarzysz na ekranie Dzisiaj nad listą ta-dam; zakładka „Towarzysz” w menu, gdy moduł włączony.
+- Technicznie: nowy rodzaj rekordu `pet` (przy konflikcie dwóch urządzeń kupione gadżety są łączone, nic nie ginie), dzień ma pole `opened`.
+- Znane ograniczenie: usunięcie zrobionego zadania zmniejsza liczbę zdobytych iskierek (saldo nigdy nie spada poniżej zera).

@@ -2,7 +2,17 @@ import type { Route } from '../lib/router';
 import { href } from '../lib/router';
 import { Icon } from './Icon';
 
-export function BottomNav({ route, inboxCount, habits }: { route: Route; inboxCount: number; habits: boolean }) {
+export function BottomNav({
+  route,
+  inboxCount,
+  habits,
+  companion,
+}: {
+  route: Route;
+  inboxCount: number;
+  habits: boolean;
+  companion: boolean;
+}) {
   return (
     <nav className="bottom-nav" aria-label="Główna nawigacja">
       <a href={href({ name: 'today' })} className={route.name === 'today' ? 'active' : ''}>
@@ -19,6 +29,12 @@ export function BottomNav({ route, inboxCount, habits }: { route: Route; inboxCo
         <a href={href({ name: 'habits' })} className={route.name === 'habits' ? 'active' : ''}>
           <Icon name="habit" />
           <span>Nawyki</span>
+        </a>
+      )}
+      {companion && (
+        <a href={href({ name: 'companion' })} className={route.name === 'companion' ? 'active' : ''}>
+          <Icon name="paw" />
+          <span>Towarzysz</span>
         </a>
       )}
     </nav>
