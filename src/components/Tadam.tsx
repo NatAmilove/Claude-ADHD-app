@@ -5,7 +5,7 @@ import { href } from '../lib/router';
 import { newId } from '../lib/id';
 import { sortedHabits } from '../store/reducer';
 import { doneOn } from '../store/habits';
-import { tadamFor } from '../store/selectors';
+import { tadamExtras, tadamFor } from '../store/selectors';
 import { useStore } from '../store/StoreContext';
 import { useToast } from './Toast';
 import { Icon } from './Icon';
@@ -15,14 +15,23 @@ export function TadamList({ date, limit }: { date: DateStr; limit?: number }) {
   const { state } = useStore();
   const tasks = tadamFor(state, date);
   const habits = moduleOn(state, 'habits') ? sortedHabits(state).filter((h) => doneOn(state, h, date)) : [];
+  const extras = tadamExtras(state, date);
   const shown = limit ? tasks.slice(0, limit) : tasks;
   const hidden = tasks.length - shown.length;
 
-  if (tasks.length === 0 && habits.length === 0) return null;
+  if (tasks.length === 0 && habits.length === 0 && extras.length === 0) return null;
   return (
     <ul className="tadam-list">
       {shown.map((t) => (
         <TadamItem key={t.id} task={t} />
+      ))}
+      {extras.map((x) => (
+        <li key={x.id} className="tadam-item">
+          <span className="tadam-mark" aria-hidden="true">
+            {x.mark}
+          </span>
+          <a href={x.href}>{x.title}</a>
+        </li>
       ))}
       {habits.map((h) => (
         <li key={h.id} className="tadam-item habit">
@@ -59,6 +68,7 @@ export function TadamSection({ today }: { today: DateStr }) {
   const [text, setText] = useState('');
   const any =
     tadamFor(state, today).length > 0 ||
+    tadamExtras(state, today).length > 0 ||
     (moduleOn(state, 'habits') && sortedHabits(state).some((h) => doneOn(state, h, today)));
 
   const add = (value: string, rest = false) => {

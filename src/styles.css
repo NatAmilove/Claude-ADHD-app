@@ -286,3 +286,14 @@ h2 { font-size: 1rem; font-weight: 600; }
 .gadget.wearing { border-color: var(--accent); background: var(--accent-soft); }
 .gadget-name { font-size: 0.85rem; font-weight: 600; min-height: 2.4em; display: flex; align-items: center; }
 .companion-mini { flex-direction: row; align-items: center; gap: 12px; color: var(--text); }
+
+/* Kolekcje, Ważne daty, Do przemyślenia */
+.as-button { border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.task-row.as-button { background: var(--surface); width: 100%; }
+a.task-row { text-decoration: none; color: inherit; }
+.task-row.highlight { background: var(--accent-soft); }
+.steps li .bullet { color: var(--muted); width: 18px; text-align: center; }
+.notes { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: 12px; font: inherit; resize: vertical; field-sizing: content; min-height: 96px; }
+.date-card.today { background: var(--accent-soft); }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.bottom-nav a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

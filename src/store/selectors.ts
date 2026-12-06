@@ -129,3 +129,28 @@ export function tadamFor(state: AppData, date: DateStr): Task[] {
     .filter((t) => t.kind === 'task' && doneDate(t) === date)
     .sort((a, b) => (b.doneAt ?? b.updatedAt).localeCompare(a.doneAt ?? a.updatedAt));
 }
+
+export interface TadamExtra {
+  id: string;
+  title: string;
+  mark: string;
+  href: string;
+}
+
+/** Wpisy ta-dam z modułów: skończone pozycje kolekcji i domknięte sprawy „do przemyślenia”. */
+export function tadamExtras(state: AppData, date: DateStr): TadamExtra[] {
+  const out: TadamExtra[] = [];
+  const colls = new Map((state.collections ?? []).map((c) => [c.id, c] as const));
+  for (const i of state.items ?? []) {
+    if (i.doneAt && toDateStr(new Date(i.doneAt)) === date) {
+      const c = colls.get(i.collectionId);
+      out.push({ id: i.id, title: i.title, mark: c?.emoji ?? '✓', href: `#/collections/${i.collectionId}` });
+    }
+  }
+  for (const t of state.thoughts ?? []) {
+    if (t.status !== 'open' && t.closedAt && toDateStr(new Date(t.closedAt)) === date) {
+      out.push({ id: t.id, title: t.status === 'decided' ? `Decyzja: ${t.title}` : `Odpuszczone: ${t.title}`, mark: '💭', href: `#/think/${t.id}` });
+    }
+  }
+  return out;
+}

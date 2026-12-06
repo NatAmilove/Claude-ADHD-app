@@ -1,9 +1,9 @@
 import type { AppData, DayState, Habit, HabitLog, Pet, Settings, Task } from '../data/types';
-import type { RemoteBundle, RemoteRecord } from '../store/reducer';
+import type { ListRecord, RemoteBundle, RemoteRecord } from '../store/reducer';
 
 // Czyste funkcje synchronizacji: co wysłać na serwer i jak zapamiętać, co już jest zsynchronizowane.
 
-export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet'] as const;
+export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export interface Change {
@@ -11,13 +11,24 @@ export interface Change {
   id: string;
   updatedAt: string;
   deleted: boolean;
-  data: Task | DayState | Habit | HabitLog | Settings | Pet | null;
+  data: Task | DayState | Habit | HabitLog | Settings | Pet | ListRecord | null;
 }
 
 /** Wersje rekordów (updatedAt), które serwer już zna. */
 export type SyncedMap = Record<Kind, Record<string, string>>;
 
-export const emptySynced = (): SyncedMap => ({ task: {}, day: {}, habit: {}, hlog: {}, settings: {}, pet: {} });
+export const emptySynced = (): SyncedMap => ({
+  task: {},
+  day: {},
+  habit: {},
+  hlog: {},
+  settings: {},
+  pet: {},
+  coll: {},
+  citem: {},
+  idate: {},
+  thought: {},
+});
 
 /** Uzupełnia mapę zapisaną przez starszą wersję aplikacji (bez nowych rodzajów rekordów). */
 export const normalizeSynced = (s: Partial<SyncedMap> | undefined): SyncedMap => ({ ...emptySynced(), ...s });
@@ -37,11 +48,15 @@ function localRecords(state: AppData): Record<Kind, LocalMap> {
     hlog: toMap(Object.entries(state.habitLogs ?? {})),
     settings: toMap(state.settings ? [['main', state.settings]] : []),
     pet: toMap(state.pet ? [['main', state.pet]] : []),
+    coll: toMap((state.collections ?? []).map((r) => [r.id, r])),
+    citem: toMap((state.items ?? []).map((r) => [r.id, r])),
+    idate: toMap((state.dates ?? []).map((r) => [r.id, r])),
+    thought: toMap((state.thoughts ?? []).map((r) => [r.id, r])),
   };
 }
 
 /** Te rodzaje usuwamy na serwerze, gdy znikną lokalnie. Dni i ustawienia tylko nadpisujemy. */
-const TOMBSTONED: Kind[] = ['task', 'habit', 'hlog'];
+const TOMBSTONED: Kind[] = ['task', 'habit', 'hlog', 'coll', 'citem', 'idate', 'thought'];
 
 /** Zmiany lokalne, których serwer jeszcze nie ma. */
 export function collectChanges(state: AppData, syncedIn: SyncedMap, now = new Date().toISOString()): Change[] {
@@ -80,7 +95,18 @@ export function markSynced(
 }
 
 export function splitRemote(changes: Change[]): Required<RemoteBundle> {
-  const out: Required<RemoteBundle> = { tasks: [], days: [], habits: [], logs: [], settings: [], pet: [] };
+  const out: Required<RemoteBundle> = {
+    tasks: [],
+    days: [],
+    habits: [],
+    logs: [],
+    settings: [],
+    pet: [],
+    collections: [],
+    items: [],
+    dates: [],
+    thoughts: [],
+  };
   const target = {
     task: out.tasks,
     day: out.days,
@@ -88,6 +114,10 @@ export function splitRemote(changes: Change[]): Required<RemoteBundle> {
     hlog: out.logs,
     settings: out.settings,
     pet: out.pet,
+    coll: out.collections,
+    citem: out.items,
+    idate: out.dates,
+    thought: out.thoughts,
   } as Record<Kind, RemoteRecord<unknown>[]>;
   for (const c of changes) {
     target[c.kind]?.push({ id: c.id, updatedAt: c.updatedAt, deleted: c.deleted, data: c.data });

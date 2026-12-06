@@ -1,0 +1,46 @@
+import { href } from '../lib/router';
+import { useStore } from '../store/StoreContext';
+import { navModules } from '../components/BottomNav';
+import { Icon } from '../components/Icon';
+
+/** „Więcej”: wszystkie włączone moduły z własnym ekranem plus ustawienia. */
+export function MoreScreen() {
+  const { state } = useStore();
+  const mods = navModules(state);
+  return (
+    <main className="screen">
+      <header className="screen-head">
+        <p className="eyebrow">Więcej</p>
+        <h1>Twoje miejsca</h1>
+      </header>
+      <div className="list">
+        {mods.map((m) => (
+          <a key={m.route} className="task-row" href={href({ name: m.route })}>
+            <Icon name={m.icon} />
+            <span className="task-main">
+              <span className="task-title">{m.label}</span>
+            </span>
+          </a>
+        ))}
+        <a className="task-row" href={href({ name: 'tadam' })}>
+          <Icon name="star" />
+          <span className="task-main">
+            <span className="task-title">Ta-dam – to już za Tobą</span>
+          </span>
+        </a>
+        <a className="task-row" href={href({ name: 'modules' })}>
+          <Icon name="grid" />
+          <span className="task-main">
+            <span className="task-title">Moje moduły</span>
+          </span>
+        </a>
+        <a className="task-row" href={href({ name: 'account' })}>
+          <Icon name="cloud" />
+          <span className="task-main">
+            <span className="task-title">Konto i synchronizacja</span>
+          </span>
+        </a>
+      </div>
+    </main>
+  );
+}

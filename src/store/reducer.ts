@@ -14,6 +14,10 @@ import type {
   Settings,
   Step,
   Task,
+  Collection,
+  CollectionItem,
+  ImportantDate,
+  Thought,
 } from '../data/types';
 import { gadget, sparkBalance } from './pet';
 import { MAX_PRIORITIES } from '../data/types';
@@ -55,7 +59,14 @@ export type Action =
   | { type: 'renamePet'; name: string }
   | { type: 'buyGadget'; id: string }
   | { type: 'wearGadget'; slot: GadgetSlot; id: string | undefined }
+  | { type: 'upsert'; entity: ListEntity; record: ListRecord }
+  | { type: 'remove'; entity: ListEntity; id: string }
   | ({ type: 'mergeRemote' } & RemoteBundle);
+
+/** Listy rekordów modułów Kolekcje, Ważne daty i Do przemyślenia – obsługiwane wspólnie. */
+export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts';
+export type ListRecord = Collection | CollectionItem | ImportantDate | Thought;
+export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts'];
 
 /** Wszystko, co przyszło z serwera w jednej odpowiedzi. */
 export interface RemoteBundle {
@@ -65,6 +76,10 @@ export interface RemoteBundle {
   logs?: RemoteRecord<HabitLog>[];
   settings?: RemoteRecord<Settings>[];
   pet?: RemoteRecord<Pet>[];
+  collections?: RemoteRecord<Collection>[];
+  items?: RemoteRecord<CollectionItem>[];
+  dates?: RemoteRecord<ImportantDate>[];
+  thoughts?: RemoteRecord<Thought>[];
 }
 
 export const logKey = (habitId: string, date: DateStr) => `${habitId}_${date}`;
@@ -396,6 +411,21 @@ export function reducer(state: AppData, action: Action): AppData {
       return { ...state, pet: { ...state.pet, wearing, updatedAt: nowIso() } };
     }
 
+    case 'upsert': {
+      const list = (state[action.entity] ?? []) as ListRecord[];
+      const record = { ...action.record, updatedAt: nowIso() };
+      const exists = list.some((r) => r.id === record.id);
+      const next = exists ? list.map((r) => (r.id === record.id ? record : r)) : [...list, record];
+      return { ...state, [action.entity]: next };
+    }
+
+    case 'remove': {
+      const next: AppData = { ...state, [action.entity]: ((state[action.entity] ?? []) as ListRecord[]).filter((r) => r.id !== action.id) };
+      // Usunięcie kolekcji usuwa też jej pozycje.
+      if (action.entity === 'collections') next.items = (state.items ?? []).filter((i) => i.collectionId !== action.id);
+      return next;
+    }
+
     case 'mergeRemote':
       return mergeRemote(state, action.tasks, action.days, action);
   }
@@ -421,7 +451,8 @@ export function mergeRemote(
   const logsIn = extra.logs ?? [];
   const settingsIn = extra.settings ?? [];
   const petIn = extra.pet ?? [];
-  if (tasks.length === 0 && days.length === 0 && habitsIn.length === 0 && logsIn.length === 0 && settingsIn.length === 0 && petIn.length === 0) {
+  const listsIn = LIST_ENTITIES.some((e) => (extra[e] ?? []).length > 0);
+  if (tasks.length === 0 && days.length === 0 && habitsIn.length === 0 && logsIn.length === 0 && settingsIn.length === 0 && petIn.length === 0 && !listsIn) {
     return state;
   }
   const byId = new Map(state.tasks.map((t) => [t.id, t] as const));
@@ -488,6 +519,18 @@ export function mergeRemote(
       const owned = [...new Set([...(next.pet?.owned ?? []), ...(d.owned ?? [])])];
       next.pet = { ...d, owned, wearing: Array.isArray(d.wearing) ? {} : { ...d.wearing }, updatedAt: r.updatedAt };
     }
+  }
+  for (const e of LIST_ENTITIES) {
+    const incoming = (extra[e] ?? []) as RemoteRecord<ListRecord>[];
+    if (incoming.length === 0) continue;
+    const map = new Map(((state[e] ?? []) as ListRecord[]).map((r) => [r.id, r] as const));
+    for (const r of incoming) {
+      const local = map.get(r.id);
+      if (local && local.updatedAt > r.updatedAt) continue;
+      if (r.deleted || !r.data) map.delete(r.id);
+      else map.set(r.id, { ...r.data, id: r.id, updatedAt: r.updatedAt });
+    }
+    (next as unknown as Record<ListEntity, ListRecord[]>)[e] = [...map.values()];
   }
   return next;
 }

@@ -13,7 +13,10 @@ import { ModulesScreen } from './screens/ModulesScreen';
 import { HabitsScreen } from './screens/HabitsScreen';
 import { TadamScreen } from './screens/TadamScreen';
 import { CompanionScreen } from './screens/CompanionScreen';
-import { moduleOn } from './data/modules';
+import { CollectionScreen, CollectionsScreen } from './screens/CollectionsScreen';
+import { DatesScreen } from './screens/DatesScreen';
+import { ThinkScreen, ThoughtScreen } from './screens/ThinkScreen';
+import { MoreScreen } from './screens/MoreScreen';
 
 export function App() {
   const route = useRoute();
@@ -38,7 +41,13 @@ export function App() {
       {route.name === 'habits' && <HabitsScreen today={today} />}
       {route.name === 'tadam' && <TadamScreen today={today} />}
       {route.name === 'companion' && <CompanionScreen today={today} />}
-      {showNav && <BottomNav route={route} inboxCount={inboxCount} habits={moduleOn(state, 'habits')} companion={moduleOn(state, 'companion')} />}
+      {route.name === 'collections' && <CollectionsScreen />}
+      {route.name === 'collection' && <CollectionScreen id={route.id} />}
+      {route.name === 'dates' && <DatesScreen today={today} />}
+      {route.name === 'think' && <ThinkScreen today={today} />}
+      {route.name === 'thought' && <ThoughtScreen id={route.id} today={today} />}
+      {route.name === 'more' && <MoreScreen />}
+      {showNav && <BottomNav route={route} inboxCount={inboxCount} state={state} />}
     </div>
   );
 }

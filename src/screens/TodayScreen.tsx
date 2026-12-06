@@ -24,6 +24,8 @@ import { sortedHabits } from '../store/reducer';
 import { HabitTap } from '../components/HabitTap';
 import { TadamSection } from '../components/Tadam';
 import { CompanionMini } from '../components/CompanionMini';
+import { UpcomingDates } from '../components/UpcomingDates';
+import { ThoughtsDueCard } from './ThinkScreen';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -187,6 +189,8 @@ export function TodayScreen({ today }: { today: string }) {
         </>
       )}
 
+      <UpcomingDates today={today} />
+      {moduleOn(state, 'think') && <ThoughtsDueCard today={today} />}
       <HabitsToday today={today} />
 
       <CompanionMini today={today} />

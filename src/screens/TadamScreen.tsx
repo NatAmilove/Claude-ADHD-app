@@ -3,7 +3,7 @@ import { goBack } from '../lib/router';
 import { moduleOn } from '../data/modules';
 import { sortedHabits } from '../store/reducer';
 import { doneOn } from '../store/habits';
-import { tadamFor } from '../store/selectors';
+import { tadamExtras, tadamFor } from '../store/selectors';
 import { useStore } from '../store/StoreContext';
 import { Icon } from '../components/Icon';
 import { TadamList } from '../components/Tadam';
@@ -16,7 +16,7 @@ export function TadamScreen({ today }: { today: string }) {
   const habitsOn = moduleOn(state, 'habits');
   const habits = habitsOn ? sortedHabits(state) : [];
   const days = Array.from({ length: DAYS_BACK }, (_, i) => addDays(today, -i)).filter(
-    (d) => tadamFor(state, d).length > 0 || habits.some((h) => doneOn(state, h, d)),
+    (d) => tadamFor(state, d).length > 0 || tadamExtras(state, d).length > 0 || habits.some((h) => doneOn(state, h, d)),
   );
 
   const label = (d: string) => (d === today ? 'Dziś' : d === addDays(today, -1) ? 'Wczoraj' : formatLongDate(d));

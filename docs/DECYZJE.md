@@ -252,3 +252,12 @@ Decyzje właścicielki: wybór z kilku zwierząt; tokeny za każdy wpis ta-dam i
 - [x] Mały towarzysz na ekranie Dzisiaj nad listą ta-dam; zakładka „Towarzysz” w menu, gdy moduł włączony.
 - Technicznie: nowy rodzaj rekordu `pet` (przy konflikcie dwóch urządzeń kupione gadżety są łączone, nic nie ginie), dzień ma pole `opened`.
 - Znane ograniczenie: usunięcie zrobionego zadania zmniejsza liczbę zdobytych iskierek (saldo nigdy nie spada poniżej zera).
+
+## Zbudowane: Kolekcje, Ważne daty, Do przemyślenia (6.12.2026)
+
+- [x] **Kolekcje:** szablony Książki, Kursy, Pomysły na prezenty i Własna kolekcja, każdy z trzema półkami (np. Chcę przeczytać → Czytam → Przeczytane). Półki można zmieniać, dodawać i usuwać. Pozycja ma notatkę, link, „gdzie skończyłam”, a przy włączonym module Liczby także postęp (np. strona 120 z 300). Przeniesienie na ostatnią półkę = ta-dam i iskierka.
+- [x] **Ważne daty:** urodziny, imieniny, rocznice i inne daty. Rok jest opcjonalny (wtedy pokazujemy „kończy 36 lat” albo „10. rocznica”). Przypomnienie na ekranie Dzisiaj od 1 dnia do 2 tygodni wcześniej, razem z pomysłami na prezent z Kolekcji dla tej osoby. Przycisk „Dodaj zadanie: Prezent: …” tworzy zadanie z terminem; nic nie dodaje się samo. 29 lutego w zwykłym roku wypada 28 lutego.
+- [x] **Do przemyślenia:** sprawa ma myśli, opcje, listę do sprawdzenia i dzień powrotu (za tydzień, za miesiąc, inny dzień). W dniu powrotu pojawia się na ekranie Dzisiaj. Zamyka się przyciskiem „Zdecydowałam” (z opcjonalną decyzją) albo „Już nieważne” („Odpuszczenie to też decyzja”). Obie drogi trafiają na listę ta-dam.
+- [x] **Menu:** Dzisiaj i Skrzynka zawsze; do dwóch modułów jako zakładki, przy większej liczbie pierwszy moduł i „Więcej” (lista wszystkich miejsc, Ta-dam, Moje moduły, Konto).
+- Technicznie: nowe rodzaje rekordów `coll`, `citem`, `idate` i `thought`, synchronizowane jak reszta (usunięcia też).
+- Do ustalenia: powiadomienia push dla ważnych dat; import dat z kalendarza telefonu.

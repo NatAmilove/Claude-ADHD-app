@@ -127,6 +127,74 @@ export interface Pet {
   updatedAt: string;
 }
 
+export type CollectionTemplate = 'books' | 'courses' | 'gifts' | 'custom';
+
+/** Kolekcja użytkownika (np. Książki). Półki to etapy; ostatnia półka = „skończone” (trafia na listę ta-dam). */
+export interface Collection {
+  id: string;
+  name: string;
+  emoji?: string;
+  template: CollectionTemplate;
+  shelves: string[];
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CollectionItem {
+  id: string;
+  collectionId: string;
+  title: string;
+  shelf: number;
+  note?: string;
+  link?: string;
+  /** Dla prezentów: dla kogo. Łączy się z modułem Ważne daty. */
+  person?: string;
+  /** „Gdzie skończyłam” – książka, kurs. */
+  resumeNote?: string;
+  /** Z modułem Liczby i postęp: strona / lekcja. */
+  progress?: number;
+  total?: number;
+  doneAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DateKind = 'birthday' | 'nameday' | 'anniversary' | 'other';
+
+export interface ImportantDate {
+  id: string;
+  title: string;
+  /** Osoba, której dotyczy (do pomysłów na prezent). */
+  person?: string;
+  kind: DateKind;
+  month: number;
+  day: number;
+  year?: number;
+  /** Ile dni wcześniej przypomnieć. */
+  remindDays: number;
+  /** Rok, w którym dodano już zadanie „Prezent dla…” – żeby nie proponować drugi raz. */
+  taskYear?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Thought {
+  id: string;
+  title: string;
+  notes?: string;
+  /** Co trzeba sprawdzić lub uzupełnić, zanim zdecyduję. */
+  toCheck: Step[];
+  options: Step[];
+  /** Kiedy wrócić do tematu. */
+  revisitOn?: DateStr;
+  status: 'open' | 'decided' | 'dropped';
+  decision?: string;
+  closedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AppData {
   version: 1;
   tasks: Task[];
@@ -137,6 +205,10 @@ export interface AppData {
   /** Klucz: `${habitId}_${date}`. */
   habitLogs?: Record<string, HabitLog>;
   pet?: Pet;
+  collections?: Collection[];
+  items?: CollectionItem[];
+  dates?: ImportantDate[];
+  thoughts?: Thought[];
 }
 
 export const CATEGORIES: { id: Category; label: string }[] = [
