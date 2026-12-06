@@ -212,3 +212,22 @@ Analiza w dokumencie dla partnera (sekcja „Ile powinien kosztować moduł”).
 - Z 6 zł (z VAT) po prowizji Przelewy24 zostaje ok. 4,50 zł, po Stripe ok. 3,75 zł (stała opłata 1 zł za transakcję).
 - Minimalna kwota do pobrania 5 zł, mniejsze przechodzą na kolejny miesiąc.
 - Do rozważenia: płatność roczna z rabatem ok. 20%.
+
+## Pomysł: moduły Kolekcje i Ważne daty (6.12.2026)
+
+**Kolekcje** – własne listy według potrzeb użytkownika: książki, kursy, pomysły na prezenty, filmy, przepisy i inne.
+- Użytkownik sam tworzy kolekcje; gotowe szablony na start (Książki, Kursy, Prezenty).
+- Książki: półki („chcę przeczytać”, „czytam”, „przeczytane”, własne), tracker czytania: notatka „gdzie skończyłam” (jak w „Zacznij teraz”); strony i procenty tylko z modułem Liczby i postęp.
+- Kursy: link, następna lekcja jako mały krok.
+- Prezenty: pomysł przypisany do osoby („Ania – herbata jaśminowa”), zapisany w 2 sekundy.
+- Skończone pozycje trafiają na listę ta-dam.
+
+**Ważne daty** – urodziny, imieniny, rocznice, inne coroczne daty.
+- Przypomnienie z wyprzedzeniem (np. 7 i 1 dzień przed), nie dopiero w dniu.
+- Przy przypomnieniu: pomysły na prezent dla tej osoby z Kolekcji i propozycja zadania „Kup prezent” jednym kliknięciem (nie dodaje się samo).
+- Imieniny: polski wyróżnik (kalendarz imienin do wyboru).
+- Na ekranie Dzisiaj spokojna sekcja „Nadchodzące daty”.
+
+Moduły współpracują, gdy oba są włączone (Ważne daty ↔ prezenty z Kolekcji; przeczytana książka ↔ nawyk „Czytanie”). Oba dodane w aplikacji na listę „wkrótce”.
+
+Do ustalenia: kolejność budowy względem Towarzysza; czy przypomnienia także e-mailem lub powiadomieniem na telefon (wymaga powiadomień push w PWA).

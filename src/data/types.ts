@@ -66,7 +66,17 @@ export interface FocusTimer {
 }
 
 /** Moduły, które użytkownik sam włącza i wyłącza. */
-export type ModuleId = 'habits' | 'numbers' | 'companion' | 'think' | 'work' | 'home' | 'cooking' | 'rest';
+export type ModuleId =
+  | 'habits'
+  | 'numbers'
+  | 'companion'
+  | 'think'
+  | 'collections'
+  | 'dates'
+  | 'work'
+  | 'home'
+  | 'cooking'
+  | 'rest';
 
 export interface Settings {
   modules: Partial<Record<ModuleId, boolean>>;
