@@ -144,7 +144,7 @@ Otwarte pytania:
 
 ### Monetyzacja (na później)
 
-- Na start najprościej: darmowa wersja + jeden plan płatny („Plus”). Moduły kupowane pojedynczo dopiero później (komplikuje płatności, VAT w UE, rozliczenia).
+- ~~Na start jeden plan „Plus”~~ – zmienione 6.12.2026, patrz „Decyzja: moduły kupowane pojedynczo” niżej.
 - Płatności przez stronę (Stripe / Przelewy24) zamiast sklepów z aplikacjami (prowizja 15–30%).
 - Przed pierwszą płatnością: regulamin, polityka prywatności, faktury i VAT, ostrożny język marketingu (bez obietnic „leczniczych”).
 
@@ -161,7 +161,8 @@ Otwarte pytania:
 - [ ] Zwierzak: konkretne zwierzę lub styl (kot, pies, lis, coś fantastycznego, roślinka jak Kiełek)? Jeden czy do wyboru?
 - [ ] Pierwsze 3–4 nawyki właścicielki (określą sposób odhaczania: liczenie czy tak/nie).
 - [ ] Grupa docelowa: dorośli z ADHD i przeciążone głowy czy szerzej?
-- [ ] Płatności: jeden plan „Plus” czy dokupowanie modułów pojedynczo?
+- [x] Płatności: moduły kupowane pojedynczo (decyzja 6.12.2026).
+- [ ] Cena modułu: miesięcznie czy jednorazowo? Czy zestaw kilku modułów taniej?
 - [ ] Aplikacja „Dzionek”: przenieść zapisane w niej zadania (eksport/import)?
 
 ## Zbudowane: system modułów i Nawyki (6.12.2026)
@@ -175,3 +176,18 @@ Otwarte pytania:
 - Synchronizacja: nowe rodzaje rekordów `settings`, `habit`, `hlog` (wpis na nawyk i dzień, więc dwa urządzenia nie nadpisują sobie historii). Baza danych bez zmian.
 
 Następne w kolejce: Towarzysz (zwierzak), lista ta-dam i tokeny.
+
+## Decyzja: moduły kupowane pojedynczo (6.12.2026)
+
+Zastępuje wcześniejszy pomysł jednego planu „Plus”.
+
+- **Każdy moduł kupuje się osobno od samego początku sprzedaży.** Cena orientacyjna: **5–6 zł za moduł (ok. 1,5 USD)**.
+- **Trzon zostaje darmowy:** Dzisiaj, Skrzynka, kroki, „Zacznij teraz”, lista ta-dam, synchronizacja.
+- **21 dni pełnego dostępu:** każde nowe konto ma przez pierwsze 21 dni wszystkie moduły. Potem użytkownik sam wybiera, które zostawia.
+- **Nic nie przepada:** dane z niewybranych modułów zostają na koncie; po zakupie moduł wraca z całą historią.
+- **Bez presji:** jedno spokojne przypomnienie kilka dni przed końcem okresu próbnego, z listą modułów, których użytkownik faktycznie używał. Bez odliczania na czerwono.
+- **Uwaga praktyczna:** przy kwotach 5–6 zł prowizje operatora (stała opłata za transakcję) są odczuwalne, więc warto umożliwić kupno kilku modułów w jednej płatności.
+
+Do ustalenia: płatność miesięczna czy jednorazowa; czy zestaw modułów taniej.
+
+Technicznie (do zrobienia razem z płatnościami): data założenia konta jest już w bazie (`users.created_at`), więc licznik 21 dni da się policzyć po stronie serwera. Lista kupionych modułów trafi do nowej tabeli. Do tego czasu w wersji testowej wszystkie moduły są dostępne.
