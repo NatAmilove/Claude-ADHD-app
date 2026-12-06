@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { goBack, navigate } from '../lib/router';
+import { navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { nextStep, progress } from '../store/selectors';
 import { Icon } from '../components/Icon';
@@ -62,7 +62,7 @@ export function FocusScreen({ id }: { id: string }) {
 
   const saveAndLeave = () => {
     dispatch({ type: 'pause', id: task.id, note });
-    goBack();
+    navigate({ name: 'task', id: task.id });
   };
 
   if (phase === 'finished') {

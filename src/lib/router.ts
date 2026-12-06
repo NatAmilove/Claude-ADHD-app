@@ -76,11 +76,6 @@ export function navigate(r: Route): void {
   window.location.hash = href(r);
 }
 
-export function goBack(fallback: Route = { name: 'today' }): void {
-  if (window.history.length > 1) window.history.back();
-  else navigate(fallback);
-}
-
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
   useEffect(() => {

@@ -1,7 +1,8 @@
+import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { Collection, CollectionItem } from '../data/types';
 import { moduleOn } from '../data/modules';
-import { goBack, href, navigate } from '../lib/router';
+import { href, navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { TEMPLATES, doneShelf, itemsOf, newCollection, newItem, onShelf, sortedCollections } from '../store/collections';
 import { Icon } from '../components/Icon';
@@ -15,6 +16,7 @@ export function CollectionsScreen() {
 
   return (
     <main className="screen">
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Kolekcje</p>
         <h1>Twoje listy rzeczy wartych zachowania</h1>
@@ -97,6 +99,7 @@ export function CollectionScreen({ id }: { id: string }) {
   if (!c) {
     return (
       <main className="screen">
+        <BackBar />
         <p className="empty">
           Tej kolekcji już nie ma. <a href={href({ name: 'collections' })}>Wróć do kolekcji</a>
         </p>
@@ -121,14 +124,11 @@ export function CollectionScreen({ id }: { id: string }) {
 
   return (
     <main className="screen">
-      <div className="top-bar">
-        <button className="icon-btn" aria-label="Wróć" onClick={() => goBack({ name: 'collections' })}>
-          <Icon name="back" />
-        </button>
+      <BackBar>
         <button className="icon-btn" aria-label="Ustawienia kolekcji" onClick={() => setSettings(!settings)}>
           <Icon name="edit" size={18} />
         </button>
-      </div>
+      </BackBar>
       <header className="screen-head">
         <p className="eyebrow">Kolekcja</p>
         <h1>

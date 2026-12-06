@@ -1,3 +1,4 @@
+import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { GadgetSlot, PetSpecies } from '../data/types';
 import { moduleOn } from '../data/modules';
@@ -20,6 +21,7 @@ export function CompanionScreen({ today }: { today: string }) {
 
   return (
     <main className="screen">
+      <BackBar />
       <header className="screen-head row">
         <div>
           <p className="eyebrow">Towarzysz</p>

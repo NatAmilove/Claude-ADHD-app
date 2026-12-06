@@ -1,3 +1,4 @@
+import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { Task } from '../data/types';
 import { CATEGORIES, MAX_PRIORITIES } from '../data/types';
@@ -55,6 +56,7 @@ export function InboxScreen({ today }: { today: string }) {
 
   return (
     <main className="screen">
+      <BackBar />
       <header className="screen-head row">
         <div>
           <p className="eyebrow">Skrzynka spraw</p>

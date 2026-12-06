@@ -1,7 +1,8 @@
+import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { Step, Thought } from '../data/types';
 import { addDays, formatLongDate } from '../lib/date';
-import { goBack, href, navigate } from '../lib/router';
+import { href, navigate } from '../lib/router';
 import { newId } from '../lib/id';
 import { useStore } from '../store/StoreContext';
 import { closedThoughts, newThought, openThoughts } from '../store/thoughts';
@@ -29,6 +30,7 @@ export function ThinkScreen({ today }: { today: string }) {
 
   return (
     <main className="screen">
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Do przemyślenia</p>
         <h1>Nie musisz decydować od razu</h1>
@@ -166,6 +168,7 @@ export function ThoughtScreen({ id, today }: { id: string; today: string }) {
   if (!t)
     return (
       <main className="screen">
+        <BackBar />
         <p className="empty">Tej sprawy już tu nie ma.</p>
         <a className="btn ghost" href={href({ name: 'think' })}>
           Do przemyślenia
@@ -188,11 +191,7 @@ export function ThoughtScreen({ id, today }: { id: string; today: string }) {
 
   return (
     <main className="screen">
-      <div className="top-bar">
-        <button className="icon-btn" aria-label="Wróć" onClick={() => goBack()}>
-          <Icon name="back" />
-        </button>
-      </div>
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Do przemyślenia{t.status !== 'open' && (t.status === 'decided' ? ' · zdecydowane' : ' · odpuszczone')}</p>
         <textarea className="title-input" value={t.title} rows={1} aria-label="Tytuł" onChange={(e) => save({ title: e.target.value.replace(/\n/g, ' ') })} />

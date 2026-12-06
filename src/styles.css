@@ -297,3 +297,5 @@ a.task-row { text-decoration: none; color: inherit; }
 .date-card.today { background: var(--accent-soft); }
 .list { display: flex; flex-direction: column; gap: 8px; }
 .bottom-nav a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.back-link { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border-radius: 12px; color: var(--muted); font-weight: 500; font-size: 0.95rem; text-decoration: none; }
+.back-link:hover, .back-link:focus-visible { color: var(--text); background: var(--surface-soft); }

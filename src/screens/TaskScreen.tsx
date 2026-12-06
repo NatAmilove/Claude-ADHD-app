@@ -2,7 +2,9 @@ import { useState } from 'react';
 import type { Category, Energy, Status, Task } from '../data/types';
 import { CATEGORIES, MAX_PRIORITIES, STATUSES } from '../data/types';
 import { addDays, formatDue, formatLongDate, parseDateStr } from '../lib/date';
-import { goBack, navigate } from '../lib/router';
+import { navigate } from '../lib/router';
+import { parentOf } from '../lib/structure';
+import { BackBar } from '../components/BackBar';
 import { useStore } from '../store/StoreContext';
 import { prioritiesFor, progress } from '../store/selectors';
 import { Icon } from '../components/Icon';
@@ -39,14 +41,7 @@ export function TaskScreen({ id, today }: { id: string; today: string }) {
 }
 
 function TopBar({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="top-bar">
-      <button className="icon-btn" aria-label="Wróć" onClick={() => goBack()}>
-        <Icon name="back" />
-      </button>
-      {children}
-    </div>
-  );
+  return <BackBar>{children}</BackBar>;
 }
 
 type Store = ReturnType<typeof useStore>;
@@ -69,14 +64,16 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
   const remove = () => {
     const index = state.tasks.findIndex((t) => t.id === task.id);
     const copy = task;
+    const up = parentOf({ name: 'task', id: task.id }, state, today)?.route ?? { name: 'inbox' };
     dispatch({ type: 'delete', id: task.id });
-    goBack({ name: 'inbox' });
+    navigate(up);
     toast({ text: 'Usunięte.', actionLabel: 'Cofnij', onAction: () => dispatch({ type: 'restore', task: copy, index }) });
   };
 
   const snooze = (until: string, label: string) => {
+    const up = parentOf({ name: 'task', id: task.id }, state, today)?.route ?? { name: 'inbox' };
     dispatch({ type: 'snooze', id: task.id, until });
-    goBack({ name: 'inbox' });
+    navigate(up);
     toast({
       text: `Odłożone na ${label}.`,
       actionLabel: 'Cofnij',

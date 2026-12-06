@@ -1,3 +1,4 @@
+import { BackBar } from '../components/BackBar';
 import { href } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { navModules } from '../components/BottomNav';
@@ -9,6 +10,7 @@ export function MoreScreen() {
   const mods = navModules(state);
   return (
     <main className="screen">
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Więcej</p>
         <h1>Twoje miejsca</h1>

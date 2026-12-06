@@ -1,3 +1,4 @@
+import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { DateKind, ImportantDate } from '../data/types';
 import { newId } from '../lib/id';
@@ -21,6 +22,7 @@ export function DatesScreen({ today }: { today: string }) {
 
   return (
     <main className="screen">
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Ważne daty</p>
         <h1>Pamiętam za Ciebie</h1>

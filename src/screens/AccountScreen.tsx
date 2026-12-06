@@ -1,5 +1,6 @@
+import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
-import { goBack, href } from '../lib/router';
+import { href, navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { useSync, type SyncStatus } from '../sync/SyncContext';
 import { collectChanges } from '../sync/changes';
@@ -19,11 +20,7 @@ export function AccountScreen() {
   const sync = useSync();
   return (
     <main className="screen">
-      <div className="top-bar">
-        <button className="icon-btn" aria-label="Wróć" onClick={() => goBack()}>
-          <Icon name="back" />
-        </button>
-      </div>
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Konto i synchronizacja</p>
         <h1>{sync.loggedIn ? 'Twoje konto' : 'Te same sprawy wszędzie'}</h1>
@@ -65,7 +62,7 @@ function AuthForm() {
     try {
       if (mode === 'login') await sync.login(email, password);
       else await sync.register(email, password, invite);
-      goBack();
+      navigate({ name: 'today' });
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Coś poszło nie tak.');
     } finally {

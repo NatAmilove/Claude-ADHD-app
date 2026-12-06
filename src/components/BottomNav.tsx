@@ -24,10 +24,13 @@ const NAV_MODULES: (NavModule & { module: Parameters<typeof moduleOn>[1] })[] = 
 export const navModules = (state: AppData): NavModule[] => NAV_MODULES.filter((m) => moduleOn(state, m.module));
 
 /** Dzisiaj i Skrzynka zawsze; do dwóch modułów jako zakładki, przy większej liczbie – pierwszy moduł i „Więcej”. */
-export function BottomNav({ route, inboxCount, state }: { route: Route; inboxCount: number; state: AppData }) {
+export function navLayout(state: AppData) {
   const mods = navModules(state);
-  const tabs = mods.length <= 2 ? mods : mods.slice(0, 1);
-  const more = mods.length > 2;
+  return { mods, tabs: mods.length <= 2 ? mods : mods.slice(0, 1), more: mods.length > 2 };
+}
+
+export function BottomNav({ route, inboxCount, state }: { route: Route; inboxCount: number; state: AppData }) {
+  const { mods, tabs, more } = navLayout(state);
   const inMore = more && (route.name === 'more' || mods.slice(1).some((m) => m.match.includes(route.name)));
   return (
     <nav className="bottom-nav" aria-label="Główna nawigacja">

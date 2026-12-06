@@ -261,3 +261,12 @@ Decyzje właścicielki: wybór z kilku zwierząt; tokeny za każdy wpis ta-dam i
 - [x] **Menu:** Dzisiaj i Skrzynka zawsze; do dwóch modułów jako zakładki, przy większej liczbie pierwszy moduł i „Więcej” (lista wszystkich miejsc, Ta-dam, Moje moduły, Konto).
 - Technicznie: nowe rodzaje rekordów `coll`, `citem`, `idate` i `thought`, synchronizowane jak reszta (usunięcia też).
 - Do ustalenia: powiadomienia push dla ważnych dat; import dat z kalendarza telefonu.
+
+## Powrót według struktury aplikacji (6.12.2026)
+
+Decyzja właścicielki: na każdym ekranie jest powrót do poprzedniego widoku, ale według struktury aplikacji, a nie historii przeglądarki.
+
+- [x] W lewym górnym rogu link z nazwą ekranu nadrzędnego, np. „‹ Kolekcje”, „‹ Dzisiaj”.
+- Dzisiaj jest korzeniem (bez powrotu). Skrzynka i Więcej → Dzisiaj. Moduły w zakładkach → Dzisiaj; moduły schowane w „Więcej” oraz Ta-dam, Moje moduły i Konto → Więcej (gdy „Więcej” nie ma w menu → Dzisiaj).
+- Zadanie → Dzisiaj, gdy jest zaplanowane na dziś, w innym razie → Skrzynka. Tryb „Zacznij teraz” → zadanie. Pozycja kolekcji → kolekcja; sprawa do przemyślenia → lista „Do przemyślenia”.
+- Po usunięciu lub odłożeniu zadania aplikacja też przechodzi do ekranu nadrzędnego, a po zalogowaniu – do Dzisiaj.

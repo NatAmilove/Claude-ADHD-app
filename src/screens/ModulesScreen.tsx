@@ -1,5 +1,6 @@
+import { BackBar } from '../components/BackBar';
 import { MODULES, moduleOn } from '../data/modules';
-import { goBack, href } from '../lib/router';
+import { href } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { Icon } from '../components/Icon';
 
@@ -10,11 +11,7 @@ export function ModulesScreen() {
 
   return (
     <main className="screen">
-      <div className="top-bar">
-        <button className="icon-btn" aria-label="Wróć" onClick={() => goBack()}>
-          <Icon name="back" />
-        </button>
-      </div>
+      <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Moje moduły</p>
         <h1>Dobierz aplikację do siebie</h1>
