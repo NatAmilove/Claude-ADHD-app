@@ -2,6 +2,7 @@ import type { AppData, DateStr } from '../data/types';
 import type { Route } from './router';
 import { navigate } from './router';
 import { navLayout } from '../components/BottomNav';
+import { isPlannedOn } from '../store/selectors';
 
 export interface Parent {
   route: Route;
@@ -28,7 +29,7 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
       return TODAY;
     case 'task': {
       const t = state.tasks.find((x) => x.id === route.id);
-      return t && t.kind === 'task' && t.plannedFor === today ? TODAY : INBOX;
+      return t && isPlannedOn(t, today) ? TODAY : INBOX;
     }
     case 'focus':
       return { route: { name: 'task', id: route.id }, label: 'Zadanie' };

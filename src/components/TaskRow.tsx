@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { Task } from '../data/types';
 import { CATEGORIES } from '../data/types';
-import { formatDue } from '../lib/date';
+import { daysBetween, formatDue, parseDateStr } from '../lib/date';
 import { href } from '../lib/router';
-import { nextStep, progress } from '../store/selectors';
+import { isCarried, nextStep, progress } from '../store/selectors';
+import { Icon } from './Icon';
 
 interface Props {
   task: Task;
@@ -11,9 +12,12 @@ interface Props {
   showNextStep?: boolean;
   onToggleDone?: () => void;
   actions?: ReactNode;
+  /** Na ekranie Dzisiaj: odesłanie przeniesionego zadania z powrotem do Skrzynki. */
+  onToInbox?: () => void;
 }
 
-export function TaskRow({ task, today, showNextStep, onToggleDone, actions }: Props) {
+export function TaskRow({ task, today, showNextStep, onToggleDone, actions, onToInbox }: Props) {
+  const carried = isCarried(task, today);
   const p = progress(task);
   const step = nextStep(task);
   const done = task.status === 'done';
@@ -23,6 +27,7 @@ export function TaskRow({ task, today, showNextStep, onToggleDone, actions }: Pr
     task.kind === 'note' ? 'notatka' : undefined,
     p.total > 0 ? `${p.done}/${p.total} kroków` : undefined,
     task.estimateMin ? `ok. ${task.estimateMin} min` : undefined,
+    carried ? carriedLabel(task.plannedFor!, today) : undefined,
     task.plannedFor && task.plannedFor > today && !done ? `zaplanowane: ${formatDue(task.plannedFor, today)}` : undefined,
     task.due ? `termin: ${formatDue(task.due, today)}` : undefined,
     task.status === 'waiting' ? 'czeka' : undefined,
@@ -42,7 +47,23 @@ export function TaskRow({ task, today, showNextStep, onToggleDone, actions }: Pr
         {showNextStep && step && !done && <span className="task-step">Następny krok: {step.text}</span>}
         {meta.length > 0 && <span className="task-meta">{meta.join(' · ')}</span>}
       </a>
-      {actions && <div className="task-actions">{actions}</div>}
+      {(actions || (carried && onToInbox)) && (
+        <div className="task-actions">
+          {actions}
+          {carried && onToInbox && (
+            <button className="icon-btn tiny" aria-label={`Do Skrzynki: ${task.title}`} title="Do Skrzynki" onClick={onToInbox}>
+              <Icon name="inbox" size={18} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
+}
+
+/** „z wczoraj”, „z pon. 30 lis” – spokojna informacja, skąd przyszło zadanie. */
+export function carriedLabel(from: string, today: string): string {
+  return daysBetween(from, today) === 1
+    ? 'z wczoraj'
+    : `z ${parseDateStr(from).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}`;
 }

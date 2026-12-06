@@ -31,7 +31,7 @@ export interface Task {
   status: Status;
   /** Ile wysiłku wymaga zadanie – do planowania według energii. */
   effort?: Energy;
-  /** Dzień, na który użytkowniczka sama zaplanowała zadanie. Nie jest przenoszony automatycznie. */
+  /** Dzień, na który zaplanowano zadanie. Niezrobione przechodzi na kolejne dni (liczone przy wyświetlaniu), aż zostanie zrobione albo odesłane do Skrzynki. */
   plannedFor?: DateStr;
   /** Kolejność w planie dnia (rosnąco = w kolejności dodania do planu). */
   planOrder?: number;

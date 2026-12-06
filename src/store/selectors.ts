@@ -1,4 +1,5 @@
 import type { AppData, Category, DateStr, Step, Task } from '../data/types';
+import { MAX_PRIORITIES } from '../data/types';
 import { addDays, daysBetween, toDateStr } from '../lib/date';
 
 export const isOpen = (t: Task) => t.status !== 'done';
@@ -7,22 +8,40 @@ export const isSnoozed = (t: Task, today: DateStr) => !!t.snoozedUntil && t.snoo
 
 const byPlanOrder = (a: Task, b: Task) => (a.planOrder ?? 0) - (b.planOrder ?? 0);
 
-/** Priorytety na dany dzień (maks. 3), w kolejności dodania do planu. */
+/**
+ * Niezrobione zadanie z wcześniejszego dnia przechodzi na kolejny dzień (aż do zrobienia albo odesłania do Skrzynki).
+ * Liczone przy wyświetlaniu, bez zapisu – dzięki temu nie ma konfliktów między urządzeniami.
+ */
+export const isCarried = (t: Task, date: DateStr) => t.kind === 'task' && isOpen(t) && !!t.plannedFor && t.plannedFor < date;
+
+/** Zadanie jest w planie dnia: zaplanowane na ten dzień albo przeniesione z poprzednich. */
+export const isPlannedOn = (t: Task, date: DateStr) => t.kind === 'task' && (t.plannedFor === date || isCarried(t, date));
+
+/** Najpierw sprawy zaplanowane na ten dzień, potem przeniesione (od najstarszych), dalej w kolejności dodania. */
+const byDayThenOrder = (date: DateStr) => (a: Task, b: Task) =>
+  Number(a.plannedFor !== date) - Number(b.plannedFor !== date) || (a.plannedFor ?? '').localeCompare(b.plannedFor ?? '') || byPlanOrder(a, b);
+
+/** Priorytety na dany dzień (maks. 3). Nadmiar przeniesionych priorytetów trafia do „jeśli starczy sił”. */
 export function prioritiesFor(state: AppData, date: DateStr): Task[] {
-  return state.tasks.filter((t) => t.plannedFor === date && t.priority && t.kind === 'task').sort(byPlanOrder);
-}
-
-/** Zadania zaplanowane na dziś, które nie są priorytetami („jeśli starczy sił”). */
-export function extrasFor(state: AppData, date: DateStr): Task[] {
-  return state.tasks.filter((t) => t.plannedFor === date && !t.priority && t.kind === 'task').sort(byPlanOrder);
-}
-
-/** Wszystko, co zaplanowane na dany dzień (także zrobione – żeby było widać, co się udało). */
-export function plannedFor(state: AppData, date: DateStr): Task[] {
   return state.tasks
-    .filter((t) => t.plannedFor === date && t.kind === 'task')
-    .sort((a, b) => Number(!!b.priority) - Number(!!a.priority) || byPlanOrder(a, b));
+    .filter((t) => isPlannedOn(t, date) && t.priority)
+    .sort(byDayThenOrder(date))
+    .slice(0, MAX_PRIORITIES);
 }
+
+/** Zadania w planie dnia, które nie są priorytetami („jeśli starczy sił”). */
+export function extrasFor(state: AppData, date: DateStr): Task[] {
+  const top = new Set(prioritiesFor(state, date).map((t) => t.id));
+  return state.tasks.filter((t) => isPlannedOn(t, date) && !top.has(t.id)).sort(byDayThenOrder(date));
+}
+
+/** Wszystko, co w planie dnia (także zrobione – żeby było widać, co się udało). */
+export function plannedFor(state: AppData, date: DateStr): Task[] {
+  return [...prioritiesFor(state, date), ...extrasFor(state, date)];
+}
+
+/** Sprawy przeniesione z poprzednich dni. */
+export const carriedTasks = (state: AppData, date: DateStr) => state.tasks.filter((t) => isCarried(t, date));
 
 /** Pierwszy niezrobiony krok – „mój następny mały krok”. */
 export function nextStep(t: Task): Step | undefined {
@@ -50,7 +69,7 @@ export function suggestedTask(state: AppData, date: DateStr): Task | undefined {
 /** Ostatnio przerwane zadanie spoza dzisiejszego planu – do kafelka „Wróć do zadania”. */
 export function lastPaused(state: AppData, date: DateStr): Task | undefined {
   return state.tasks
-    .filter((t) => isOpen(t) && t.pausedAt && t.plannedFor !== date && t.kind === 'task')
+    .filter((t) => isOpen(t) && t.pausedAt && !isPlannedOn(t, date) && t.kind === 'task')
     .sort((a, b) => (b.pausedAt ?? '').localeCompare(a.pausedAt ?? ''))[0];
 }
 
@@ -88,7 +107,7 @@ export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task
       if (t.status !== 'done') return false;
     } else {
       if (!isOpen(t)) return false;
-      if (t.plannedFor && t.plannedFor >= today) return false; // dziś lub zaplanowane na później
+      if (t.plannedFor && t.kind === 'task') return false; // w planie dnia (także przeniesione) albo zaplanowane na później
       if (isSnoozed(t, today)) return false;
       if (f.category === 'notes' && t.kind !== 'note') return false;
       if (f.category !== 'all' && f.category !== 'notes' && t.category !== f.category) return false;

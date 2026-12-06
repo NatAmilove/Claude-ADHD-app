@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AppData } from '../data/types';
 import { emptyData } from '../data/storage';
 import { reducer, type Action } from './reducer';
-import { extrasFor, inboxItems, minimumPlan, nextStep, prioritiesFor, scheduledItems, suggestedTask, upcomingDue } from './selectors';
+import { carriedTasks, extrasFor, inboxItems, minimumPlan, nextStep, prioritiesFor, scheduledItems, suggestedTask, upcomingDue } from './selectors';
 
 const TODAY = '2026-12-05';
 const run = (actions: Action[], start: AppData = emptyData()) => actions.reduce(reducer, start);
@@ -38,11 +38,44 @@ describe('plan dnia', () => {
     expect(inboxItems(s, TODAY, all)).toHaveLength(0);
   });
 
-  it('nie przenosi automatycznie wczorajszych zadań na dziś – wracają do Skrzynki', () => {
-    let s = run([{ type: 'add', text: 'wczorajsze' }]);
-    s = reducer(s, { type: 'plan', id: s.tasks[0].id, date: '2026-12-04', priority: true });
-    expect(prioritiesFor(s, TODAY)).toHaveLength(0);
-    expect(inboxItems(s, TODAY, all).map((t) => t.title)).toEqual(['wczorajsze']);
+  it('niezrobione zadania z poprzednich dni przechodzą na dziś i nie wiszą w Skrzynce', () => {
+    let s = run([{ type: 'add', text: 'wczorajsze', id: 'a' }, { type: 'add', text: 'zrobione', id: 'b' }]);
+    s = run([
+      { type: 'plan', id: 'a', date: '2026-12-04', priority: true },
+      { type: 'plan', id: 'b', date: '2026-12-04', priority: true },
+      { type: 'complete', id: 'b' },
+    ], s);
+    expect(prioritiesFor(s, TODAY).map((t) => t.title)).toEqual(['wczorajsze']);
+    expect(inboxItems(s, TODAY, all)).toHaveLength(0);
+    expect(carriedTasks(s, TODAY).map((t) => t.id)).toEqual(['a']);
+    // przechodzi dalej, dopóki nie zostanie zrobione
+    expect(prioritiesFor(s, '2026-12-07').map((t) => t.id)).toEqual(['a']);
+  });
+
+  it('nadal najwyżej 3 priorytety: dzisiejsze mają pierwszeństwo, nadmiar przeniesionych idzie do „jeśli starczy sił”', () => {
+    let s = run(['d1', 'd2', 'c1', 'c2'].map((id) => ({ type: 'add', text: id, id }) as Action));
+    s = run([
+      { type: 'plan', id: 'd1', date: TODAY, priority: true },
+      { type: 'plan', id: 'd2', date: TODAY, priority: true },
+      { type: 'plan', id: 'c1', date: '2026-12-03', priority: true },
+      { type: 'plan', id: 'c2', date: '2026-12-04', priority: true },
+    ], s);
+    expect(prioritiesFor(s, TODAY).map((t) => t.id)).toEqual(['d1', 'd2', 'c1']);
+    expect(extrasFor(s, TODAY).map((t) => t.id)).toEqual(['c2']);
+  });
+
+  it('przeniesione zadanie można odesłać do Skrzynki – pojedynczo lub wszystkie naraz', () => {
+    let s = run(['a', 'b', 'c'].map((id) => ({ type: 'add', text: id, id }) as Action));
+    s = run([
+      { type: 'plan', id: 'a', date: '2026-12-04', priority: true },
+      { type: 'plan', id: 'b', date: '2026-12-04', priority: false },
+      { type: 'plan', id: 'c', date: TODAY, priority: false },
+    ], s);
+    s = reducer(s, { type: 'unplan', id: 'a' });
+    expect(inboxItems(s, TODAY, all).map((t) => t.id)).toEqual(['a']);
+    s = reducer(s, { type: 'unplanCarried', today: TODAY });
+    expect(inboxItems(s, TODAY, all).map((t) => t.id).sort()).toEqual(['a', 'b']);
+    expect(extrasFor(s, TODAY).map((t) => t.id)).toEqual(['c']);
   });
 
   it('zadanie zaplanowane na konkretny dzień w przyszłości nie wisi w Skrzynce i pojawia się tego dnia w planie', () => {

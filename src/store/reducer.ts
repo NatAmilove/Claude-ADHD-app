@@ -23,7 +23,7 @@ import { gadget, sparkBalance } from './pet';
 import { MAX_PRIORITIES } from '../data/types';
 import { newId } from '../lib/id';
 import { parseQuickAdd } from '../lib/quickAdd';
-import { prioritiesFor } from './selectors';
+import { isCarried, prioritiesFor } from './selectors';
 
 export type Action =
   | { type: 'add'; text: string; category?: Category; planFor?: DateStr; id?: string }
@@ -37,6 +37,7 @@ export type Action =
   | { type: 'toggleStep'; id: string; stepId: string }
   | { type: 'plan'; id: string; date: DateStr; priority: boolean }
   | { type: 'unplan'; id: string }
+  | { type: 'unplanCarried'; today: DateStr }
   | { type: 'snooze'; id: string; until: DateStr }
   | { type: 'pause'; id: string; note?: string }
   | { type: 'complete'; id: string }
@@ -232,6 +233,18 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'unplan':
       return patchTask(state, action.id, (t) => ({ ...t, plannedFor: undefined, priority: undefined }));
+
+    case 'unplanCarried': {
+      // Wszystkie sprawy przeniesione z poprzednich dni wracają do Skrzynki.
+      const at = nowIso();
+      let changed = false;
+      const tasks = state.tasks.map((t) => {
+        if (!isCarried(t, action.today)) return t;
+        changed = true;
+        return { ...t, plannedFor: undefined, priority: undefined, updatedAt: at };
+      });
+      return changed ? { ...state, tasks } : state;
+    }
 
     case 'snooze':
       return patchTask(state, action.id, (t) => ({

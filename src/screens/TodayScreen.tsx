@@ -1,6 +1,6 @@
 import type { Task } from '../data/types';
 import { ENERGIES, LONG_PLAN, MAX_PRIORITIES } from '../data/types';
-import { formatDue, formatLongDate, addDays } from '../lib/date';
+import { formatDue, formatLongDate } from '../lib/date';
 import { href, navigate } from '../lib/router';
 import { newId } from '../lib/id';
 import { plural } from '../lib/plural';
@@ -13,6 +13,7 @@ import {
   prioritiesFor,
   suggestedTask,
   upcomingDue,
+  carriedTasks,
 } from '../store/selectors';
 import { Icon } from '../components/Icon';
 import { QuickAdd } from '../components/QuickAdd';
@@ -48,6 +49,12 @@ export function TodayScreen({ today }: { today: string }) {
       dispatch({ type: 'complete', id: t.id });
       toast({ text: 'Zrobione.', actionLabel: 'Cofnij', onAction: () => dispatch({ type: 'reopen', id: t.id }) });
     }
+  };
+
+  const toInbox = (t: Task) => {
+    const { plannedFor, priority } = t;
+    dispatch({ type: 'unplan', id: t.id });
+    toast({ text: 'Wróciło do Skrzynki.', actionLabel: 'Cofnij', onAction: () => dispatch({ type: 'update', id: t.id, patch: { plannedFor, priority } }) });
   };
 
   const quickAdd = (text: string) => {
@@ -127,6 +134,8 @@ export function TodayScreen({ today }: { today: string }) {
         </a>
       )}
 
+      <CarriedNote today={today} />
+
       {low ? (
         <section className="section">
           <h2>{minimum.length > 1 ? 'Jeśli zechcesz, coś lekkiego' : 'Na dziś wystarczy'}</h2>
@@ -137,7 +146,7 @@ export function TodayScreen({ today }: { today: string }) {
           ) : (
             <div className="list">
               {minimum.slice(1).map((t) => (
-                <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} />
+                <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
               ))}
             </div>
           )}
@@ -159,7 +168,7 @@ export function TodayScreen({ today }: { today: string }) {
             ) : (
               <div className="list">
                 {priorities.map((t) => (
-                  <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} />
+                  <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
                 ))}
               </div>
             )}
@@ -175,7 +184,7 @@ export function TodayScreen({ today }: { today: string }) {
               <h2>Jeśli starczy sił</h2>
               <div className="list">
                 {extras.map((t) => (
-                  <TaskRow key={t.id} task={t} today={today} onToggleDone={() => toggleDone(t)} />
+                  <TaskRow key={t.id} task={t} today={today} onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
                 ))}
               </div>
             </section>
@@ -226,7 +235,6 @@ export function TodayScreen({ today }: { today: string }) {
         </p>
       </aside>
 
-      <TomorrowHint today={today} />
     </main>
   );
 }
@@ -257,18 +265,28 @@ function NextStepCard({ task }: { task: Task | undefined }) {
   );
 }
 
-/** Delikatna informacja: zadania z poprzednich dni wracają do Skrzynki, nie są automatycznie przenoszone. */
-function TomorrowHint({ today }: { today: string }) {
-  const { state } = useStore();
-  const yesterday = addDays(today, -1);
-  const left = state.tasks.filter((t) => t.plannedFor === yesterday && t.status !== 'done').length;
-  if (left === 0) return null;
+/** Zadania z poprzednich dni przechodzą na dziś. Jednym ruchem można odesłać je wszystkie do Skrzynki. */
+function CarriedNote({ today }: { today: string }) {
+  const { state, dispatch } = useStore();
+  const toast = useToast();
+  const carried = carriedTasks(state, today);
+  if (carried.length === 0) return null;
+  const n = carried.length;
+  const allToInbox = () => {
+    const before = carried.map((t) => ({ id: t.id, plannedFor: t.plannedFor, priority: t.priority }));
+    dispatch({ type: 'unplanCarried', today });
+    toast({
+      text: n === 1 ? 'Wróciło do Skrzynki.' : 'Wszystkie wróciły do Skrzynki.',
+      actionLabel: 'Cofnij',
+      onAction: () => before.forEach((b) => dispatch({ type: 'update', id: b.id, patch: { plannedFor: b.plannedFor, priority: b.priority } })),
+    });
+  };
   return (
-    <p className="note subtle">
-      {left === 1
-        ? 'Jedna sprawa z wczoraj czeka'
-        : `${left} ${plural(left, ['sprawa', 'sprawy', 'spraw'])} z wczoraj ${plural(left, ['czeka', 'czekają', 'czeka'])}`}{' '}
-      spokojnie w Skrzynce. Nic nie przeniosło się samo.
+    <p className="note subtle carried-note">
+      {n === 1 ? 'Jedna sprawa przeszła' : `${n} ${plural(n, ['sprawa przeszła', 'sprawy przeszły', 'spraw przeszło'])}`} z poprzednich dni. Jeśli to za dużo na dziś, odeślij {n === 1 ? 'ją' : 'je'} do Skrzynki.{' '}
+      <button className="link-like small" onClick={allToInbox}>
+        {n === 1 ? 'Do Skrzynki' : 'Wszystkie do Skrzynki'}
+      </button>
     </p>
   );
 }

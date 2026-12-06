@@ -6,7 +6,7 @@ import { navigate } from '../lib/router';
 import { parentOf } from '../lib/structure';
 import { BackBar } from '../components/BackBar';
 import { useStore } from '../store/StoreContext';
-import { prioritiesFor, progress } from '../store/selectors';
+import { isPlannedOn, prioritiesFor, progress } from '../store/selectors';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
 
@@ -53,7 +53,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
   const update = (patch: Partial<Task>) => dispatch({ type: 'update', id: task.id, patch });
   const p = progress(task);
   const isNote = task.kind === 'note';
-  const plannedToday = task.plannedFor === today;
+  const plannedToday = isPlannedOn(task, today);
   const prioritiesFull = prioritiesFor(state, today).filter((t) => t.id !== task.id).length >= MAX_PRIORITIES;
 
   const addStep = (text: string) => {
@@ -246,7 +246,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
                   {task.priority ? '★ Priorytet dnia' : 'Zrób priorytetem'}
                 </button>
                 <button className="chip" onClick={() => dispatch({ type: 'unplan', id: task.id })}>
-                  Zdejmij z dzisiaj
+                  <Icon name="inbox" size={14} /> Do Skrzynki
                 </button>
               </>
             ) : (

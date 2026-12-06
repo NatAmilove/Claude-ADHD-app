@@ -270,3 +270,12 @@ Decyzja właścicielki: na każdym ekranie jest powrót do poprzedniego widoku, 
 - Dzisiaj jest korzeniem (bez powrotu). Skrzynka i Więcej → Dzisiaj. Moduły w zakładkach → Dzisiaj; moduły schowane w „Więcej” oraz Ta-dam, Moje moduły i Konto → Więcej (gdy „Więcej” nie ma w menu → Dzisiaj).
 - Zadanie → Dzisiaj, gdy jest zaplanowane na dziś, w innym razie → Skrzynka. Tryb „Zacznij teraz” → zadanie. Pozycja kolekcji → kolekcja; sprawa do przemyślenia → lista „Do przemyślenia”.
 - Po usunięciu lub odłożeniu zadania aplikacja też przechodzi do ekranu nadrzędnego, a po zalogowaniu – do Dzisiaj.
+
+## Zmiana zasady: niezrobione zadania przechodzą na kolejny dzień (6.12.2026)
+
+Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycznego przenoszenia”**.
+
+- [x] Zadanie zaplanowane na dany dzień i niezrobione pojawia się następnego dnia na ekranie Dzisiaj – i dalej, aż zostanie zrobione albo odesłane do Skrzynki. Przy zadaniu spokojny dopisek „z wczoraj” / „z pon., 30 lis”.
+- [x] Priorytetów dnia nadal jest najwyżej 3: najpierw te zaplanowane na dziś, potem przeniesione; nadmiar trafia do „Jeśli starczy sił”.
+- [x] **Powrót do Skrzynki:** ikonka Skrzynki przy każdym przeniesionym zadaniu, przycisk „Wszystkie do Skrzynki” w informacji „3 sprawy przeszły z poprzednich dni” (z „Cofnij”) oraz „Do Skrzynki” na karcie zadania.
+- Technicznie: przeniesienie jest liczone przy wyświetlaniu (zadanie zachowuje swoją pierwotną datę), nic nie jest zapisywane. Dzięki temu dwa urządzenia nie nadpiszą sobie zmian (np. zadania odhaczonego wczoraj na telefonie).
