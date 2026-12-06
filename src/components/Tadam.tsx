@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { DateStr, Task } from '../data/types';
+import type { AppData, DateStr, Task } from '../data/types';
 import { moduleOn } from '../data/modules';
 import { href } from '../lib/router';
 import { newId } from '../lib/id';
@@ -61,15 +61,11 @@ function TadamItem({ task }: { task: Task }) {
   );
 }
 
-/** Sekcja na ekranie Dzisiaj. Lista rzeczy, które już się udały – zamiast samej listy „do zrobienia”. */
-export function TadamSection({ today }: { today: DateStr }) {
-  const { state, dispatch } = useStore();
+/** Dopisanie rzeczy zrobionej spoza planu oraz odpoczynku. */
+export function TadamAdd() {
+  const { dispatch } = useStore();
   const toast = useToast();
   const [text, setText] = useState('');
-  const any =
-    tadamFor(state, today).length > 0 ||
-    tadamExtras(state, today).length > 0 ||
-    (moduleOn(state, 'habits') && sortedHabits(state).some((h) => doneOn(state, h, today)));
 
   const add = (value: string, rest = false) => {
     const id = newId();
@@ -78,18 +74,7 @@ export function TadamSection({ today }: { today: DateStr }) {
   };
 
   return (
-    <section className="section tadam">
-      <div className="section-head">
-        <h2>Ta-dam! Dziś zrobione</h2>
-        <a className="link-like small" href={href({ name: 'tadam' })}>
-          Poprzednie dni
-        </a>
-      </div>
-      {any ? (
-        <TadamList date={today} limit={6} />
-      ) : (
-        <p className="empty">Tu zbierają się rzeczy zrobione dziś. Wszystko się liczy – także te małe i odpoczynek.</p>
-      )}
+    <>
       <form
         className="quick-add small"
         onSubmit={(e) => {
@@ -114,6 +99,34 @@ export function TadamSection({ today }: { today: DateStr }) {
           🌿 Odpoczęłam
         </button>
       </div>
+    </>
+  );
+}
+
+/** Sekcja na ekranie Dzisiaj. Lista rzeczy, które już się udały – zamiast samej listy „do zrobienia”. */
+export function TadamSection({ today }: { today: DateStr }) {
+  const { state } = useStore();
+  const any = tadamCount(state, today) > 0;
+  return (
+    <section className="section tadam">
+      <div className="section-head">
+        <h2>Ta-dam! Dziś zrobione</h2>
+        <a className="link-like small" href={href({ name: 'tadam' })}>
+          Poprzednie dni
+        </a>
+      </div>
+      {any ? (
+        <TadamList date={today} limit={6} />
+      ) : (
+        <p className="empty">Tu zbierają się rzeczy zrobione dziś. Wszystko się liczy – także te małe i odpoczynek.</p>
+      )}
+      <TadamAdd />
     </section>
   );
+}
+
+/** Ile wpisów ta-dam ma dany dzień (sprawy, odpoczynek, kolekcje, decyzje, nawyki z celem). */
+export function tadamCount(state: AppData, date: DateStr): number {
+  const habits = moduleOn(state, 'habits') ? sortedHabits(state).filter((h) => doneOn(state, h, date)).length : 0;
+  return tadamFor(state, date).length + tadamExtras(state, date).length + habits;
 }

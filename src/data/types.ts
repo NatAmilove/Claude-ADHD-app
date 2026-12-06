@@ -100,6 +100,8 @@ export interface Habit {
   name: string;
   emoji?: string;
   goal: HabitGoal;
+  /** Jednostka liczenia, np. „glass” (szklanki) albo własne słowo. Bez jednostki – zwykłe odhaczanie. */
+  unit?: string;
   order: number;
   createdAt: string;
   updatedAt: string;
@@ -173,6 +175,8 @@ export interface ImportantDate {
   year?: number;
   /** Ile dni wcześniej przypomnieć. */
   remindDays: number;
+  /** Urodziny i imieniny: pomysły na prezent. Inne daty: opis, szczegóły. */
+  notes?: string;
   /** Rok, w którym dodano już zadanie „Prezent dla…” – żeby nie proponować drugi raz. */
   taskYear?: number;
   createdAt: string;

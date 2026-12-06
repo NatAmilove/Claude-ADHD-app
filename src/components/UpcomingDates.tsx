@@ -4,7 +4,7 @@ import { href } from '../lib/router';
 import { newId } from '../lib/id';
 import { parseDateStr } from '../lib/date';
 import { useStore } from '../store/StoreContext';
-import { daysUntil, kindInfo, nextOccurrence, upcomingDates, whenLabel, yearsLabel } from '../store/dates';
+import { daysUntil, isGiftKind, kindInfo, nextOccurrence, upcomingDates, whenLabel, yearsLabel } from '../store/dates';
 import { giftIdeasFor } from '../store/collections';
 import { useToast } from './Toast';
 
@@ -15,7 +15,9 @@ export function DateCard({ d, today, onEdit }: { d: ImportantDate; today: string
   const days = daysUntil(d, today);
   const when = nextOccurrence(d, today);
   const year = parseDateStr(when).getFullYear();
-  const ideas = giftIdeasFor(state, d.person);
+  const ideas = giftIdeasFor(state, d.person).map((i) => i.title);
+  const gifts = isGiftKind(d.kind);
+  const allIdeas = gifts && d.notes ? [d.notes, ...ideas] : ideas;
   const info = kindInfo(d.kind);
   const giftable = d.kind !== 'other';
   const who = d.person ?? d.title;
@@ -23,7 +25,7 @@ export function DateCard({ d, today, onEdit }: { d: ImportantDate; today: string
   const addTask = () => {
     const id = newId();
     dispatch({ type: 'add', text: `Prezent: ${who}`, id });
-    dispatch({ type: 'update', id, patch: { due: when, description: ideas.length ? `Pomysły: ${ideas.map((i) => i.title).join(', ')}` : undefined } });
+    dispatch({ type: 'update', id, patch: { due: when, description: [allIdeas.length ? `Pomysły: ${allIdeas.join('; ')}` : '', !gifts && d.notes ? d.notes : ''].filter(Boolean).join('\n') || undefined } });
     dispatch({ type: 'upsert', entity: 'dates', record: { ...d, taskYear: year } });
     toast({ text: 'Zadanie jest w Skrzynce, z terminem.' });
   };
@@ -46,7 +48,8 @@ export function DateCard({ d, today, onEdit }: { d: ImportantDate; today: string
           </button>
         )}
       </div>
-      {giftable && ideas.length > 0 && <p className="small">🎁 Pomysły: {ideas.map((i) => i.title).join(', ')}</p>}
+      {giftable && allIdeas.length > 0 && <p className="small pre-line">🎁 Pomysły: {allIdeas.join('; ')}</p>}
+      {!gifts && d.notes && <p className="small pre-line">📝 {d.notes}</p>}
       {giftable && d.taskYear !== year && (
         <button className="btn soft small" onClick={addTask}>
           Dodaj zadanie „Prezent: {who}”

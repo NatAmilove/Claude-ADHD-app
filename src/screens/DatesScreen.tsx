@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { DateKind, ImportantDate } from '../data/types';
 import { newId } from '../lib/id';
 import { useStore } from '../store/StoreContext';
-import { DATE_KINDS, daysUntil, kindInfo, sortedDates, whenLabel, yearsLabel } from '../store/dates';
+import { DATE_KINDS, daysUntil, isGiftKind, kindInfo, notesLabel, sortedDates, whenLabel, yearsLabel } from '../store/dates';
 import { giftIdeasFor } from '../store/collections';
 import { parseDateStr } from '../lib/date';
 import { Icon } from '../components/Icon';
@@ -53,7 +53,7 @@ export function DatesScreen({ today }: { today: string }) {
                     <span className="task-meta">
                       {dayMonth(d)} · {whenLabel(daysUntil(d, today))}
                       {yearsLabel(d, today) ? ` · ${yearsLabel(d, today)}` : ''}
-                      {giftIdeasFor(state, d.person).length > 0 ? ' · 🎁 są pomysły' : ''}
+                      {giftIdeasFor(state, d.person).length > 0 || (isGiftKind(d.kind) && d.notes) ? ' · 🎁 są pomysły' : d.notes ? ' · 📝' : ''}
                     </span>
                   </span>
                 </button>
@@ -85,6 +85,7 @@ function DateForm({ initial, onClose, canCancel = true }: { initial?: ImportantD
   );
   const [knowYear, setKnowYear] = useState(!!initial?.year);
   const [remind, setRemind] = useState(initial?.remindDays ?? 7);
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [confirm, setConfirm] = useState(false);
 
   const save = () => {
@@ -100,6 +101,7 @@ function DateForm({ initial, onClose, canCancel = true }: { initial?: ImportantD
       day: dt.getDate(),
       year: knowYear ? dt.getFullYear() : undefined,
       remindDays: remind,
+      notes: notes.trim() || undefined,
       taskYear: initial?.taskYear,
       createdAt: initial?.createdAt ?? at,
       updatedAt: at,
@@ -138,6 +140,16 @@ function DateForm({ initial, onClose, canCancel = true }: { initial?: ImportantD
       <label className="field">
         <span className="field-label">Osoba (do pomysłów na prezent)</span>
         <input className="text-input" value={person} onChange={(e) => setPerson(e.target.value)} placeholder="np. Ania" />
+      </label>
+      <label className="field">
+        <span className="field-label">{notesLabel(kind)}</span>
+        <textarea
+          className="notes"
+          rows={2}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder={isGiftKind(kind) ? 'np. lubi zielone kubki, marzy o kursie ceramiki' : kind === 'anniversary' ? 'np. ta sama restauracja co rok temu' : 'np. przegląd auta, zabrać dowód rejestracyjny'}
+        />
       </label>
       <label className="field">
         <span className="field-label">Data</span>

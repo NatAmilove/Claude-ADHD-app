@@ -49,6 +49,10 @@ export const sortedDates = (state: AppData, today: DateStr) =>
 export const upcomingDates = (state: AppData, today: DateStr) =>
   sortedDates(state, today).filter((d) => daysUntil(d, today) <= d.remindDays);
 
+/** Urodziny i imieniny – pole „Pomysły na prezent”; rocznice i inne daty – „Szczegóły”. */
+export const isGiftKind = (k: DateKind) => k === 'birthday' || k === 'nameday';
+export const notesLabel = (k: DateKind) => (isGiftKind(k) ? 'Pomysły na prezent' : 'Opis, szczegóły');
+
 export function kindInfo(k: DateKind) {
   return DATE_KINDS.find((x) => x.id === k)!;
 }

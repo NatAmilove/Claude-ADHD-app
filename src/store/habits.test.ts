@@ -127,3 +127,14 @@ describe('synchronizacja modułów i nawyków', () => {
     expect(s.settings).toEqual({ modules: {}, updatedAt: '2026-12-07T08:00:00.000Z' });
   });
 });
+
+import { goalLabel as gl, unitCount as uc } from './habits';
+describe('jednostki nawyków', () => {
+  it('odmienia gotowe jednostki i zostawia własne słowo', () => {
+    expect(gl({ times: 6, per: 'day' }, 'glass')).toBe('6 szklanek dziennie');
+    expect(gl({ times: 2, per: 'day' }, 'glass')).toBe('2 szklanki dziennie');
+    expect(uc('glass', 3, 6)).toBe('3 z 6 szklanek');
+    expect(uc('glass', 1, 1)).toBe('1 szklanka');
+    expect(uc('kubki', 2, 4)).toBe('2 z 4 kubki');
+  });
+});

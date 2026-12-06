@@ -50,8 +50,8 @@ export type Action =
   | { type: 'clearDemo' }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'setModule'; id: ModuleId; on: boolean }
-  | { type: 'addHabit'; name: string; goal: HabitGoal; emoji?: string; id?: string }
-  | { type: 'updateHabit'; id: string; patch: Partial<Pick<Habit, 'name' | 'goal' | 'emoji'>> }
+  | { type: 'addHabit'; name: string; goal: HabitGoal; emoji?: string; unit?: string; id?: string }
+  | { type: 'updateHabit'; id: string; patch: Partial<Pick<Habit, 'name' | 'goal' | 'emoji' | 'unit'>> }
   | { type: 'moveHabit'; id: string; dir: -1 | 1 }
   | { type: 'deleteHabit'; id: string }
   | { type: 'logHabit'; habitId: string; date: DateStr; delta: 1 | -1 }
@@ -333,6 +333,7 @@ export function reducer(state: AppData, action: Action): AppData {
         id: action.id ?? newId(),
         name,
         emoji: action.emoji,
+        unit: action.unit?.trim() || undefined,
         goal: cleanGoal(action.goal),
         order: Math.max(0, ...habits.map((h) => h.order)) + 1,
         createdAt: at,
@@ -445,7 +446,7 @@ export function reducer(state: AppData, action: Action): AppData {
 }
 
 function cleanGoal(g: HabitGoal): HabitGoal {
-  const max = g.per === 'day' ? 20 : 7;
+  const max = g.per === 'day' ? 30 : 7;
   return { per: g.per === 'week' ? 'week' : 'day', times: Math.max(1, Math.min(max, Math.round(g.times) || 1)) };
 }
 

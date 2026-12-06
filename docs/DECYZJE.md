@@ -279,3 +279,12 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] Priorytetów dnia nadal jest najwyżej 3: najpierw te zaplanowane na dziś, potem przeniesione; nadmiar trafia do „Jeśli starczy sił”.
 - [x] **Powrót do Skrzynki:** ikonka Skrzynki przy każdym przeniesionym zadaniu, przycisk „Wszystkie do Skrzynki” w informacji „3 sprawy przeszły z poprzednich dni” (z „Cofnij”) oraz „Do Skrzynki” na karcie zadania.
 - Technicznie: przeniesienie jest liczone przy wyświetlaniu (zadanie zachowuje swoją pierwotną datę), nic nie jest zapisywane. Dzięki temu dwa urządzenia nie nadpiszą sobie zmian (np. zadania odhaczonego wczoraj na telefonie).
+
+## Zbudowane: pomysły i szczegóły w datach, jednostki w nawykach, nowy ekran ta-dam (6.12.2026)
+
+- [x] **Ważne daty – dodatkowe pole:** przy urodzinach i imieninach „Pomysły na prezent”, przy rocznicach i innych datach „Opis, szczegóły”. Pomysły pokazują się na karcie daty (razem z pomysłami z Kolekcji) i trafiają do opisu zadania „Prezent: …”.
+- [x] **Nawyki z jednostką:** przy nawyku dziennym można wybrać, co się liczy: szklanki, tabletki, strony, rozdziały, porcje, przerwy albo własne słowo. Każde dotknięcie to +1, na kafelku widać „3 z 6 szklanek” (niezależnie od modułu Liczby, bo tu licznik jest celem). Przycisk „−” do poprawki. Ile ma być – ustawiasz sama (do 30 dziennie). Sugestia „Woda” ma od razu szklanki.
+- [x] **Ekran ta-dam:**
+  - Towarzysz na górze jako zachęta („Każdy wpis to iskierka ✨ – masz N iskierek”), gdy moduł Towarzysz jest włączony. Sklep z ubrankami zostaje w osobnym ekranie modułu.
+  - Zakładki **Dziś / Wybrany dzień / Wszystko** (30 dni). W „Dziś” można od razu dopisać coś zrobionego albo odpoczynek.
+  - **Kalendarz 5 tygodni:** im pełniejsza kratka, tym więcej wpisów; kropka pokazuje energię zaznaczoną tego dnia (niska, średnia, wysoka). Dotknięcie dnia pokazuje jego listę. Przy dniach z niską energią spokojny dopisek, że krótsza lista to normalne. Puste dni są neutralne, bez czerwieni.

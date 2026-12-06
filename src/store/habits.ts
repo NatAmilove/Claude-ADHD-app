@@ -42,7 +42,30 @@ export function weekSummary(state: AppData, h: Habit, today: DateStr): WeekSumma
   return { value, target: 7, met: value >= 7 };
 }
 
-export function goalLabel(g: HabitGoal): string {
+/** Gotowe jednostki z polską odmianą (1 szklanka, 2 szklanki, 5 szklanek). Własne słowo zostaje bez odmiany. */
+export const UNITS: { id: string; forms: [string, string, string] }[] = [
+  { id: 'glass', forms: ['szklanka', 'szklanki', 'szklanek'] },
+  { id: 'pill', forms: ['tabletka', 'tabletki', 'tabletek'] },
+  { id: 'page', forms: ['strona', 'strony', 'stron'] },
+  { id: 'chapter', forms: ['rozdział', 'rozdziały', 'rozdziałów'] },
+  { id: 'portion', forms: ['porcja', 'porcje', 'porcji'] },
+  { id: 'break', forms: ['przerwa', 'przerwy', 'przerw'] },
+];
+
+export function unitWord(unit: string, n: number): string {
+  const u = UNITS.find((x) => x.id === unit);
+  return u ? plural(n, u.forms) : unit;
+}
+
+/** „3 z 6 szklanek” (po „z” zawsze dopełniacz liczby mnogiej). */
+export function unitCount(unit: string, count: number, target: number): string {
+  if (target <= 1) return `${count} ${unitWord(unit, count)}`;
+  const u = UNITS.find((x) => x.id === unit);
+  return `${count} z ${target} ${u ? u.forms[2] : unit}`;
+}
+
+export function goalLabel(g: HabitGoal, unit?: string): string {
+  if (g.per === 'day' && unit) return `${g.times} ${unitWord(unit, g.times)} dziennie`;
   if (g.per === 'day') return g.times === 1 ? 'codziennie' : `${g.times} ${plural(g.times, ['raz', 'razy', 'razy'])} dziennie`;
   return `${g.times} ${plural(g.times, ['raz', 'razy', 'razy'])} w tygodniu`;
 }
@@ -51,10 +74,11 @@ export interface HabitSuggestion {
   name: string;
   emoji: string;
   goal: HabitGoal;
+  unit?: string;
 }
 
 export const HABIT_SUGGESTIONS: HabitSuggestion[] = [
-  { name: 'Woda', emoji: '💧', goal: { times: 6, per: 'day' } },
+  { name: 'Woda', emoji: '💧', goal: { times: 6, per: 'day' }, unit: 'glass' },
   { name: 'Spacer', emoji: '🚶', goal: { times: 3, per: 'week' } },
   { name: 'Czytanie', emoji: '📖', goal: { times: 4, per: 'week' } },
   { name: 'Rozciąganie', emoji: '🧘', goal: { times: 3, per: 'week' } },

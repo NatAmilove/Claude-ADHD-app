@@ -5,7 +5,7 @@ import { moduleOn } from '../data/modules';
 import { href } from '../lib/router';
 import { sortedHabits } from '../store/reducer';
 import { useStore } from '../store/StoreContext';
-import { countOn, doneOn, goalLabel, HABIT_SUGGESTIONS, weekDays, weekSummary } from '../store/habits';
+import { countOn, doneOn, goalLabel, HABIT_SUGGESTIONS, UNITS, weekDays, weekSummary } from '../store/habits';
 import { Icon } from '../components/Icon';
 import { HabitTap } from '../components/HabitTap';
 
@@ -61,8 +61,8 @@ export function HabitsScreen({ today }: { today: string }) {
                   <HabitForm
                     key={h.id}
                     initial={h}
-                    onSave={(name, emoji, goal) => {
-                      dispatch({ type: 'updateHabit', id: h.id, patch: { name, emoji, goal } });
+                    onSave={(name, emoji, goal, unit) => {
+                      dispatch({ type: 'updateHabit', id: h.id, patch: { name, emoji, goal, unit } });
                       setEditing(null);
                     }}
                     onCancel={() => setEditing(null)}
@@ -93,16 +93,16 @@ export function HabitsScreen({ today }: { today: string }) {
                 <button
                   key={s.name}
                   className="chip"
-                  onClick={() => dispatch({ type: 'addHabit', name: s.name, emoji: s.emoji, goal: s.goal })}
+                  onClick={() => dispatch({ type: 'addHabit', name: s.name, emoji: s.emoji, goal: s.goal, unit: s.unit })}
                 >
-                  {s.emoji} {s.name} <span className="muted small">· {goalLabel(s.goal)}</span>
+                  {s.emoji} {s.name} <span className="muted small">· {goalLabel(s.goal, s.unit)}</span>
                 </button>
               ))}
             </div>
           )}
           <HabitForm
-            onSave={(name, emoji, goal) => {
-              dispatch({ type: 'addHabit', name, emoji, goal });
+            onSave={(name, emoji, goal, unit) => {
+              dispatch({ type: 'addHabit', name, emoji, goal, unit });
               if (habits.length > 0) setAdding(false);
             }}
             onCancel={habits.length > 0 ? () => setAdding(false) : undefined}
@@ -132,7 +132,7 @@ function HabitWeek({ habit, today, onEdit }: { habit: Habit; today: string; onEd
             {habit.emoji ? `${habit.emoji} ` : ''}
             {habit.name}
           </strong>
-          <p className="muted small">{goalLabel(habit.goal)}</p>
+          <p className="muted small">{goalLabel(habit.goal, habit.unit)}</p>
         </div>
         <button className="icon-btn tiny" aria-label={`Edytuj: ${habit.name}`} onClick={onEdit}>
           <Icon name="edit" size={18} />
@@ -174,7 +174,7 @@ function HabitForm({
   onMove,
 }: {
   initial?: Habit;
-  onSave: (name: string, emoji: string | undefined, goal: HabitGoal) => void;
+  onSave: (name: string, emoji: string | undefined, goal: HabitGoal, unit: string | undefined) => void;
   onCancel?: () => void;
   onDelete?: () => void;
   onMove?: (dir: -1 | 1) => void;
@@ -182,15 +182,20 @@ function HabitForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [emoji, setEmoji] = useState(initial?.emoji ?? '');
   const [goal, setGoal] = useState<HabitGoal>(initial?.goal ?? { times: 1, per: 'day' });
+  const [unit, setUnit] = useState(initial?.unit ?? '');
+  const [ownUnit, setOwnUnit] = useState(!!initial?.unit && !UNITS.some((u) => u.id === initial.unit));
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const max = goal.per === 'day' ? 20 : 7;
+  const max = goal.per === 'day' ? 30 : 7;
+  const unitFinal = goal.per === 'day' ? unit.trim() || undefined : undefined;
 
   const submit = () => {
     if (!name.trim()) return;
-    onSave(name.trim(), emoji.trim() || undefined, goal);
+    onSave(name.trim(), emoji.trim() || undefined, goal, unitFinal);
     if (!initial) {
       setName('');
       setEmoji('');
+      setUnit('');
+      setOwnUnit(false);
       setGoal({ times: 1, per: 'day' });
     }
   };
@@ -246,7 +251,7 @@ function HabitForm({
         >
           <Icon name="minus" size={18} />
         </button>
-        <span className="stepper-value">{goalLabel(goal)}</span>
+        <span className="stepper-value">{goalLabel(goal, unitFinal)}</span>
         <button
           type="button"
           className="icon-btn soft"
@@ -256,6 +261,27 @@ function HabitForm({
           <Icon name="plus" size={18} />
         </button>
       </div>
+      {goal.per === 'day' && (
+        <div className="field">
+          <span className="field-label">Co liczysz? (opcjonalnie – wtedy zobaczysz np. „3 z 6 szklanek”)</span>
+          <div className="chips wrap">
+            <button type="button" className={`chip${!unit && !ownUnit ? ' selected' : ''}`} onClick={() => { setUnit(''); setOwnUnit(false); }}>
+              Tylko odhaczam
+            </button>
+            {UNITS.map((u) => (
+              <button type="button" key={u.id} className={`chip${unit === u.id ? ' selected' : ''}`} onClick={() => { setUnit(u.id); setOwnUnit(false); }}>
+                {u.forms[1]}
+              </button>
+            ))}
+            <button type="button" className={`chip${ownUnit ? ' selected' : ''}`} onClick={() => { setOwnUnit(true); setUnit(''); }}>
+              Własne…
+            </button>
+          </div>
+          {ownUnit && (
+            <input className="text-input" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="np. kubki, serie, kroki" aria-label="Własna jednostka" maxLength={20} autoFocus />
+          )}
+        </div>
+      )}
       <div className="row gap wrap-row">
         <button type="submit" className="btn primary small" disabled={!name.trim()}>
           {initial ? 'Zapisz' : 'Dodaj'}

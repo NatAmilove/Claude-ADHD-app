@@ -299,3 +299,25 @@ a.task-row { text-decoration: none; color: inherit; }
 .bottom-nav a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .back-link { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border-radius: 12px; color: var(--muted); font-weight: 500; font-size: 0.95rem; text-decoration: none; }
 .back-link:hover, .back-link:focus-visible { color: var(--text); background: var(--surface-soft); }
+.habit-tap-wrap { position: relative; display: flex; }
+.habit-tap-wrap .habit-tap { flex: 1; width: 100%; }
+.habit-unit { font-size: 0.88rem; color: var(--text); font-weight: 500; }
+.habit-minus { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.habit-minus:hover { color: var(--text); }
+.pre-line { white-space: pre-line; }
+.tadam-cal { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cal-head { text-align: center; font-size: 0.72rem; color: var(--muted); }
+.cal-cell { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; color: var(--text); cursor: pointer; padding: 0; }
+.cal-cell.future { background: transparent; border-style: dashed; opacity: 0.35; cursor: default; }
+.cal-cell.l1 { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.cal-cell.l2 { background: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
+.cal-cell.l3 { background: color-mix(in srgb, var(--accent) 62%, var(--surface)); color: #fff; }
+.cal-cell.today { border-color: var(--accent); border-width: 2px; }
+.cal-cell.picked { outline: 2px solid var(--text); outline-offset: 1px; }
+.cal-day { font-size: 0.78rem; font-weight: 500; }
+.cal-energy { display: inline-block; width: 7px; height: 7px; border-radius: 999px; vertical-align: middle; }
+.cal-energy.low { background: #9db4c9; }
+.cal-energy.mid { background: #e3c27a; }
+.cal-energy.high { background: #e39a6f; }
+.cal-cell .cal-energy { box-shadow: 0 0 0 1.5px var(--surface); }
