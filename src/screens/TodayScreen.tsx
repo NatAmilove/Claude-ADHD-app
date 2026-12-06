@@ -19,6 +19,9 @@ import { QuickAdd } from '../components/QuickAdd';
 import { TaskRow } from '../components/TaskRow';
 import { useToast } from '../components/Toast';
 import { useSync } from '../sync/SyncContext';
+import { moduleOn } from '../data/modules';
+import { sortedHabits } from '../store/reducer';
+import { HabitTap } from '../components/HabitTap';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -61,7 +64,12 @@ export function TodayScreen({ today }: { today: string }) {
           <p className="eyebrow">Dzisiaj</p>
           <h1 className="date">{formatLongDate(today)}</h1>
         </div>
-        <SyncButton />
+        <div className="row">
+          <a className="icon-btn" href={href({ name: 'modules' })} aria-label="Moje moduły" title="Moje moduły">
+            <Icon name="grid" />
+          </a>
+          <SyncButton />
+        </div>
       </header>
 
       <section className="energy" aria-label="Poziom energii">
@@ -177,6 +185,8 @@ export function TodayScreen({ today }: { today: string }) {
         </>
       )}
 
+      <HabitsToday today={today} />
+
       {upcoming.length > 0 && (
         <section className="section">
           <h2>{low ? 'Termin dziś lub jutro' : 'Najbliższe terminy'}</h2>
@@ -250,6 +260,34 @@ function TomorrowHint({ today }: { today: string }) {
         : `${left} ${plural(left, ['sprawa', 'sprawy', 'spraw'])} z wczoraj ${plural(left, ['czeka', 'czekają', 'czeka'])}`}{' '}
       spokojnie w Skrzynce. Nic nie przeniosło się samo.
     </p>
+  );
+}
+
+/** Nawyki na dziś – tylko gdy moduł jest włączony i jest co pokazać. */
+function HabitsToday({ today }: { today: string }) {
+  const { state } = useStore();
+  if (!moduleOn(state, 'habits')) return null;
+  const habits = sortedHabits(state);
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>Drobne nawyki</h2>
+        <a className="link-like small" href={href({ name: 'habits' })}>
+          {habits.length === 0 ? 'Dodaj' : 'Wszystkie'}
+        </a>
+      </div>
+      {habits.length === 0 ? (
+        <p className="empty">
+          Moduł jest włączony. <a href={href({ name: 'habits' })}>Dodaj pierwszy nawyk</a>, np. wodę albo spacer.
+        </p>
+      ) : (
+        <div className="habit-grid">
+          {habits.map((h) => (
+            <HabitTap key={h.id} habit={h} today={today} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

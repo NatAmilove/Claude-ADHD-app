@@ -65,11 +65,47 @@ export interface FocusTimer {
   endsAt: string;
 }
 
+/** Moduły, które użytkownik sam włącza i wyłącza. */
+export type ModuleId = 'habits' | 'numbers' | 'companion' | 'think' | 'work' | 'home' | 'cooking' | 'rest';
+
+export interface Settings {
+  modules: Partial<Record<ModuleId, boolean>>;
+  updatedAt?: string;
+}
+
+/** Cel nawyku: ile razy dziennie albo ile razy w tygodniu. */
+export interface HabitGoal {
+  times: number;
+  per: 'day' | 'week';
+}
+
+export interface Habit {
+  id: string;
+  name: string;
+  emoji?: string;
+  goal: HabitGoal;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Ile razy nawyk został odhaczony danego dnia. Osobny rekord na dzień – dwa urządzenia nie nadpisują sobie historii. */
+export interface HabitLog {
+  habitId: string;
+  date: DateStr;
+  count: number;
+  updatedAt: string;
+}
+
 export interface AppData {
   version: 1;
   tasks: Task[];
   days: Record<DateStr, DayState>;
   timer?: FocusTimer;
+  settings?: Settings;
+  habits?: Habit[];
+  /** Klucz: `${habitId}_${date}`. */
+  habitLogs?: Record<string, HabitLog>;
 }
 
 export const CATEGORIES: { id: Category; label: string }[] = [

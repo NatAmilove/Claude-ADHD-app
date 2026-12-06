@@ -5,6 +5,8 @@ export type Route =
   | { name: 'today' }
   | { name: 'inbox' }
   | { name: 'account' }
+  | { name: 'modules' }
+  | { name: 'habits' }
   | { name: 'task'; id: string }
   | { name: 'focus'; id: string };
 
@@ -12,6 +14,8 @@ export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'inbox') return { name: 'inbox' };
   if (parts[0] === 'account') return { name: 'account' };
+  if (parts[0] === 'modules') return { name: 'modules' };
+  if (parts[0] === 'habits') return { name: 'habits' };
   if (parts[0] === 'task' && parts[1]) return { name: 'task', id: parts[1] };
   if (parts[0] === 'focus' && parts[1]) return { name: 'focus', id: parts[1] };
   return { name: 'today' };
@@ -25,6 +29,10 @@ export function href(r: Route): string {
       return '#/inbox';
     case 'account':
       return '#/account';
+    case 'modules':
+      return '#/modules';
+    case 'habits':
+      return '#/habits';
     case 'task':
       return `#/task/${r.id}`;
     case 'focus':

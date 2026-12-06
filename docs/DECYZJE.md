@@ -163,3 +163,15 @@ Otwarte pytania:
 - [ ] Grupa docelowa: dorośli z ADHD i przeciążone głowy czy szerzej?
 - [ ] Płatności: jeden plan „Plus” czy dokupowanie modułów pojedynczo?
 - [ ] Aplikacja „Dzionek”: przenieść zapisane w niej zadania (eksport/import)?
+
+## Zbudowane: system modułów i Nawyki (6.12.2026)
+
+- [x] Ekran **„Moje moduły”** (ikonka kafelków obok chmurki i link w Koncie). Przełączniki zapisują się na koncie i synchronizują między urządzeniami. Moduły w budowie są widoczne jako „wkrótce”.
+- [x] Moduł **Nawyki**: zakładka „Nawyki” w dolnym menu (tylko gdy moduł włączony), sekcja „Drobne nawyki” na ekranie Dzisiaj, odhaczanie jednym dotknięciem z „Cofnij”.
+  - cele elastyczne: „X razy dziennie” albo „X razy w tygodniu”; podpowiedzi na start (woda, spacer, czytanie, rozciąganie, chwila na powietrzu);
+  - widok tygodnia w kropkach; bez serii, każdy tydzień zaczyna się od nowa; komunikat „Na ten tydzień – jest. Wszystko ponad to to bonus.”;
+  - edycja, kolejność, usuwanie z potwierdzeniem.
+- [x] Moduł **Liczby i postęp** (domyślnie wyłączony): pokazuje liczby, np. „2/6” i „W tym tygodniu: 1 z 3”. Bez niego tylko kropki.
+- Synchronizacja: nowe rodzaje rekordów `settings`, `habit`, `hlog` (wpis na nawyk i dzień, więc dwa urządzenia nie nadpisują sobie historii). Baza danych bez zmian.
+
+Następne w kolejce: Towarzysz (zwierzak), lista ta-dam i tokeny.

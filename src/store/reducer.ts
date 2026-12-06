@@ -1,4 +1,4 @@
-import type { AppData, Category, DateStr, DayState, Energy, Step, Task } from '../data/types';
+import type { AppData, Category, DateStr, DayState, Energy, Habit, HabitGoal, HabitLog, ModuleId, Settings, Step, Task } from '../data/types';
 import { MAX_PRIORITIES } from '../data/types';
 import { newId } from '../lib/id';
 import { parseQuickAdd } from '../lib/quickAdd';
@@ -26,7 +26,24 @@ export type Action =
   | { type: 'clearTimer' }
   | { type: 'clearDemo' }
   | { type: 'replaceAll'; data: AppData }
-  | { type: 'mergeRemote'; tasks: RemoteRecord<Task>[]; days: RemoteRecord<DayState>[] };
+  | { type: 'setModule'; id: ModuleId; on: boolean }
+  | { type: 'addHabit'; name: string; goal: HabitGoal; emoji?: string; id?: string }
+  | { type: 'updateHabit'; id: string; patch: Partial<Pick<Habit, 'name' | 'goal' | 'emoji'>> }
+  | { type: 'moveHabit'; id: string; dir: -1 | 1 }
+  | { type: 'deleteHabit'; id: string }
+  | { type: 'logHabit'; habitId: string; date: DateStr; delta: 1 | -1 }
+  | ({ type: 'mergeRemote' } & RemoteBundle);
+
+/** Wszystko, co przyszło z serwera w jednej odpowiedzi. */
+export interface RemoteBundle {
+  tasks: RemoteRecord<Task>[];
+  days: RemoteRecord<DayState>[];
+  habits?: RemoteRecord<Habit>[];
+  logs?: RemoteRecord<HabitLog>[];
+  settings?: RemoteRecord<Settings>[];
+}
+
+export const logKey = (habitId: string, date: DateStr) => `${habitId}_${date}`;
 
 /** Rekord przysłany z serwera. `data` jest puste, gdy rekord usunięto. */
 export interface RemoteRecord<T> {
@@ -220,14 +237,100 @@ export function reducer(state: AppData, action: Action): AppData {
     case 'replaceAll':
       return action.data;
 
+    case 'setModule': {
+      const settings: Settings = {
+        modules: { ...state.settings?.modules, [action.id]: action.on },
+        updatedAt: nowIso(),
+      };
+      return { ...state, settings };
+    }
+
+    case 'addHabit': {
+      const name = action.name.trim();
+      if (!name) return state;
+      const habits = state.habits ?? [];
+      const at = nowIso();
+      const habit: Habit = {
+        id: action.id ?? newId(),
+        name,
+        emoji: action.emoji,
+        goal: cleanGoal(action.goal),
+        order: Math.max(0, ...habits.map((h) => h.order)) + 1,
+        createdAt: at,
+        updatedAt: at,
+      };
+      return { ...state, habits: [...habits, habit] };
+    }
+
+    case 'updateHabit': {
+      const habits = (state.habits ?? []).map((h) => {
+        if (h.id !== action.id) return h;
+        const next = { ...h, ...action.patch, updatedAt: nowIso() };
+        if (action.patch.goal) next.goal = cleanGoal(action.patch.goal);
+        if (!next.name.trim()) next.name = h.name;
+        return next;
+      });
+      return { ...state, habits };
+    }
+
+    case 'moveHabit': {
+      const list = sortedHabits(state);
+      const i = list.findIndex((h) => h.id === action.id);
+      const j = i + action.dir;
+      if (i < 0 || j < 0 || j >= list.length) return state;
+      const a = list[i];
+      const b = list[j];
+      const at = nowIso();
+      const habits = (state.habits ?? []).map((h) =>
+        h.id === a.id ? { ...h, order: b.order, updatedAt: at } : h.id === b.id ? { ...h, order: a.order, updatedAt: at } : h,
+      );
+      return { ...state, habits };
+    }
+
+    case 'deleteHabit': {
+      const habits = (state.habits ?? []).filter((h) => h.id !== action.id);
+      const habitLogs = Object.fromEntries(
+        Object.entries(state.habitLogs ?? {}).filter(([, l]) => l.habitId !== action.id),
+      );
+      return { ...state, habits, habitLogs };
+    }
+
+    case 'logHabit': {
+      const key = logKey(action.habitId, action.date);
+      const prev = state.habitLogs?.[key]?.count ?? 0;
+      const count = Math.max(0, Math.min(99, prev + action.delta));
+      if (count === prev) return state;
+      const log: HabitLog = { habitId: action.habitId, date: action.date, count, updatedAt: nowIso() };
+      return { ...state, habitLogs: { ...state.habitLogs, [key]: log } };
+    }
+
     case 'mergeRemote':
-      return mergeRemote(state, action.tasks, action.days);
+      return mergeRemote(state, action.tasks, action.days, action);
   }
 }
 
+function cleanGoal(g: HabitGoal): HabitGoal {
+  const max = g.per === 'day' ? 20 : 7;
+  return { per: g.per === 'week' ? 'week' : 'day', times: Math.max(1, Math.min(max, Math.round(g.times) || 1)) };
+}
+
+export function sortedHabits(state: AppData): Habit[] {
+  return [...(state.habits ?? [])].sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
+}
+
 /** Łączy zmiany z serwera z danymi lokalnymi. Wygrywa nowsza zmiana (porównanie `updatedAt`). */
-export function mergeRemote(state: AppData, tasks: RemoteRecord<Task>[], days: RemoteRecord<DayState>[]): AppData {
-  if (tasks.length === 0 && days.length === 0) return state;
+export function mergeRemote(
+  state: AppData,
+  tasks: RemoteRecord<Task>[],
+  days: RemoteRecord<DayState>[],
+  extra: Partial<RemoteBundle> = {},
+): AppData {
+  const habitsIn = extra.habits ?? [];
+  const logsIn = extra.logs ?? [];
+  const settingsIn = extra.settings ?? [];
+  if (tasks.length === 0 && days.length === 0 && habitsIn.length === 0 && logsIn.length === 0 && settingsIn.length === 0) {
+    return state;
+  }
   const byId = new Map(state.tasks.map((t) => [t.id, t] as const));
   const fresh: Task[] = [];
   for (const r of tasks) {
@@ -255,5 +358,33 @@ export function mergeRemote(state: AppData, tasks: RemoteRecord<Task>[], days: R
   }
 
   const timerOk = !state.timer || nextTasks.some((t) => t.id === state.timer!.taskId);
-  return { ...state, tasks: nextTasks, days: nextDays, timer: timerOk ? state.timer : undefined };
+  const next: AppData = { ...state, tasks: nextTasks, days: nextDays, timer: timerOk ? state.timer : undefined };
+
+  if (habitsIn.length > 0) {
+    const map = new Map((state.habits ?? []).map((h) => [h.id, h] as const));
+    for (const r of habitsIn) {
+      const local = map.get(r.id);
+      if (local && local.updatedAt > r.updatedAt) continue;
+      if (r.deleted || !r.data) map.delete(r.id);
+      else map.set(r.id, { ...r.data, id: r.id, updatedAt: r.updatedAt });
+    }
+    next.habits = [...map.values()];
+  }
+  if (logsIn.length > 0) {
+    const logs = { ...state.habitLogs };
+    for (const r of logsIn) {
+      const local = logs[r.id];
+      if (local && local.updatedAt > r.updatedAt) continue;
+      if (r.deleted || !r.data) delete logs[r.id];
+      else logs[r.id] = { ...r.data, updatedAt: r.updatedAt };
+    }
+    next.habitLogs = logs;
+  }
+  for (const r of settingsIn) {
+    const local = next.settings;
+    if (local?.updatedAt && local.updatedAt > r.updatedAt) continue;
+    if (r.deleted || !r.data) next.settings = undefined;
+    else next.settings = { modules: { ...(Array.isArray(r.data.modules) ? {} : r.data.modules) }, updatedAt: r.updatedAt };
+  }
+  return next;
 }

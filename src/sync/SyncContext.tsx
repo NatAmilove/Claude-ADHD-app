@@ -73,7 +73,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         changes = changes.slice(BATCH);
         const res = await api.sync(s.token!, s.cursor, batch);
         const remote = splitRemote(res.changes);
-        apply({ type: 'mergeRemote', tasks: remote.tasks, days: remote.days });
+        apply({ type: 'mergeRemote', ...remote });
         s = {
           ...s,
           cursor: res.cursor,

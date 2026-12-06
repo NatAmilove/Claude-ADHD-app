@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { goBack } from '../lib/router';
+import { goBack, href } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { useSync, type SyncStatus } from '../sync/SyncContext';
 import { collectChanges } from '../sync/changes';
@@ -38,6 +38,13 @@ export function AccountScreen() {
       ) : (
         <AuthForm />
       )}
+      <a className="card link-card" href={href({ name: 'modules' })}>
+        <span>
+          <strong>Moje moduły</strong>
+          <span className="muted small"> – włącz Nawyki i inne dodatki</span>
+        </span>
+        <Icon name="arrow" size={18} />
+      </a>
       <BackupBox />
     </main>
   );

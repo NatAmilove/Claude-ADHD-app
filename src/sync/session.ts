@@ -1,4 +1,4 @@
-import { emptySynced, type SyncedMap } from './changes';
+import { emptySynced, normalizeSynced, type SyncedMap } from './changes';
 
 export interface Session {
   token: string | null;
@@ -13,7 +13,9 @@ const KEY = 'spokojny-dzien:session';
 export function loadSession(): Session | null {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Session) : null;
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Session;
+    return { ...s, synced: normalizeSynced(s.synced) };
   } catch {
     return null;
   }

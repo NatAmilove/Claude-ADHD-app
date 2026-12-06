@@ -218,3 +218,43 @@ h2 { font-size: 1rem; font-weight: 600; }
 @media (min-width: 720px) {
   .screen { padding-top: 40px; }
 }
+
+/* Moduły */
+.module-row { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; }
+.module-row.soon { background: transparent; border: 1px dashed var(--line); box-shadow: none; cursor: default; }
+.module-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.badge { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.switch { appearance: none; -webkit-appearance: none; width: 48px; height: 28px; border-radius: 999px; background: var(--line); position: relative; flex-shrink: 0; cursor: pointer; transition: background 0.2s; margin: 0; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); transition: transform 0.2s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(20px); }
+.link-card { flex-direction: row; justify-content: space-between; align-items: center; }
+
+/* Nawyki */
+.habit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.habit-tap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; min-height: 76px; text-align: left; box-shadow: var(--shadow); transition: background 0.2s, border-color 0.2s; }
+.habit-tap:active { transform: scale(0.98); }
+.habit-tap.done { background: var(--accent-soft); border-color: var(--accent); }
+.habit-emoji { font-size: 1.3rem; line-height: 1; }
+.habit-name { font-weight: 600; }
+.habit-count { font-size: 0.85rem; color: var(--muted); }
+.habit-check { color: var(--accent); font-weight: 700; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dots i { width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid var(--accent); opacity: 0.5; }
+.dots i.on { background: var(--accent); opacity: 1; }
+.habit-week { gap: 10px; }
+.row.between { justify-content: space-between; align-items: flex-start; gap: 8px; }
+.week-dots { display: flex; justify-content: space-between; gap: 4px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.wd i { width: 22px; height: 22px; border-radius: 999px; border: 1.5px solid var(--line); }
+.wd.some i { border-color: var(--accent); background: linear-gradient(to top, var(--accent-soft) 50%, transparent 50%); }
+.wd.on i { background: var(--accent); border-color: var(--accent); }
+.wd.future i { border-style: dashed; opacity: 0.6; }
+.wd small { font-size: 0.72rem; color: var(--muted); }
+.wd.today small { color: var(--text); font-weight: 700; }
+.habit-form { gap: 12px; }
+.emoji-input { width: 56px; text-align: center; flex-shrink: 0; }
+.grow { flex: 1; min-width: 0; }
+.stepper { justify-content: flex-start; }
+.stepper-value { min-width: 160px; text-align: center; font-weight: 600; }
+.quiet-link { color: var(--muted); font-weight: 500; align-self: flex-start; }

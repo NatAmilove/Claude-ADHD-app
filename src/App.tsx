@@ -8,6 +8,9 @@ import { InboxScreen } from './screens/InboxScreen';
 import { TaskScreen } from './screens/TaskScreen';
 import { FocusScreen } from './screens/FocusScreen';
 import { AccountScreen } from './screens/AccountScreen';
+import { ModulesScreen } from './screens/ModulesScreen';
+import { HabitsScreen } from './screens/HabitsScreen';
+import { moduleOn } from './data/modules';
 
 export function App() {
   const route = useRoute();
@@ -23,7 +26,9 @@ export function App() {
       {route.name === 'task' && <TaskScreen id={route.id} today={today} />}
       {route.name === 'focus' && <FocusScreen id={route.id} />}
       {route.name === 'account' && <AccountScreen />}
-      {showNav && <BottomNav route={route} inboxCount={inboxCount} />}
+      {route.name === 'modules' && <ModulesScreen />}
+      {route.name === 'habits' && <HabitsScreen today={today} />}
+      {showNav && <BottomNav route={route} inboxCount={inboxCount} habits={moduleOn(state, 'habits')} />}
     </div>
   );
 }
