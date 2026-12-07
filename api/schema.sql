@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
   rev           BIGINT UNSIGNED NOT NULL DEFAULT 0,
   -- Pod przyszłą monetyzację: plan konta.
   plan          VARCHAR(20) NOT NULL DEFAULT 'free',
+  -- 'admin' widzi panel admina i może nadawać uprawnienia. (Kolumna dodaje się też sama – ensure_roles() w lib.php.)
+  role          VARCHAR(20) NOT NULL DEFAULT 'user',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

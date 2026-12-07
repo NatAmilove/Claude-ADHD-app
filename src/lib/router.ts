@@ -15,6 +15,8 @@ export type Route =
   | { name: 'think' }
   | { name: 'thought'; id: string }
   | { name: 'more' }
+  | { name: 'admin' }
+  | { name: 'welcome' }
   | { name: 'wishlist' }
   | { name: 'prayer' }
   | { name: 'gratitude' }
@@ -35,6 +37,8 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'think' && parts[1]) return { name: 'thought', id: parts[1] };
   if (parts[0] === 'think') return { name: 'think' };
   if (parts[0] === 'more') return { name: 'more' };
+  if (parts[0] === 'admin') return { name: 'admin' };
+  if (parts[0] === 'welcome') return { name: 'welcome' };
   if (parts[0] === 'wishlist') return { name: 'wishlist' };
   if (parts[0] === 'prayer') return { name: 'prayer' };
   if (parts[0] === 'gratitude') return { name: 'gratitude' };
@@ -71,6 +75,10 @@ export function href(r: Route): string {
       return `#/think/${r.id}`;
     case 'more':
       return '#/more';
+    case 'admin':
+      return '#/admin';
+    case 'welcome':
+      return '#/welcome';
     case 'wishlist':
       return '#/wishlist';
     case 'prayer':
@@ -84,8 +92,9 @@ export function href(r: Route): string {
   }
 }
 
-export function navigate(r: Route): void {
-  window.location.hash = href(r);
+export function navigate(r: Route, opts?: { replace?: boolean }): void {
+  if (opts?.replace) window.location.replace(href(r));
+  else window.location.hash = href(r);
 }
 
 export function useRoute(): Route {

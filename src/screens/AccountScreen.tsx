@@ -22,7 +22,7 @@ export function AccountScreen() {
     <main className="screen">
       <BackBar />
       <header className="screen-head">
-        <p className="eyebrow">Konto i synchronizacja</p>
+        <p className="eyebrow">Mój panel</p>
         <h1>{sync.loggedIn ? 'Twoje konto' : 'Te same sprawy wszędzie'}</h1>
       </header>
       {!sync.available ? (
@@ -35,13 +35,31 @@ export function AccountScreen() {
       ) : (
         <AuthForm />
       )}
-      <a className="card link-card" href={href({ name: 'modules' })}>
-        <span>
-          <strong>Moje moduły</strong>
-          <span className="muted small"> – włącz Nawyki i inne dodatki</span>
-        </span>
-        <Icon name="arrow" size={18} />
-      </a>
+      <div className="panel-links">
+        <a className="card link-card" href={href({ name: 'modules' })}>
+          <span>
+            <strong>Moje moduły</strong>
+            <span className="muted small"> – włącz Nawyki i inne dodatki</span>
+          </span>
+          <Icon name="arrow" size={18} />
+        </a>
+        <a className="card link-card" href={href({ name: 'welcome' })}>
+          <span>
+            <strong>Ankieta startowa i samouczek</strong>
+            <span className="muted small"> – dopasuj moduły jeszcze raz</span>
+          </span>
+          <Icon name="arrow" size={18} />
+        </a>
+        {sync.isAdmin && (
+          <a className="card link-card" href={href({ name: 'admin' })}>
+            <span>
+              <strong>Panel admina</strong>
+              <span className="muted small"> – użytkownicy i uprawnienia</span>
+            </span>
+            <Icon name="arrow" size={18} />
+          </a>
+        )}
+      </div>
       <BackupBox />
     </main>
   );

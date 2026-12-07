@@ -45,14 +45,15 @@ try {
             db()->prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)')
                 ->execute([$email, password_hash($password, PASSWORD_DEFAULT)]);
             $id = (int)db()->lastInsertId();
-            respond(201, ['token' => issue_token($id), 'user' => ['email' => $email, 'plan' => 'free']]);
+            respond(201, ['token' => issue_token($id), 'user' => ['email' => $email, 'plan' => 'free', 'role' => 'user']]);
 
         case 'POST login':
             $in = body();
             $email = normalize_email($in['email'] ?? '');
             $password = (string)($in['password'] ?? '');
             throttle_login($email);
-            $stmt = db()->prepare('SELECT id, email, plan, password_hash FROM users WHERE email = ?');
+            ensure_roles();
+            $stmt = db()->prepare('SELECT id, email, plan, role, password_hash FROM users WHERE email = ?');
             $stmt->execute([$email]);
             $user = $stmt->fetch();
             if (!$user || !password_verify($password, $user['password_hash'])) {
@@ -69,6 +70,49 @@ try {
             $user = require_user();
             db()->prepare('DELETE FROM tokens WHERE token_hash = ?')->execute([$user['token_hash']]);
             respond(200, ['ok' => true]);
+
+        case 'GET admin/users':
+            require_admin();
+            $rows = db()->query(
+                'SELECT u.id, u.email, u.role, u.plan, u.created_at,
+                        (SELECT MAX(t.last_used_at) FROM tokens t WHERE t.user_id = u.id) AS last_seen,
+                        (SELECT COUNT(*) FROM records r WHERE r.user_id = u.id AND r.deleted = 0) AS records
+                 FROM users u ORDER BY u.id'
+            )->fetchAll();
+            foreach ($rows as &$r) {
+                $r['id'] = (int)$r['id'];
+                $r['records'] = (int)$r['records'];
+            }
+            respond(200, ['users' => $rows]);
+
+        case 'POST admin/role':
+            $me = require_admin();
+            $in = body();
+            $id = (int)($in['user_id'] ?? 0);
+            $role = (string)($in['role'] ?? '');
+            if (!in_array($role, ['admin', 'user'], true) || $id <= 0) {
+                throw new HttpError(422, 'Niepoprawne dane.');
+            }
+            $pdo = db();
+            $pdo->beginTransaction();
+            try {
+                $admins = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'admin' FOR UPDATE")->fetchColumn();
+                $cur = $pdo->prepare('SELECT role FROM users WHERE id = ? FOR UPDATE');
+                $cur->execute([$id]);
+                $was = $cur->fetchColumn();
+                if ($was === false) {
+                    throw new HttpError(404, 'Nie ma takiego użytkownika.');
+                }
+                if ($was === 'admin' && $role === 'user' && $admins <= 1) {
+                    throw new HttpError(409, 'Musi zostać co najmniej jeden administrator.');
+                }
+                $pdo->prepare('UPDATE users SET role = ? WHERE id = ?')->execute([$role, $id]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;
+            }
+            respond(200, ['ok' => true, 'self' => $id === (int)$me['id']]);
 
         case 'GET me':
             respond(200, ['user' => public_user(require_user())]);

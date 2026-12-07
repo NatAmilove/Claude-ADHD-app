@@ -303,3 +303,23 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - Technicznie: nowe rodzaje rekordów `wish`, `prayer`, `grat` (klient i serwer).
 - Cennik: to kolejne moduły do wyceny (dotąd 10 dostępnych + 4 „wkrótce”).
 - [x] (7.12.2026) **Modlitwa – daty:** przy każdej intencji widać datę dodania, a przy wysłuchanej także datę odpowiedzi i ile czasu minęło („po 22 dniach”). Obie daty można zmienić na karcie intencji (np. przy wpisywaniu starszych intencji); datę odpowiedzi wybiera się też przy oznaczaniu jako wysłuchana (domyślnie dziś).
+
+## Zbudowane: kompaktowy widok Dzisiaj, panel admina, Mój panel, ankieta startowa (7.12.2026)
+
+- [x] **Nowy widok Dzisiaj** (wg zaakceptowanej wizualizacji):
+  - Na górze: data, energia jako przełącznik Niska/Średnia/Wysoka, przycisk „Mało energii” i szybkie dodawanie do Skrzynki.
+  - Kafelki: Najważniejsze, Ta-dam dziś, Nawyki, Na horyzoncie. Bez modułu Liczby postęp pokazują kropki, z modułem – liczby („2 z 3”). Ta-dam i horyzont zawsze słowami i liczbą („3 rzeczy”), bez ocen.
+  - **Na horyzoncie** zbiera w jednym miejscu: ważne daty, terminy zadań, decyzje zakupowe i myśli, które wracają.
+  - Komputer (od 1024 px): boczne menu zamiast dolnego, siatka – po lewej mały krok, Najważniejsze, horyzont i wdzięczność; po prawej nawyki i ta-dam z towarzyszem.
+  - Telefon: jedna kolumna, kafelki i nawyki po dwa w rzędzie, „Jeśli starczy sił” i Wdzięczność zwinięte (rozwijane dotknięciem).
+- [x] **Role: administrator i użytkownik.** Pierwsze konto (najniższe id) automatycznie zostało administratorem przy pierwszym uruchomieniu nowej wersji serwera – bez ręcznego SQL. Kolumna `users.role` dodaje się sama.
+- [x] **Panel admina** (`#/admin`, widoczny tylko dla adminów): liczba kont, administratorów i aktywnych w 7 dni; lista kont (e-mail, rola, data założenia, ostatnia aktywność, liczba wpisów) i przyciski „Nadaj admina” / „Odbierz admina” z potwierdzeniem. Nie można odebrać uprawnień ostatniemu administratorowi. **Treści użytkowników nie są pokazywane** – tylko dane konta.
+- [x] **Mój panel** (dawne „Konto”): konto i synchronizacja, Moje moduły, „Ankieta startowa i samouczek” (można przejść ponownie), link do panelu admina dla adminów, kopia zapasowa.
+- [x] **Ankieta startowa (najwyżej 5 pytań) + samouczek:**
+  1. Co aplikacja ma pamiętać? (nawyki, daty, kolekcje, do przemyślenia, chcę kupić)
+  2. Jakie nawyki dodać od razu? (tylko gdy wybrane nawyki; podpowiedzi z celami, woda w szklankach)
+  3. Co Cię motywuje? (towarzysz, liczby, „wolę spokój”)
+  4. Miejsce na wdzięczność / modlitwę?
+  5. Co z przykładowymi zadaniami? (zostaw / czysta kartka)
+  - Podsumowanie „Włączone dla Ciebie: …”, potem 4 karty samouczka (Skrzynka, Najważniejsze dziś, Jeden mały krok, Mało energii i Ta-dam). „Pomiń” zawsze dostępne.
+  - Pokazuje się tylko nowym osobom (bez modułów, same przykładowe zadania). Ankieta tylko włącza moduły – nigdy nic nie wyłącza. Data ankiety (`settings.onboardedAt`) synchronizuje się między urządzeniami.

@@ -11,7 +11,7 @@ import { ModuleOff } from '../components/ModuleOff';
 const MAX_PER_DAY = 3;
 
 /** Pole „Dziś jestem wdzięczna za…” z dzisiejszymi wpisami. Używane na ekranie Wdzięczność i na Dzisiaj. */
-function GratitudeInput({ today, compact }: { today: string; compact?: boolean }) {
+export function GratitudeInput({ today, compact }: { today: string; compact?: boolean }) {
   const { state, dispatch } = useStore();
   const [text, setText] = useState('');
   const [hint, setHint] = useState<string | null>(null);

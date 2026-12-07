@@ -143,15 +143,44 @@ function bearer_token(): ?string
 }
 
 /** Zwraca zalogowanego użytkownika albo rzuca 401. */
+/**
+ * Role użytkowników (admin / user). Kolumna dodaje się sama przy pierwszym użyciu nowej wersji –
+ * nie trzeba nic importować w phpMyAdmin. Przy jej dodaniu pierwsze konto (najniższe id) zostaje adminem.
+ */
+function ensure_roles(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    $has = db()->query("SHOW COLUMNS FROM users LIKE 'role'")->fetch();
+    if ($has) {
+        return;
+    }
+    db()->exec("ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user'");
+    db()->exec("UPDATE users SET role = 'admin' ORDER BY id ASC LIMIT 1");
+}
+
+function require_admin(): array
+{
+    $user = require_user();
+    if (($user['role'] ?? 'user') !== 'admin') {
+        throw new HttpError(403, 'Ta część jest tylko dla administratorów.');
+    }
+    return $user;
+}
+
 function require_user(): array
 {
+    ensure_roles();
     $token = bearer_token();
     if ($token === null) {
         throw new HttpError(401, 'Zaloguj się.');
     }
     $hash = hash('sha256', $token);
     $stmt = db()->prepare(
-        'SELECT u.id, u.email, u.plan, u.rev FROM tokens t JOIN users u ON u.id = t.user_id
+        'SELECT u.id, u.email, u.plan, u.rev, u.role FROM tokens t JOIN users u ON u.id = t.user_id
          WHERE t.token_hash = ? AND t.last_used_at > (NOW() - INTERVAL ' . TOKEN_TTL_DAYS . ' DAY)'
     );
     $stmt->execute([$hash]);
@@ -166,7 +195,7 @@ function require_user(): array
 
 function public_user(array $u): array
 {
-    return ['email' => $u['email'], 'plan' => $u['plan']];
+    return ['email' => $u['email'], 'plan' => $u['plan'], 'role' => $u['role'] ?? 'user'];
 }
 
 /** Sprawdza pojedynczą zmianę przysłaną z urządzenia. */

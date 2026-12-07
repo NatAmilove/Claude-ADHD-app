@@ -42,7 +42,24 @@ async function call<T>(method: 'GET' | 'POST', path: string, token?: string, bod
 
 export interface AuthResult {
   token: string;
-  user: { email: string; plan: string };
+  user: PublicUser;
+}
+
+export type Role = 'admin' | 'user';
+export interface PublicUser {
+  email: string;
+  plan: string;
+  role?: Role;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  role: Role;
+  plan: string;
+  created_at: string;
+  last_seen: string | null;
+  records: number;
 }
 
 export interface SyncResult {
@@ -58,6 +75,9 @@ export const api = {
   logout: (token: string) => call<{ ok: true }>('POST', 'logout', token),
   sync: (token: string, cursor: number, changes: Change[]) =>
     call<SyncResult>('POST', 'sync', token, { cursor, changes }),
+  me: (token: string) => call<{ user: PublicUser }>('GET', 'me', token),
+  adminUsers: (token: string) => call<{ users: AdminUser[] }>('GET', 'admin/users', token),
+  setRole: (token: string, userId: number, role: Role) => call<{ ok: true; self: boolean }>('POST', 'admin/role', token, { user_id: userId, role }),
   deleteAccount: (token: string, password: string) =>
     call<{ ok: true }>('POST', 'account/delete', token, { password }),
 };

@@ -3,7 +3,11 @@ import { useRoute } from './lib/router';
 import { useToday } from './lib/useToday';
 import { useStore } from './store/StoreContext';
 import { inboxItems } from './store/selectors';
-import { BottomNav } from './components/BottomNav';
+import { needsOnboarding } from './store/onboarding';
+import { navigate } from './lib/router';
+import { BottomNav, SideNav } from './components/BottomNav';
+import { AdminScreen } from './screens/AdminScreen';
+import { WelcomeScreen } from './screens/WelcomeScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { InboxScreen } from './screens/InboxScreen';
 import { TaskScreen } from './screens/TaskScreen';
@@ -30,11 +34,17 @@ export function App() {
   useEffect(() => {
     if (!opened) dispatch({ type: 'markOpened', date: today });
   }, [today, opened, dispatch]);
+  // Ktoś zupełnie nowy zaczyna od krótkiej ankiety (zawsze można ją pominąć).
+  const fresh = needsOnboarding(state);
+  useEffect(() => {
+    if (fresh && route.name === 'today') navigate({ name: 'welcome' }, { replace: true });
+  }, [fresh, route.name]);
   const inboxCount = inboxItems(state, today, { query: '', category: 'all' }).length;
-  const showNav = route.name !== 'focus';
+  const showNav = route.name !== 'focus' && route.name !== 'welcome';
 
   return (
-    <div className={`app${showNav ? ' with-nav' : ''}`}>
+    <div className={`app${showNav ? ' with-nav' : ''}${route.name === 'today' ? ' is-dash' : ''}`}>
+      {showNav && <SideNav route={route} inboxCount={inboxCount} state={state} />}
       {route.name === 'today' && <TodayScreen today={today} />}
       {route.name === 'inbox' && <InboxScreen today={today} />}
       {route.name === 'task' && <TaskScreen id={route.id} today={today} />}
@@ -53,6 +63,8 @@ export function App() {
       {route.name === 'wishlist' && <WishlistScreen today={today} />}
       {route.name === 'gratitude' && <GratitudeScreen today={today} />}
       {route.name === 'prayer' && <PrayerScreen />}
+      {route.name === 'admin' && <AdminScreen />}
+      {route.name === 'welcome' && <WelcomeScreen />}
       {showNav && <BottomNav route={route} inboxCount={inboxCount} state={state} />}
     </div>
   );

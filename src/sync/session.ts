@@ -3,6 +3,8 @@ import { emptySynced, normalizeSynced, type SyncedMap } from './changes';
 export interface Session {
   token: string | null;
   email: string;
+  /** Rola na serwerze; „admin” widzi panel admina. */
+  role?: 'admin' | 'user';
   cursor: number;
   synced: SyncedMap;
   lastSyncAt?: string;
@@ -30,9 +32,10 @@ export function saveSession(s: Session | null): void {
   }
 }
 
-export const newSession = (token: string, email: string): Session => ({
+export const newSession = (token: string, email: string, role?: 'admin' | 'user'): Session => ({
   token,
   email,
+  role,
   cursor: 0,
   synced: emptySynced(),
 });

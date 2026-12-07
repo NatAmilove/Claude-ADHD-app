@@ -3,6 +3,7 @@ import type { Route } from '../lib/router';
 import { href } from '../lib/router';
 import { moduleOn } from '../data/modules';
 import { Icon, type IconName } from './Icon';
+import { useSync } from '../sync/SyncContext';
 
 type NavRoute = 'habits' | 'companion' | 'collections' | 'dates' | 'think' | 'wishlist' | 'gratitude' | 'prayer';
 interface NavModule {
@@ -59,6 +60,35 @@ export function BottomNav({ route, inboxCount, state }: { route: Route; inboxCou
           <span>Więcej</span>
         </a>
       )}
+    </nav>
+  );
+}
+
+/** Na komputerze: boczny pasek zamiast dolnej nawigacji. Pokazuje wszystkie włączone moduły. */
+export function SideNav({ route, inboxCount, state }: { route: Route; inboxCount: number; state: AppData }) {
+  const sync = useSync();
+  const mods = navModules(state);
+  const link = (name: Route['name'], to: string, icon: IconName, label: string, extra?: number, match: Route['name'][] = [name]) => (
+    <a href={to} className={match.includes(route.name) ? 'active' : ''}>
+      <Icon name={icon} size={18} />
+      <span className="grow">{label}</span>
+      {!!extra && <span className="nav-count">{extra}</span>}
+    </a>
+  );
+  return (
+    <nav className="side-nav" aria-label="Główna nawigacja">
+      <p className="side-brand">Spokojny dzień</p>
+      {link('today', href({ name: 'today' }), 'sun', 'Dzisiaj')}
+      {link('inbox', href({ name: 'inbox' }), 'inbox', 'Skrzynka', inboxCount)}
+      {mods.length > 0 && <p className="side-label">Moduły</p>}
+      {mods.map((m) => (
+        <span key={m.route}>{link(m.route, href({ name: m.route }), m.icon, m.label, undefined, m.match)}</span>
+      ))}
+      <p className="side-label">Ty</p>
+      {link('tadam', href({ name: 'tadam' }), 'star', 'Ta-dam')}
+      {link('modules', href({ name: 'modules' }), 'grid', 'Moje moduły')}
+      {link('account', href({ name: 'account' }), 'user', 'Mój panel', undefined, ['account', 'welcome'])}
+      {sync.isAdmin && link('admin', href({ name: 'admin' }), 'shield', 'Panel admina')}
     </nav>
   );
 }

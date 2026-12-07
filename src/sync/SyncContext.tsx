@@ -12,6 +12,7 @@ interface SyncApi {
   available: boolean;
   session: Session | null;
   loggedIn: boolean;
+  isAdmin: boolean;
   status: SyncStatus;
   error?: string;
   syncNow: () => Promise<void>;
@@ -145,12 +146,29 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     };
   }, [loggedIn, syncNow]);
 
+  // Rola może się zmienić na serwerze (admin nadał lub odebrał uprawnienia) – odświeżamy ją przy starcie.
+  useEffect(() => {
+    const s = sessionRef.current;
+    if (!loggedIn || !s?.token) return;
+    let alive = true;
+    api
+      .me(s.token)
+      .then(({ user }) => {
+        const cur = sessionRef.current;
+        if (alive && cur && cur.role !== (user.role ?? 'user')) setSession({ ...cur, role: user.role ?? 'user' });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [loggedIn, setSession]);
+
   const startSession = useCallback(
-    async (token: string, email: string) => {
+    async (token: string, email: string, role?: 'admin' | 'user') => {
       // Przykładowe dane nie trafiają na konto. Własne sprawy z tego urządzenia – tak.
       apply({ type: 'clearDemo' });
       setError(undefined);
-      setSession(newSession(token, email));
+      setSession(newSession(token, email, role));
       await syncNow();
     },
     [apply, setSession, syncNow],
@@ -159,7 +177,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const res = await api.login(email, password);
-      await startSession(res.token, res.user.email);
+      await startSession(res.token, res.user.email, res.user.role);
     },
     [startSession],
   );
@@ -167,7 +185,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (email: string, password: string, invite: string) => {
       const res = await api.register(email, password, invite);
-      await startSession(res.token, res.user.email);
+      await startSession(res.token, res.user.email, res.user.role);
     },
     [startSession],
   );
@@ -206,6 +224,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         available: syncAvailable,
         session,
         loggedIn,
+        isAdmin: loggedIn && session?.role === 'admin',
         status: loggedIn ? status : syncAvailable ? 'idle' : 'off',
         error,
         syncNow,

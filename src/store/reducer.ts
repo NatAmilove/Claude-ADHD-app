@@ -53,6 +53,7 @@ export type Action =
   | { type: 'clearDemo' }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'setModule'; id: ModuleId; on: boolean }
+  | { type: 'setOnboarded' }
   | { type: 'addHabit'; name: string; goal: HabitGoal; emoji?: string; unit?: string; id?: string }
   | { type: 'updateHabit'; id: string; patch: Partial<Pick<Habit, 'name' | 'goal' | 'emoji' | 'unit'>> }
   | { type: 'moveHabit'; id: string; dir: -1 | 1 }
@@ -324,10 +325,16 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'setModule': {
       const settings: Settings = {
+        ...state.settings,
         modules: { ...state.settings?.modules, [action.id]: action.on },
         updatedAt: nowIso(),
       };
       return { ...state, settings };
+    }
+
+    case 'setOnboarded': {
+      const now = nowIso();
+      return { ...state, settings: { modules: {}, ...state.settings, onboardedAt: now, updatedAt: now } };
     }
 
     case 'addHabit': {

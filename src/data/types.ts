@@ -89,6 +89,8 @@ export type ModuleId =
 
 export interface Settings {
   modules: Partial<Record<ModuleId, boolean>>;
+  /** Kiedy przeszłaś ankietę startową (albo ją pominęłaś). */
+  onboardedAt?: string;
   updatedAt?: string;
 }
 

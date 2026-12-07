@@ -46,6 +46,10 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
     case 'gratitude':
     case 'prayer':
       return tabs.some((m) => m.route === route.name) ? TODAY : hub;
+    case 'admin':
+      return { route: { name: 'account' }, label: 'Mój panel' };
+    case 'welcome':
+      return null;
     case 'collection':
       return { route: { name: 'collections' }, label: 'Kolekcje' };
     case 'thought':

@@ -1,4 +1,4 @@
-import type { Task } from '../data/types';
+import type { AppData, Task } from '../data/types';
 import { ENERGIES, LONG_PLAN, MAX_PRIORITIES } from '../data/types';
 import { formatDue, formatLongDate } from '../lib/date';
 import { href, navigate } from '../lib/router';
@@ -23,12 +23,15 @@ import { useSync } from '../sync/SyncContext';
 import { moduleOn } from '../data/modules';
 import { sortedHabits } from '../store/reducer';
 import { HabitTap } from '../components/HabitTap';
-import { TadamSection } from '../components/Tadam';
-import { CompanionMini } from '../components/CompanionMini';
-import { UpcomingDates } from '../components/UpcomingDates';
-import { ThoughtsDueCard } from './ThinkScreen';
-import { WishesReadyCard } from './WishlistScreen';
-import { GratitudeToday } from './GratitudeScreen';
+import { TadamAdd, TadamList, tadamCount } from '../components/Tadam';
+import { PetArt } from '../components/Pet';
+import { petMood } from '../store/pet';
+import { GratitudeInput } from './GratitudeScreen';
+import { useMedia, DESKTOP } from '../lib/useMedia';
+import { doneOn } from '../store/habits';
+import { daysUntil, kindInfo, upcomingDates, whenLabel } from '../store/dates';
+import { readyWishes } from '../store/wishes';
+import { openThoughts } from '../store/thoughts';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -70,14 +73,122 @@ export function TodayScreen({ today }: { today: string }) {
     });
   };
 
+  const desk = useMedia(DESKTOP);
+  const horizon = horizonItems(state, today, upcoming);
+  const numbers = moduleOn(state, 'numbers');
+  const habitsOn = moduleOn(state, 'habits');
+  const habits = habitsOn ? sortedHabits(state) : [];
+  const habitsDone = habits.filter((h) => doneOn(state, h, today)).length;
+  const prioDone = priorities.filter((t) => t.status === 'done').length;
+  const tadamN = tadamCount(state, today);
+
+  const energy = (
+    <div className="segmented" role="radiogroup" aria-label="Energia dziś">
+      {ENERGIES.map((e) => (
+        <button
+          key={e.id}
+          role="radio"
+          aria-checked={day.energy === e.id}
+          className={day.energy === e.id ? 'on' : ''}
+          onClick={() => dispatch({ type: 'setEnergy', date: today, energy: day.energy === e.id ? undefined : e.id })}
+        >
+          {e.label}
+        </button>
+      ))}
+    </div>
+  );
+  const lowBtn = !low && (
+    <button
+      className={`btn soft small low-btn${day.energy === 'low' ? ' highlight' : ''}`}
+      onClick={() => dispatch({ type: 'setLowEnergy', date: today, on: true })}
+      aria-label="Mam dziś mało energii"
+      title="Mam dziś mało energii"
+    >
+      <Icon name="moon" size={16} /> <span className="low-text">Mało energii</span>
+    </button>
+  );
+
+  const prioritiesWidget = low ? (
+    <section className="widget">
+      <div className="widget-head">
+        <h2>{minimum.length > 1 ? 'Jeśli zechcesz, coś lekkiego' : 'Na dziś wystarczy'}</h2>
+      </div>
+      {minimum.length === 0 ? (
+        <p className="empty">Nic nie musisz. Jeśli chcesz, wybierz jedną drobną rzecz ze Skrzynki.</p>
+      ) : minimum.length === 1 ? (
+        <p className="empty">Ten jeden mały krok powyżej w zupełności wystarczy.</p>
+      ) : (
+        <div className="list compact">
+          {minimum.slice(1).map((t) => (
+            <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
+          ))}
+        </div>
+      )}
+    </section>
+  ) : (
+    <section className="widget">
+      <div className="widget-head">
+        <h2>
+          Najważniejsze dziś{' '}
+          <span className="muted small">
+            · {priorities.length}/{MAX_PRIORITIES}
+          </span>
+        </h2>
+        <a className="link-like small" href={href({ name: 'inbox' })}>
+          Skrzynka
+        </a>
+      </div>
+      {priorities.length === 0 ? (
+        <p className="empty">
+          Nic jeszcze nie wybrane. Możesz przenieść do trzech spraw ze <a href={href({ name: 'inbox' })}>Skrzynki</a> – albo zostawić dzień luźny.
+        </p>
+      ) : (
+        <div className="list compact">
+          {priorities.map((t) => (
+            <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
+          ))}
+        </div>
+      )}
+      {priorities.length > 0 && priorities.length < MAX_PRIORITIES && (
+        <a className="link-like add-link small" href={href({ name: 'inbox' })}>
+          <Icon name="plus" size={16} /> Wybierz ze Skrzynki
+        </a>
+      )}
+      <CarriedNote today={today} />
+      {extras.length > 0 && (
+        <details className="fold" key={`x${desk}`} open={desk}>
+          <summary>
+            <span>Jeśli starczy sił</span>
+            <span className="muted small">{extras.length} ›</span>
+          </summary>
+          <div className="list compact">
+            {extras.map((t) => (
+              <TaskRow key={t.id} task={t} today={today} onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
+            ))}
+          </div>
+        </details>
+      )}
+      {openPlanned > LONG_PLAN && <p className="note">Plan na dziś jest dość długi. Może część spraw odłożyć na inny dzień? Trzy rzeczy to już dobry dzień.</p>}
+    </section>
+  );
+
   return (
-    <main className="screen">
-      <header className="screen-head row">
-        <div>
+    <main className="screen dash">
+      <header className="dash-top">
+        <div className="dash-title">
           <p className="eyebrow">Dzisiaj</p>
           <h1 className="date">{formatLongDate(today)}</h1>
         </div>
-        <div className="row">
+        <div className="dash-tools">
+          {energy}
+          {lowBtn}
+          {desk && (
+            <div className="dash-add">
+              <QuickAdd onAdd={quickAdd} placeholder="Zapisz, żeby nie pamiętać…" />
+            </div>
+          )}
+        </div>
+        <div className="row dash-icons">
           <a className="icon-btn" href={href({ name: 'modules' })} aria-label="Moje moduły" title="Moje moduły">
             <Icon name="grid" />
           </a>
@@ -85,26 +196,9 @@ export function TodayScreen({ today }: { today: string }) {
         </div>
       </header>
 
-      <section className="energy" aria-label="Poziom energii">
-        <span className="energy-label">Energia dziś:</span>
-        <div className="chips" role="radiogroup">
-          {ENERGIES.map((e) => (
-            <button
-              key={e.id}
-              role="radio"
-              aria-checked={day.energy === e.id}
-              className={`chip${day.energy === e.id ? ' selected' : ''}`}
-              onClick={() =>
-                dispatch({ type: 'setEnergy', date: today, energy: day.energy === e.id ? undefined : e.id })
-              }
-            >
-              {e.label}
-            </button>
-          ))}
-        </div>
-      </section>
+      {!desk && <QuickAdd onAdd={quickAdd} placeholder="Zapisz, żeby nie pamiętać…" />}
 
-      {low ? (
+      {low && (
         <div className="card soft low-banner">
           <div>
             <strong>Wersja minimum</strong>
@@ -114,132 +208,203 @@ export function TodayScreen({ today }: { today: string }) {
             Pełny plan
           </button>
         </div>
-      ) : (
-        <button
-          className={`btn soft block low-btn${day.energy === 'low' ? ' highlight' : ''}`}
-          onClick={() => dispatch({ type: 'setLowEnergy', date: today, on: true })}
-        >
-          <Icon name="moon" size={18} /> Mam dziś mało energii
-        </button>
       )}
 
-      <NextStepCard task={low ? minimum[0] : suggested} />
-
-      {paused && !low && (
-        <a className="card resume" href={href({ name: 'focus', id: paused.id })}>
-          <span className="eyebrow">Wróć do zadania</span>
-          <strong>{paused.title}</strong>
-          {paused.resumeNote && <span className="muted">{paused.resumeNote}</span>}
-          <span className="link-like">
-            Kontynuuj <Icon name="arrow" size={16} />
-          </span>
-        </a>
-      )}
-
-      <CarriedNote today={today} />
-
-      {low ? (
-        <section className="section">
-          <h2>{minimum.length > 1 ? 'Jeśli zechcesz, coś lekkiego' : 'Na dziś wystarczy'}</h2>
-          {minimum.length === 0 ? (
-            <p className="empty">Nic nie musisz. Jeśli chcesz, wybierz jedną drobną rzecz ze Skrzynki.</p>
-          ) : minimum.length === 1 ? (
-            <p className="empty">Ten jeden mały krok powyżej w zupełności wystarczy.</p>
+      <section className="stat-tiles" aria-label="Dzień w skrócie">
+        <a className="stat-tile" href="#dash-priorities">
+          <span className="stat-label">Najważniejsze</span>
+          {priorities.length === 0 ? (
+            <span className="stat-word">dzień luźny</span>
+          ) : numbers ? (
+            <span className="stat-num">
+              {prioDone} <small>z {priorities.length}</small>
+            </span>
           ) : (
-            <div className="list">
-              {minimum.slice(1).map((t) => (
-                <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
-              ))}
-            </div>
+            <Dots done={prioDone} total={priorities.length} />
           )}
-        </section>
-      ) : (
-        <>
-          <section className="section">
-            <div className="section-head">
-              <h2>Najważniejsze dziś</h2>
-              <span className="muted small">
-                {priorities.length}/{MAX_PRIORITIES}
+        </a>
+        <a className="stat-tile" href={href({ name: 'tadam' })}>
+          <span className="stat-label">Ta-dam dziś</span>
+          {tadamN === 0 ? (
+            <span className="stat-word">jeszcze nic – i to OK</span>
+          ) : (
+            <span className="stat-num">
+              {tadamN} <small>{plural(tadamN, ['rzecz', 'rzeczy', 'rzeczy'])}</small>
+            </span>
+          )}
+        </a>
+        {habitsOn && (
+          <a className="stat-tile" href={href({ name: 'habits' })}>
+            <span className="stat-label">Nawyki</span>
+            {habits.length === 0 ? (
+              <span className="stat-word">dodaj pierwszy</span>
+            ) : numbers ? (
+              <span className="stat-num">
+                {habitsDone} <small>z {habits.length}</small>
               </span>
-            </div>
-            {priorities.length === 0 ? (
-              <p className="empty">
-                Nic jeszcze nie wybrane. Możesz przenieść do trzech spraw ze <a href={href({ name: 'inbox' })}>Skrzynki</a> –
-                albo zostawić dzień luźny.
-              </p>
             ) : (
-              <div className="list">
-                {priorities.map((t) => (
-                  <TaskRow key={t.id} task={t} today={today} showNextStep onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
-                ))}
-              </div>
+              <Dots done={habitsDone} total={habits.length} />
             )}
-            {priorities.length > 0 && priorities.length < MAX_PRIORITIES && (
-              <a className="link-like add-link" href={href({ name: 'inbox' })}>
-                <Icon name="plus" size={16} /> Wybierz ze Skrzynki
-              </a>
-            )}
-          </section>
-
-          {extras.length > 0 && (
-            <section className="section">
-              <h2>Jeśli starczy sił</h2>
-              <div className="list">
-                {extras.map((t) => (
-                  <TaskRow key={t.id} task={t} today={today} onToggleDone={() => toggleDone(t)} onToInbox={() => toInbox(t)} />
-                ))}
-              </div>
-            </section>
+          </a>
+        )}
+        <a className="stat-tile" href="#dash-horizon">
+          <span className="stat-label">Na horyzoncie</span>
+          {horizon.length === 0 ? (
+            <span className="stat-word">spokojnie</span>
+          ) : (
+            <span className="stat-num">
+              {horizon.length} <small>{plural(horizon.length, ['sprawa', 'sprawy', 'spraw'])}</small>
+            </span>
           )}
-
-          {openPlanned > LONG_PLAN && (
-            <p className="note">
-              Plan na dziś jest dość długi. Może część spraw odłożyć na inny dzień? Trzy rzeczy to już dobry dzień.
-            </p>
-          )}
-        </>
-      )}
-
-      <UpcomingDates today={today} />
-      <WishesReadyCard today={today} />
-      {moduleOn(state, 'think') && <ThoughtsDueCard today={today} />}
-      <HabitsToday today={today} />
-
-      <CompanionMini today={today} />
-
-      <TadamSection today={today} />
-      <GratitudeToday today={today} />
-
-      {upcoming.length > 0 && (
-        <section className="section">
-          <h2>{low ? 'Termin dziś lub jutro' : 'Najbliższe terminy'}</h2>
-          <ul className="due-list">
-            {upcoming.map((t) => (
-              <li key={t.id}>
-                <a href={href({ name: 'task', id: t.id })}>
-                  <span>{t.title}</span>
-                  <span className="muted small">{formatDue(t.due!, today)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="section">
-        <h2>Zapisz, żeby nie pamiętać</h2>
-        <QuickAdd onAdd={quickAdd} />
+        </a>
       </section>
 
-      <aside className="rest-note">
-        <Icon name="leaf" size={18} />
-        <p>
-          Odpoczynek jest częścią planu, a nie nagrodą. Lista nie musi być pusta, żeby odpocząć.
-          {low && ' Dziś szczególnie.'}
-        </p>
-      </aside>
-
+      <div className="dash-grid">
+        <div className="dash-main">
+          <div className="o1">
+            <NextStepCard task={low ? minimum[0] : suggested} />
+          </div>
+          {paused && !low && (
+            <a className="card resume o1" href={href({ name: 'focus', id: paused.id })}>
+              <span className="eyebrow">Wróć do zadania</span>
+              <strong>{paused.title}</strong>
+              {paused.resumeNote && <span className="muted">{paused.resumeNote}</span>}
+              <span className="link-like">
+                Kontynuuj <Icon name="arrow" size={16} />
+              </span>
+            </a>
+          )}
+          <div className="o2" id="dash-priorities">
+            {prioritiesWidget}
+          </div>
+          <div className="dash-pair">
+            <div className="o4" id="dash-horizon">
+              <Horizon items={horizon} />
+            </div>
+            {moduleOn(state, 'gratitude') && (
+              <div className="o6">
+                <details className="widget fold" key={`g${desk}`} open={desk}>
+                  <summary>
+                    <h2>Wdzięczność</h2>
+                    <span className="muted small">›</span>
+                  </summary>
+                  <GratitudeInput today={today} compact />
+                  <a className="link-like small" href={href({ name: 'gratitude' })}>
+                    Wcześniejsze
+                  </a>
+                </details>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="dash-side">
+          {habitsOn && (
+            <div className="o3">
+              <HabitsToday today={today} />
+            </div>
+          )}
+          <div className="o5">
+            <TadamWidget today={today} />
+          </div>
+          <aside className="rest-note o7">
+            <Icon name="leaf" size={18} />
+            <p>
+              Odpoczynek jest częścią planu, a nie nagrodą. Lista nie musi być pusta, żeby odpocząć.
+              {low && ' Dziś szczególnie.'}
+            </p>
+          </aside>
+        </div>
+      </div>
     </main>
+  );
+}
+
+/** Kropki zamiast liczb – dla osób, które wolą nie widzieć wyników w cyfrach. */
+function Dots({ done, total }: { done: number; total: number }) {
+  return (
+    <span className="dots stat-dots" aria-label={`${done} z ${total}`}>
+      {Array.from({ length: Math.min(total, 10) }, (_, i) => (
+        <i key={i} className={i < done ? 'on' : ''} />
+      ))}
+    </span>
+  );
+}
+
+interface HorizonItem {
+  key: string;
+  icon: string;
+  title: string;
+  when: string;
+  href: string;
+}
+
+/** Wszystko, co się zbliża, w jednym miejscu: daty, terminy, decyzje zakupowe, myśli do powrotu. */
+function horizonItems(state: AppData, today: string, due: Task[]): HorizonItem[] {
+  const out: HorizonItem[] = [];
+  if (moduleOn(state, 'dates'))
+    for (const d of upcomingDates(state, today))
+      out.push({ key: `d${d.id}`, icon: kindInfo(d.kind).emoji, title: d.title, when: whenLabel(daysUntil(d, today)), href: href({ name: 'dates' }) });
+  for (const t of due) out.push({ key: `t${t.id}`, icon: '📌', title: t.title, when: formatDue(t.due!, today), href: href({ name: 'task', id: t.id }) });
+  if (moduleOn(state, 'wishlist'))
+    for (const w of readyWishes(state, today)) out.push({ key: `w${w.id}`, icon: '🛍️', title: w.title, when: 'czas na decyzję', href: href({ name: 'wishlist' }) });
+  if (moduleOn(state, 'think'))
+    for (const t of openThoughts(state).filter((x) => x.revisitOn && x.revisitOn <= today))
+      out.push({ key: `h${t.id}`, icon: '💭', title: t.title, when: 'wraca dziś', href: href({ name: 'thought', id: t.id }) });
+  return out;
+}
+
+function Horizon({ items }: { items: HorizonItem[] }) {
+  return (
+    <section className="widget">
+      <div className="widget-head">
+        <h2>Na horyzoncie</h2>
+      </div>
+      {items.length === 0 ? (
+        <p className="empty">Nic się nie zbliża. Spokojnie.</p>
+      ) : (
+        <ul className="horizon-list">
+          {items.map((i) => (
+            <li key={i.key}>
+              <a href={i.href}>
+                <span aria-hidden="true">{i.icon}</span>
+                <span className="grow">{i.title}</span>
+                <span className="muted small">{i.when}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function TadamWidget({ today }: { today: string }) {
+  const { state } = useStore();
+  const any = tadamCount(state, today) > 0;
+  const pet = moduleOn(state, 'companion') && state.pet;
+  const mood = pet ? petMood(state, today) : null;
+  return (
+    <section className="widget tadam">
+      <div className="widget-head">
+        <h2>Ta-dam! Dziś zrobione</h2>
+        <a className="link-like small" href={href({ name: 'tadam' })}>
+          Więcej
+        </a>
+      </div>
+      {pet && mood && (
+        <a className="tadam-pet" href={href({ name: 'companion' })}>
+          <PetArt pet={pet} happy={mood.happy} size={56} />
+          <span className="small">{mood.text}</span>
+        </a>
+      )}
+      {!pet && moduleOn(state, 'companion') && (
+        <a className="link-like small" href={href({ name: 'companion' })}>
+          Wybierz swojego towarzysza →
+        </a>
+      )}
+      {any ? <TadamList date={today} limit={5} /> : <p className="empty">Tu zbierają się rzeczy zrobione dziś. Wszystko się liczy – także te małe i odpoczynek.</p>}
+      <TadamAdd />
+    </section>
   );
 }
 
@@ -301,9 +466,9 @@ function HabitsToday({ today }: { today: string }) {
   if (!moduleOn(state, 'habits')) return null;
   const habits = sortedHabits(state);
   return (
-    <section className="section">
-      <div className="section-head">
-        <h2>Drobne nawyki</h2>
+    <section className="widget">
+      <div className="widget-head">
+        <h2>Nawyki</h2>
         <a className="link-like small" href={href({ name: 'habits' })}>
           {habits.length === 0 ? 'Dodaj' : 'Wszystkie'}
         </a>
