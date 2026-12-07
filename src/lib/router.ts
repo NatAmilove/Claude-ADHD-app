@@ -15,6 +15,9 @@ export type Route =
   | { name: 'think' }
   | { name: 'thought'; id: string }
   | { name: 'more' }
+  | { name: 'wishlist' }
+  | { name: 'prayer' }
+  | { name: 'gratitude' }
   | { name: 'task'; id: string }
   | { name: 'focus'; id: string };
 
@@ -32,6 +35,9 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'think' && parts[1]) return { name: 'thought', id: parts[1] };
   if (parts[0] === 'think') return { name: 'think' };
   if (parts[0] === 'more') return { name: 'more' };
+  if (parts[0] === 'wishlist') return { name: 'wishlist' };
+  if (parts[0] === 'prayer') return { name: 'prayer' };
+  if (parts[0] === 'gratitude') return { name: 'gratitude' };
   if (parts[0] === 'task' && parts[1]) return { name: 'task', id: parts[1] };
   if (parts[0] === 'focus' && parts[1]) return { name: 'focus', id: parts[1] };
   return { name: 'today' };
@@ -65,6 +71,12 @@ export function href(r: Route): string {
       return `#/think/${r.id}`;
     case 'more':
       return '#/more';
+    case 'wishlist':
+      return '#/wishlist';
+    case 'prayer':
+      return '#/prayer';
+    case 'gratitude':
+      return '#/gratitude';
     case 'task':
       return `#/task/${r.id}`;
     case 'focus':

@@ -79,6 +79,9 @@ export type ModuleId =
   | 'think'
   | 'collections'
   | 'dates'
+  | 'wishlist'
+  | 'prayer'
+  | 'gratitude'
   | 'work'
   | 'home'
   | 'cooking'
@@ -213,6 +216,51 @@ export interface AppData {
   items?: CollectionItem[];
   dates?: ImportantDate[];
   thoughts?: Thought[];
+  wishes?: WishItem[];
+  prayers?: PrayerIntention[];
+  gratitude?: GratitudeEntry[];
+}
+
+/** „Chcę kupić”: rzecz na liście przemyślanych zakupów. Zanim kupisz – dajesz sobie czas. */
+export interface WishItem {
+  id: string;
+  title: string;
+  /** true = potrzebuję, false = chciałabym */
+  need: boolean;
+  link?: string;
+  /** Cena w zł (opcjonalnie). */
+  price?: number;
+  /** Do kiedy trwa promocja. */
+  promoUntil?: DateStr;
+  /** Dlaczego tego chcę / do czego będzie mi potrzebne. */
+  why?: string;
+  /** Do tego dnia „czekam z decyzją”. */
+  waitUntil?: DateStr;
+  status: 'waiting' | 'bought' | 'skipped';
+  closedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Intencja modlitewna. */
+export interface PrayerIntention {
+  id: string;
+  text: string;
+  person?: string;
+  status: 'open' | 'answered';
+  answerNote?: string;
+  answeredAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Jedna rzecz, za którą jestem wdzięczna danego dnia. */
+export interface GratitudeEntry {
+  id: string;
+  date: DateStr;
+  text: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export const CATEGORIES: { id: Category; label: string }[] = [

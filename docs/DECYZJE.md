@@ -288,3 +288,17 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
   - Towarzysz na górze jako zachęta („Każdy wpis to iskierka ✨ – masz N iskierek”), gdy moduł Towarzysz jest włączony. Sklep z ubrankami zostaje w osobnym ekranie modułu.
   - Zakładki **Dziś / Wybrany dzień / Wszystko** (30 dni). W „Dziś” można od razu dopisać coś zrobionego albo odpoczynek.
   - **Kalendarz 5 tygodni:** im pełniejsza kratka, tym więcej wpisów; kropka pokazuje energię zaznaczoną tego dnia (niska, średnia, wysoka). Dotknięcie dnia pokazuje jego listę. Przy dniach z niską energią spokojny dopisek, że krótsza lista to normalne. Puste dni są neutralne, bez czerwieni.
+
+## Zbudowane: moduły Chcę kupić, Wdzięczność, Modlitwa (7.12.2026)
+
+- [x] **Chcę kupić** (dla osób skłonnych do impulsywnych zakupów):
+  - Pozycja: nazwa, „Potrzebuję” albo „Chciałabym”, link, cena, data końca promocji, „Dlaczego tego chcę?”.
+  - **Czas do namysłu** przy dodawaniu: do jutra, 3 dni, tydzień, miesiąc (domyślnie: potrzebuję – do jutra, chciałabym – tydzień). Decyzję można podjąć wcześniej, bez presji.
+  - Przy decyzji spokojne pytania (Czy mam już coś podobnego? Czy kupiłabym bez promocji?…) i przyciski **Kupiłam / Już nie chcę / Poczekam jeszcze**.
+  - Gdy promocja kończy się przed końcem czasu do namysłu – łagodna uwaga, że promocja nie musi przyspieszać decyzji.
+  - Gdy minie czas do namysłu, na ekranie Dzisiaj pojawia się karta „Czas na decyzję”.
+  - **„Już nie chcę” to ta-dam i iskierka.** Z modułem Liczby: suma świadomie odpuszczonych zakupów.
+- [x] **Wdzięczność:** „Dziś jestem wdzięczna za…”, do 3 wpisów dziennie, podpowiedzi (osobę, coś małego, coś, co mi wyszło…), historia z poprzednich dni i jedno wspomnienie „Z Twojej listy”. Karta na ekranie Dzisiaj. Dzień z wdzięcznością = wpis ta-dam i iskierka.
+- [x] **Modlitwa:** intencje (z opcjonalnym „za kogo”), oznaczanie jako wysłuchane z krótką notatką, osobna lista „Wysłuchane”. Prywatne, bez liczb i bez ta-dam.
+- Technicznie: nowe rodzaje rekordów `wish`, `prayer`, `grat` (klient i serwer).
+- Cennik: to kolejne moduły do wyceny (dotąd 10 dostępnych + 4 „wkrótce”).

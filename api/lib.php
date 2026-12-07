@@ -8,7 +8,7 @@ const MAX_BODY_BYTES = 4_000_000;
 const MAX_CHANGES = 500;          // zmian w jednym zapytaniu
 const MAX_RECORD_BYTES = 100_000; // rozmiar jednego zadania
 const PULL_LIMIT = 1000;          // rekordów w jednej odpowiedzi
-const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought'];
+const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat'];
 
 final class HttpError extends Exception
 {

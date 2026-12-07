@@ -40,6 +40,21 @@ export const MODULES: ModuleInfo[] = [
     name: 'Ważne daty',
     description: 'Urodziny, imieniny, rocznice. Przypomnienie kilka dni wcześniej, razem z pomysłami na prezent.',
   },
+  {
+    id: 'wishlist',
+    name: 'Chcę kupić',
+    description: 'Lista rzeczy, które chcesz albo potrzebujesz kupić – z linkiem, ceną i datą promocji. Najpierw czas do namysłu, potem decyzja.',
+  },
+  {
+    id: 'gratitude',
+    name: 'Wdzięczność',
+    description: 'Codziennie jedna, dwie, trzy rzeczy: „Dziś jestem wdzięczna za…”. Czasem wraca wspomnienie z wcześniejszych dni.',
+  },
+  {
+    id: 'prayer',
+    name: 'Modlitwa',
+    description: 'Intencje, o które chcesz się modlić. Wysłuchane przechodzą na osobną listę – żeby pamiętać.',
+  },
   { id: 'work', name: 'Praca', description: 'Projekty i zadania zawodowe.', soon: true },
   { id: 'home', name: 'Dom', description: 'Powtarzalne obowiązki domowe.', soon: true },
   { id: 'cooking', name: 'Gotowanie', description: 'Plan posiłków i lista zakupów.', soon: true },

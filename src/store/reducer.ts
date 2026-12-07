@@ -1,4 +1,7 @@
 import type {
+  WishItem,
+  PrayerIntention,
+  GratitudeEntry,
   AppData,
   Category,
   DateStr,
@@ -65,9 +68,9 @@ export type Action =
   | ({ type: 'mergeRemote' } & RemoteBundle);
 
 /** Listy rekordów modułów Kolekcje, Ważne daty i Do przemyślenia – obsługiwane wspólnie. */
-export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts';
-export type ListRecord = Collection | CollectionItem | ImportantDate | Thought;
-export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts'];
+export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts' | 'wishes' | 'prayers' | 'gratitude';
+export type ListRecord = Collection | CollectionItem | ImportantDate | Thought | WishItem | PrayerIntention | GratitudeEntry;
+export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts', 'wishes', 'prayers', 'gratitude'];
 
 /** Wszystko, co przyszło z serwera w jednej odpowiedzi. */
 export interface RemoteBundle {
@@ -81,6 +84,9 @@ export interface RemoteBundle {
   items?: RemoteRecord<CollectionItem>[];
   dates?: RemoteRecord<ImportantDate>[];
   thoughts?: RemoteRecord<Thought>[];
+  wishes?: RemoteRecord<WishItem>[];
+  prayers?: RemoteRecord<PrayerIntention>[];
+  gratitude?: RemoteRecord<GratitudeEntry>[];
 }
 
 export const logKey = (habitId: string, date: DateStr) => `${habitId}_${date}`;

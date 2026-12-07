@@ -27,6 +27,8 @@ import { TadamSection } from '../components/Tadam';
 import { CompanionMini } from '../components/CompanionMini';
 import { UpcomingDates } from '../components/UpcomingDates';
 import { ThoughtsDueCard } from './ThinkScreen';
+import { WishesReadyCard } from './WishlistScreen';
+import { GratitudeToday } from './GratitudeScreen';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -199,12 +201,14 @@ export function TodayScreen({ today }: { today: string }) {
       )}
 
       <UpcomingDates today={today} />
+      <WishesReadyCard today={today} />
       {moduleOn(state, 'think') && <ThoughtsDueCard today={today} />}
       <HabitsToday today={today} />
 
       <CompanionMini today={today} />
 
       <TadamSection today={today} />
+      <GratitudeToday today={today} />
 
       {upcoming.length > 0 && (
         <section className="section">

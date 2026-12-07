@@ -17,6 +17,9 @@ import { CollectionScreen, CollectionsScreen } from './screens/CollectionsScreen
 import { DatesScreen } from './screens/DatesScreen';
 import { ThinkScreen, ThoughtScreen } from './screens/ThinkScreen';
 import { MoreScreen } from './screens/MoreScreen';
+import { WishlistScreen } from './screens/WishlistScreen';
+import { GratitudeScreen } from './screens/GratitudeScreen';
+import { PrayerScreen } from './screens/PrayerScreen';
 
 export function App() {
   const route = useRoute();
@@ -47,6 +50,9 @@ export function App() {
       {route.name === 'think' && <ThinkScreen today={today} />}
       {route.name === 'thought' && <ThoughtScreen id={route.id} today={today} />}
       {route.name === 'more' && <MoreScreen />}
+      {route.name === 'wishlist' && <WishlistScreen today={today} />}
+      {route.name === 'gratitude' && <GratitudeScreen today={today} />}
+      {route.name === 'prayer' && <PrayerScreen />}
       {showNav && <BottomNav route={route} inboxCount={inboxCount} state={state} />}
     </div>
   );

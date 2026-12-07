@@ -166,6 +166,15 @@ export function tadamExtras(state: AppData, date: DateStr): TadamExtra[] {
       out.push({ id: i.id, title: i.title, mark: c?.emoji ?? '✓', href: `#/collections/${i.collectionId}` });
     }
   }
+  for (const w of state.wishes ?? []) {
+    if (w.status === 'skipped' && w.closedAt && toDateStr(new Date(w.closedAt)) === date) {
+      out.push({ id: w.id, title: `Odpuszczony zakup: ${w.title}`, mark: '🛍️', href: '#/wishlist' });
+    }
+  }
+  const grat = (state.gratitude ?? []).filter((g) => g.date === date);
+  if (grat.length > 0) {
+    out.push({ id: `grat-${date}`, title: `Wdzięczność: ${grat.map((g) => g.text).join(', ')}`, mark: '🙏', href: '#/gratitude' });
+  }
   for (const t of state.thoughts ?? []) {
     if (t.status !== 'open' && t.closedAt && toDateStr(new Date(t.closedAt)) === date) {
       out.push({ id: t.id, title: t.status === 'decided' ? `Decyzja: ${t.title}` : `Odpuszczone: ${t.title}`, mark: '💭', href: `#/think/${t.id}` });

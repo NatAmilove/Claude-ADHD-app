@@ -111,3 +111,51 @@ describe('synchronizacja nowych modułów', () => {
     expect([r.collections.length, r.items.length, r.dates.length, r.thoughts.length]).toEqual([1, 1, 1, 1]);
   });
 });
+
+import { newWish, isReady, promoBeforeDecision, skippedTotal, promoLabel } from './wishes';
+import { gratitudeOn, newGratitude, gratitudeMemory } from './gratitude';
+import { newPrayer, openPrayers, answeredPrayers } from './prayers';
+
+describe('Chcę kupić', () => {
+  it('czas do namysłu, promocja przed decyzją, odpuszczone na ta-dam i iskierka', () => {
+    const w = newWish({ title: 'Słuchawki', need: false, price: 299.99, promoUntil: '2026-12-09', waitDays: 7 }, '2026-12-07');
+    expect(w.waitUntil).toBe('2026-12-14');
+    expect(isReady(w, '2026-12-13')).toBe(false);
+    expect(isReady(w, '2026-12-14')).toBe(true);
+    expect(promoBeforeDecision(w, '2026-12-07')).toBe(true);
+    expect(promoLabel(w, '2026-12-10')).toBe('promocja się skończyła');
+    let s = run([{ type: 'upsert', entity: 'wishes', record: w }]);
+    const before = earnedSparks(s);
+    s = run([{ type: 'upsert', entity: 'wishes', record: { ...w, status: 'skipped', closedAt: new Date().toISOString() } }], s);
+    expect(skippedTotal(s)).toBeCloseTo(299.99);
+    expect(earnedSparks(s)).toBe(before + 1);
+    expect(tadamExtras(s, today).map((x) => x.title)).toContain('Odpuszczony zakup: Słuchawki');
+  });
+});
+
+describe('Wdzięczność i modlitwa', () => {
+  it('wpisy dnia, jedna iskierka za dzień, wspomnienie z przeszłości', () => {
+    const s = run([
+      { type: 'upsert', entity: 'gratitude', record: newGratitude(today, 'kawa') },
+      { type: 'upsert', entity: 'gratitude', record: newGratitude(today, 'spacer') },
+      { type: 'upsert', entity: 'gratitude', record: newGratitude('2020-01-01', 'mama') },
+    ]);
+    expect(gratitudeOn(s, today).map((g) => g.text)).toEqual(['kawa', 'spacer']);
+    expect(earnedSparks(s)).toBe(2);
+    expect(gratitudeMemory(s, today)?.text).toBe('mama');
+    expect(tadamExtras(s, today).some((x) => x.title === 'Wdzięczność: kawa, spacer')).toBe(true);
+  });
+
+  it('intencje: otwarte i wysłuchane; synchronizacja nowych rodzajów', () => {
+    const p = newPrayer('Zdrowie taty', 'tata');
+    let s = run([{ type: 'upsert', entity: 'prayers', record: p }]);
+    expect(openPrayers(s)).toHaveLength(1);
+    s = run([{ type: 'upsert', entity: 'prayers', record: { ...p, status: 'answered', answeredAt: 'x' } }], s);
+    expect(answeredPrayers(s)).toHaveLength(1);
+    s = run([{ type: 'upsert', entity: 'wishes', record: newWish({ title: 'A', need: true, waitDays: 1 }, today) }, { type: 'upsert', entity: 'gratitude', record: newGratitude(today, 'x') }], s);
+    const ch = collectChanges(s, emptySynced());
+    expect(ch.map((c) => c.kind).sort()).toEqual(['grat', 'prayer', 'wish']);
+    const r = splitRemote(ch);
+    expect([r.wishes.length, r.prayers.length, r.gratitude.length]).toEqual([1, 1, 1]);
+  });
+});

@@ -321,3 +321,7 @@ a.task-row { text-decoration: none; color: inherit; }
 .cal-energy.mid { background: #e3c27a; }
 .cal-energy.high { background: #e39a6f; }
 .cal-cell .cal-energy { box-shadow: 0 0 0 1.5px var(--surface); }
+.gratitude-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gratitude-list li { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: var(--radius-sm); padding: 10px 12px; }
+.gratitude-day { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.wish-questions { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }

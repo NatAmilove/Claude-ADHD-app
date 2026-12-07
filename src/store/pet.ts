@@ -46,7 +46,9 @@ export function earnedSparks(state: AppData): number {
   const openedDays = Object.values(state.days).filter((d) => d.opened).length;
   const doneItems = (state.items ?? []).filter((i) => i.doneAt).length;
   const closedThoughts = (state.thoughts ?? []).filter((t) => t.status !== 'open').length;
-  return doneTasks + habitDays + openedDays + doneItems + closedThoughts;
+  const skippedWishes = (state.wishes ?? []).filter((w) => w.status === 'skipped').length;
+  const gratitudeDays = new Set((state.gratitude ?? []).map((g) => g.date)).size;
+  return doneTasks + habitDays + openedDays + doneItems + closedThoughts + skippedWishes + gratitudeDays;
 }
 
 export function spentSparks(state: AppData): number {
