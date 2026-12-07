@@ -1,9 +1,21 @@
 import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { PrayerIntention } from '../data/types';
-import { formatLongDate, toDateStr } from '../lib/date';
+import { daysBetween, parseDateStr, toDateStr } from '../lib/date';
+import { plural } from '../lib/plural';
+
+/** „7 grudnia”, a z innego roku „7 grudnia 2025”. */
+const dayMonth = (d: string) =>
+  parseDateStr(d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', ...(d.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) });
+
+/** „po 12 dniach” – ile czasu minęło od dodania do odpowiedzi. */
+function waited(from: string, to: string): string | undefined {
+  const n = daysBetween(from, to);
+  if (n <= 0) return 'tego samego dnia';
+  return `po ${n} ${plural(n, ['dniu', 'dniach', 'dniach'])}`;
+}
 import { useStore } from '../store/StoreContext';
-import { answeredPrayers, newPrayer, openPrayers } from '../store/prayers';
+import { addedOn, answeredOn, answeredPrayers, newPrayer, openPrayers } from '../store/prayers';
 import { Icon } from '../components/Icon';
 import { ModuleOff } from '../components/ModuleOff';
 import { useToast } from '../components/Toast';
@@ -67,7 +79,13 @@ export function PrayerScreen() {
 }
 
 function PrayerRow({ p, onOpen }: { p: PrayerIntention; onOpen: () => void }) {
-  const meta = [p.person && `za: ${p.person}`, p.status === 'answered' ? (p.answerNote ? p.answerNote : p.answeredAt ? `wysłuchane ${formatLongDate(toDateStr(new Date(p.answeredAt)))}` : 'wysłuchane') : `dodana ${new Date(p.createdAt).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}`].filter(Boolean);
+  const a = answeredOn(p);
+  const meta = [
+    p.person && `za: ${p.person}`,
+    `dodana ${dayMonth(addedOn(p))}`,
+    p.status === 'answered' && a && `wysłuchana ${dayMonth(a)} (${waited(addedOn(p), a)})`,
+    p.status === 'answered' && p.answerNote,
+  ].filter(Boolean);
   return (
     <button className="task-row as-button" onClick={onOpen}>
       <span className="tadam-mark" aria-hidden="true">
@@ -87,6 +105,8 @@ function PrayerCard({ p, onClose }: { p: PrayerIntention; onClose: () => void })
   const [text, setText] = useState(p.text);
   const [person, setPerson] = useState(p.person ?? '');
   const [note, setNote] = useState(p.answerNote ?? '');
+  const [answerDate, setAnswerDate] = useState(answeredOn(p) ?? toDateStr(new Date()));
+  const today = toDateStr(new Date());
   const [answering, setAnswering] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const save = (patch: Partial<PrayerIntention>) => dispatch({ type: 'upsert', entity: 'prayers', record: { ...p, ...patch, updatedAt: new Date().toISOString() } });
@@ -101,6 +121,25 @@ function PrayerCard({ p, onClose }: { p: PrayerIntention; onClose: () => void })
         <span className="field-label">Za kogo</span>
         <input className="text-input" value={person} onChange={(e) => setPerson(e.target.value)} onBlur={() => person !== (p.person ?? '') && save({ person: person.trim() || undefined })} />
       </label>
+      <div className="row gap">
+        <label className="field grow">
+          <span className="field-label">Data dodania</span>
+          <input className="text-input" type="date" max={today} value={addedOn(p)} onChange={(e) => e.target.value && save({ addedOn: e.target.value })} />
+        </label>
+        {p.status === 'answered' && (
+          <label className="field grow">
+            <span className="field-label">Data odpowiedzi</span>
+            <input className="text-input" type="date" min={addedOn(p)} max={today} value={answeredOn(p) ?? ''} onChange={(e) => e.target.value && save({ answeredOn: e.target.value })} />
+          </label>
+        )}
+      </div>
+      {p.status === 'answered' && answeredOn(p) && <p className="small muted">Wysłuchana {waited(addedOn(p), answeredOn(p)!)} od dodania.</p>}
+      {p.status === 'answered' && (
+        <label className="field">
+          <span className="field-label">Jak zostało wysłuchane?</span>
+          <input className="text-input" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (p.answerNote ?? '') && save({ answerNote: note.trim() || undefined })} />
+        </label>
+      )}
 
       {p.status === 'open' ? (
         answering ? (
@@ -109,11 +148,15 @@ function PrayerCard({ p, onClose }: { p: PrayerIntention; onClose: () => void })
               <span className="field-label">Jak zostało wysłuchane? (opcjonalnie)</span>
               <input className="text-input" value={note} onChange={(e) => setNote(e.target.value)} autoFocus />
             </label>
+            <label className="field">
+              <span className="field-label">Data odpowiedzi</span>
+              <input className="text-input" type="date" min={addedOn(p)} max={today} value={answerDate} onChange={(e) => setAnswerDate(e.target.value)} />
+            </label>
             <div className="row gap wrap-row">
               <button
                 className="btn primary small"
                 onClick={() => {
-                  save({ status: 'answered', answeredAt: new Date().toISOString(), answerNote: note.trim() || undefined });
+                  save({ status: 'answered', answeredAt: new Date().toISOString(), answeredOn: answerDate || today, answerNote: note.trim() || undefined });
                   toast({ text: 'Przeniesione do wysłuchanych. 🙏' });
                   onClose();
                 }}
@@ -137,7 +180,7 @@ function PrayerCard({ p, onClose }: { p: PrayerIntention; onClose: () => void })
         )
       ) : (
         <div className="row gap wrap-row">
-          <button className="btn ghost small" onClick={() => save({ status: 'open', answeredAt: undefined })}>
+          <button className="btn ghost small" onClick={() => save({ status: 'open', answeredAt: undefined, answeredOn: undefined })}>
             Wróć do intencji
           </button>
           <button className="btn ghost small" onClick={onClose}>

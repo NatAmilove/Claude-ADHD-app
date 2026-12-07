@@ -250,6 +250,10 @@ export interface PrayerIntention {
   status: 'open' | 'answered';
   answerNote?: string;
   answeredAt?: string;
+  /** Dzień dodania intencji (można zmienić, np. przy wpisywaniu starszych intencji). */
+  addedOn?: DateStr;
+  /** Dzień odpowiedzi / wysłuchania. */
+  answeredOn?: DateStr;
   createdAt: string;
   updatedAt: string;
 }

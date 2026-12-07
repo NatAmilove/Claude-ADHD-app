@@ -159,3 +159,14 @@ describe('Wdzięczność i modlitwa', () => {
     expect([r.wishes.length, r.prayers.length, r.gratitude.length]).toEqual([1, 1, 1]);
   });
 });
+
+import { addedOn, answeredOn } from './prayers';
+describe('daty intencji', () => {
+  it('data dodania i odpowiedzi – z pól albo z czasu utworzenia', () => {
+    const p = newPrayer('X');
+    expect(addedOn(p)).toBe(today);
+    expect(addedOn({ ...p, addedOn: '2026-11-01' })).toBe('2026-11-01');
+    expect(answeredOn({ ...p, answeredOn: '2026-12-01' })).toBe('2026-12-01');
+    expect(answeredOn(p)).toBeUndefined();
+  });
+});

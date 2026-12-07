@@ -302,3 +302,4 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] **Modlitwa:** intencje (z opcjonalnym „za kogo”), oznaczanie jako wysłuchane z krótką notatką, osobna lista „Wysłuchane”. Prywatne, bez liczb i bez ta-dam.
 - Technicznie: nowe rodzaje rekordów `wish`, `prayer`, `grat` (klient i serwer).
 - Cennik: to kolejne moduły do wyceny (dotąd 10 dostępnych + 4 „wkrótce”).
+- [x] (7.12.2026) **Modlitwa – daty:** przy każdej intencji widać datę dodania, a przy wysłuchanej także datę odpowiedzi i ile czasu minęło („po 22 dniach”). Obie daty można zmienić na karcie intencji (np. przy wpisywaniu starszych intencji); datę odpowiedzi wybiera się też przy oznaczaniu jako wysłuchana (domyślnie dziś).
