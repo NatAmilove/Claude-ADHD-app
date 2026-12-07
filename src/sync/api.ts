@@ -62,6 +62,20 @@ export interface AdminUser {
   records: number;
 }
 
+export type FeedbackKind = 'idea' | 'bug' | 'other';
+export type FeedbackStatus = 'new' | 'seen' | 'planned' | 'done' | 'declined';
+export interface FeedbackItem {
+  id: number;
+  kind: FeedbackKind;
+  message: string;
+  status: FeedbackStatus;
+  reply: string | null;
+  created_at: string;
+  updated_at: string;
+  page?: string | null;
+  email?: string | null;
+}
+
 export interface SyncResult {
   cursor: number;
   more: boolean;
@@ -75,8 +89,14 @@ export const api = {
   logout: (token: string) => call<{ ok: true }>('POST', 'logout', token),
   sync: (token: string, cursor: number, changes: Change[]) =>
     call<SyncResult>('POST', 'sync', token, { cursor, changes }),
-  me: (token: string) => call<{ user: PublicUser }>('GET', 'me', token),
+  me: (token: string) => call<{ user: PublicUser; inbox_new?: number }>('GET', 'me', token),
   adminUsers: (token: string) => call<{ users: AdminUser[] }>('GET', 'admin/users', token),
+  sendFeedback: (token: string | undefined, kind: FeedbackKind, message: string, page: string) =>
+    call<{ ok: true; id: number }>('POST', 'feedback', token, { kind, message, page }),
+  myFeedback: (token: string) => call<{ items: FeedbackItem[] }>('GET', 'feedback', token),
+  adminFeedback: (token: string) => call<{ items: FeedbackItem[] }>('GET', 'admin/feedback', token),
+  setFeedback: (token: string, id: number, status: FeedbackStatus, reply?: string) =>
+    call<{ ok: true }>('POST', 'admin/feedback', token, reply === undefined ? { id, status } : { id, status, reply }),
   setRole: (token: string, userId: number, role: Role) => call<{ ok: true; self: boolean }>('POST', 'admin/role', token, { user_id: userId, role }),
   deleteAccount: (token: string, password: string) =>
     call<{ ok: true }>('POST', 'account/delete', token, { password }),

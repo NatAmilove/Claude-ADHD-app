@@ -16,6 +16,7 @@ export type Route =
   | { name: 'thought'; id: string }
   | { name: 'more' }
   | { name: 'admin' }
+  | { name: 'feedback' }
   | { name: 'welcome' }
   | { name: 'wishlist' }
   | { name: 'prayer' }
@@ -38,6 +39,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'think') return { name: 'think' };
   if (parts[0] === 'more') return { name: 'more' };
   if (parts[0] === 'admin') return { name: 'admin' };
+  if (parts[0] === 'feedback') return { name: 'feedback' };
   if (parts[0] === 'welcome') return { name: 'welcome' };
   if (parts[0] === 'wishlist') return { name: 'wishlist' };
   if (parts[0] === 'prayer') return { name: 'prayer' };
@@ -77,6 +79,8 @@ export function href(r: Route): string {
       return '#/more';
     case 'admin':
       return '#/admin';
+    case 'feedback':
+      return '#/feedback';
     case 'welcome':
       return '#/welcome';
     case 'wishlist':

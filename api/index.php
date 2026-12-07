@@ -9,6 +9,10 @@ declare(strict_types=1);
 //   POST /api/sync      {cursor, changes: [{kind, id, updatedAt, deleted, data}]}
 //   GET  /api/export
 //   POST /api/account/delete {password}
+//   POST /api/feedback {kind, message, page}       – zgłoszenie uwagi (także bez logowania)
+//   GET  /api/feedback                             – moje zgłoszenia
+//   GET  /api/admin/feedback                       – skrzynka admina
+//   POST /api/admin/feedback {id, status, reply}
 
 require __DIR__ . '/lib.php';
 
@@ -114,8 +118,77 @@ try {
             }
             respond(200, ['ok' => true, 'self' => $id === (int)$me['id']]);
 
+        case 'POST feedback':
+            ensure_feedback();
+            $user = optional_user();
+            $in = body();
+            $kind = (string)($in['kind'] ?? '');
+            $message = trim((string)($in['message'] ?? ''));
+            $page = mb_substr(trim((string)($in['page'] ?? '')), 0, 120);
+            if (!in_array($kind, FEEDBACK_KINDS, true)) {
+                throw new HttpError(422, 'Wybierz rodzaj zgłoszenia.');
+            }
+            if (mb_strlen($message) < 3) {
+                throw new HttpError(422, 'Napisz kilka słów.');
+            }
+            if (mb_strlen($message) > 4000) {
+                throw new HttpError(422, 'Zgłoszenie jest za długie (najwyżej 4000 znaków).');
+            }
+            $ip = hash('sha256', client_ip());
+            $recent = db()->prepare('SELECT COUNT(*) FROM feedback WHERE (ip = ? OR (user_id IS NOT NULL AND user_id = ?)) AND created_at > (NOW() - INTERVAL 1 HOUR)');
+            $recent->execute([$ip, $user ? (int)$user['id'] : 0]);
+            if ((int)$recent->fetchColumn() >= 10) {
+                throw new HttpError(429, 'Dużo zgłoszeń w krótkim czasie. Spróbuj ponownie za godzinę.');
+            }
+            db()->prepare('INSERT INTO feedback (user_id, kind, message, page, ip) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$user ? (int)$user['id'] : null, $kind, $message, $page !== '' ? $page : null, $ip]);
+            $id = (int)db()->lastInsertId();
+            notify_feedback($id, $kind);
+            respond(201, ['ok' => true, 'id' => $id]);
+
+        case 'GET feedback':
+            ensure_feedback();
+            $user = require_user();
+            $stmt = db()->prepare('SELECT id, kind, message, status, reply, created_at, updated_at FROM feedback WHERE user_id = ? ORDER BY id DESC LIMIT 100');
+            $stmt->execute([(int)$user['id']]);
+            respond(200, ['items' => array_map(fn($r) => ['id' => (int)$r['id']] + $r, $stmt->fetchAll())]);
+
+        case 'GET admin/feedback':
+            ensure_feedback();
+            require_admin();
+            $rows = db()->query(
+                'SELECT f.id, f.kind, f.message, f.page, f.status, f.reply, f.created_at, f.updated_at, u.email
+                 FROM feedback f LEFT JOIN users u ON u.id = f.user_id ORDER BY f.id DESC LIMIT 500'
+            )->fetchAll();
+            respond(200, ['items' => array_map(fn($r) => ['id' => (int)$r['id']] + $r, $rows)]);
+
+        case 'POST admin/feedback':
+            ensure_feedback();
+            require_admin();
+            $in = body();
+            $id = (int)($in['id'] ?? 0);
+            $status = (string)($in['status'] ?? '');
+            if ($id <= 0 || !in_array($status, FEEDBACK_STATUSES, true)) {
+                throw new HttpError(422, 'Niepoprawne dane.');
+            }
+            $reply = array_key_exists('reply', $in) ? mb_substr(trim((string)$in['reply']), 0, 4000) : null;
+            if ($reply === null) {
+                $stmt = db()->prepare('UPDATE feedback SET status = ?, updated_at = NOW() WHERE id = ?');
+                $stmt->execute([$status, $id]);
+            } else {
+                $stmt = db()->prepare('UPDATE feedback SET status = ?, reply = ?, updated_at = NOW() WHERE id = ?');
+                $stmt->execute([$status, $reply !== '' ? $reply : null, $id]);
+            }
+            respond(200, ['ok' => true]);
+
         case 'GET me':
-            respond(200, ['user' => public_user(require_user())]);
+            $user = require_user();
+            $out = ['user' => public_user($user)];
+            if (($user['role'] ?? 'user') === 'admin') {
+                ensure_feedback();
+                $out['inbox_new'] = (int)db()->query("SELECT COUNT(*) FROM feedback WHERE status = 'new'")->fetchColumn();
+            }
+            respond(200, $out);
 
         case 'POST sync':
             $user = require_user();

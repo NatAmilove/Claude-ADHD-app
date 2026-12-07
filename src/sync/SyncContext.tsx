@@ -13,6 +13,9 @@ interface SyncApi {
   session: Session | null;
   loggedIn: boolean;
   isAdmin: boolean;
+  /** Nowe zgłoszenia w skrzynce admina (odświeżane przy starcie i po zmianach w skrzynce). */
+  inboxNew: number;
+  refreshMe: () => void;
   status: SyncStatus;
   error?: string;
   syncNow: () => Promise<void>;
@@ -147,21 +150,26 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [loggedIn, syncNow]);
 
   // Rola może się zmienić na serwerze (admin nadał lub odebrał uprawnienia) – odświeżamy ją przy starcie.
+  const [inboxNew, setInboxNew] = useState(0);
+  const [meTick, setMeTick] = useState(0);
+  const refreshMe = useCallback(() => setMeTick((n) => n + 1), []);
   useEffect(() => {
     const s = sessionRef.current;
     if (!loggedIn || !s?.token) return;
     let alive = true;
     api
       .me(s.token)
-      .then(({ user }) => {
+      .then(({ user, inbox_new }) => {
         const cur = sessionRef.current;
-        if (alive && cur && cur.role !== (user.role ?? 'user')) setSession({ ...cur, role: user.role ?? 'user' });
+        if (!alive) return;
+        setInboxNew(inbox_new ?? 0);
+        if (cur && cur.role !== (user.role ?? 'user')) setSession({ ...cur, role: user.role ?? 'user' });
       })
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [loggedIn, setSession]);
+  }, [loggedIn, setSession, meTick]);
 
   const startSession = useCallback(
     async (token: string, email: string, role?: 'admin' | 'user') => {
@@ -225,6 +233,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         session,
         loggedIn,
         isAdmin: loggedIn && session?.role === 'admin',
+        inboxNew: loggedIn && session?.role === 'admin' ? inboxNew : 0,
+        refreshMe,
         status: loggedIn ? status : syncAvailable ? 'idle' : 'off',
         error,
         syncNow,

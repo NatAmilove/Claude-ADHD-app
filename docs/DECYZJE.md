@@ -323,3 +323,11 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
   5. Co z przykładowymi zadaniami? (zostaw / czysta kartka)
   - Podsumowanie „Włączone dla Ciebie: …”, potem 4 karty samouczka (Skrzynka, Najważniejsze dziś, Jeden mały krok, Mało energii i Ta-dam). „Pomiń” zawsze dostępne.
   - Pokazuje się tylko nowym osobom (bez modułów, same przykładowe zadania). Ankieta tylko włącza moduły – nigdy nic nie wyłącza. Data ankiety (`settings.onboardedAt`) synchronizuje się między urządzeniami.
+
+## Zbudowane: Zgłoś uwagę i skrzynka zgłoszeń w panelu admina (7.12.2026)
+
+- [x] **Zgłoś uwagę** (Mój panel i boczne menu): rodzaj – 💡 Pomysł / wniosek, 🔧 Coś nie działa, 💬 Inna uwaga – i treść (do 4000 znaków). Działa też bez logowania (wtedy anonimowo, bez odpowiedzi). Z kontem widać listę „Moje zgłoszenia” ze statusem i odpowiedzią.
+- [x] **Skrzynka w panelu admina** (pierwsza zakładka, obok Użytkowników): filtry „Do zajęcia się” / Wszystkie / wg rodzaju; otwarcie zgłoszenia oznacza je jako przeczytane; statusy Przeczytane, W planie, Zrobione, Nie teraz; odpowiedź dla zalogowanej osoby. Liczba nowych zgłoszeń przy „Panel admina” w menu i w Moim panelu.
+- Ochrona przed zalewem: najwyżej 10 zgłoszeń na godzinę z jednego adresu/konta. Adres IP zapisywany tylko jako skrót (hash).
+- Po usunięciu konta zgłoszenia zostają, ale stają się anonimowe.
+- [ ] **Powiadomienia e-mail** – kod gotowy, wyłączony. Włącza się w `api/config.php` na serwerze: `feedback_notify` (adres skrzynki na powiadomienia), `mail_from` (nadawca w domenie), `app_url`. Mail zawiera tylko numer i rodzaj zgłoszenia oraz link do panelu – treść zostaje w aplikacji.

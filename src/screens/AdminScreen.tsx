@@ -1,6 +1,7 @@
 import { BackBar } from '../components/BackBar';
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, type AdminUser, type Role } from '../sync/api';
+import { api, ApiError, type AdminUser, type FeedbackItem, type FeedbackKind, type FeedbackStatus, type Role } from '../sync/api';
+import { FEEDBACK_KINDS, FEEDBACK_STATUS, fmtDate } from './FeedbackScreen';
 import { useSync } from '../sync/SyncContext';
 import { useToast } from '../components/Toast';
 
@@ -8,7 +9,7 @@ const fmt = (s: string | null) =>
   s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
 /** Panel admina: lista kont i nadawanie uprawnień administratora. Dane pochodzą z serwera, nie z urządzenia. */
-export function AdminScreen() {
+function UsersTab() {
   const sync = useSync();
   const toast = useToast();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
@@ -44,24 +45,10 @@ export function AdminScreen() {
     }
   };
 
-  if (!sync.isAdmin) {
-    return (
-      <main className="screen">
-        <BackBar />
-        <p className="empty">Ta część jest tylko dla administratorów.</p>
-      </main>
-    );
-  }
-
   const admins = (users ?? []).filter((u) => u.role === 'admin').length;
 
   return (
-    <main className="screen wide">
-      <BackBar />
-      <header className="screen-head">
-        <p className="eyebrow">Panel admina</p>
-        <h1>Użytkownicy</h1>
-      </header>
+    <>
       <p className="muted">Tu widzisz konta w aplikacji i możesz nadać komuś uprawnienia administratora. Treści użytkowników (zadania, notatki) nie są tu pokazywane.</p>
 
       {error && <p className="note">{error}</p>}
@@ -151,6 +138,155 @@ export function AdminScreen() {
           </div>
         </>
       )}
+    </>
+  );
+}
+
+/** Panel admina: skrzynka zgłoszeń i użytkownicy. */
+export function AdminScreen() {
+  const sync = useSync();
+  const [tab, setTab] = useState<'inbox' | 'users'>('inbox');
+  if (!sync.isAdmin) {
+    return (
+      <main className="screen">
+        <BackBar />
+        <p className="empty">Ta część jest tylko dla administratorów.</p>
+      </main>
+    );
+  }
+  return (
+    <main className="screen wide">
+      <BackBar />
+      <header className="screen-head">
+        <p className="eyebrow">Panel admina</p>
+        <h1>{tab === 'inbox' ? 'Skrzynka zgłoszeń' : 'Użytkownicy'}</h1>
+      </header>
+      <div className="chips" role="tablist">
+        <button role="tab" aria-selected={tab === 'inbox'} className={`chip${tab === 'inbox' ? ' selected' : ''}`} onClick={() => setTab('inbox')}>
+          Skrzynka{sync.inboxNew > 0 ? ` · ${sync.inboxNew}` : ''}
+        </button>
+        <button role="tab" aria-selected={tab === 'users'} className={`chip${tab === 'users' ? ' selected' : ''}`} onClick={() => setTab('users')}>
+          Użytkownicy
+        </button>
+      </div>
+      {tab === 'inbox' ? <InboxTab /> : <UsersTab />}
     </main>
+  );
+}
+
+const OPEN: FeedbackStatus[] = ['new', 'seen', 'planned'];
+
+function InboxTab() {
+  const sync = useSync();
+  const token = sync.session?.token ?? null;
+  const [items, setItems] = useState<FeedbackItem[] | null>(null);
+  const [error, setError] = useState<string>();
+  const [filter, setFilter] = useState<'open' | 'all' | FeedbackKind>('open');
+  const [openId, setOpenId] = useState<number | null>(null);
+  const { refreshMe } = sync;
+
+  const load = useCallback(async () => {
+    if (!token) return;
+    try {
+      setItems((await api.adminFeedback(token)).items);
+      setError(undefined);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Nie udało się pobrać zgłoszeń.');
+    }
+  }, [token]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const save = async (f: FeedbackItem, status: FeedbackStatus, reply?: string) => {
+    if (!token) return;
+    try {
+      await api.setFeedback(token, f.id, status, reply);
+      setItems((list) => list?.map((x) => (x.id === f.id ? { ...x, status, reply: reply === undefined ? x.reply : reply || null } : x)) ?? null);
+      refreshMe();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Nie udało się zapisać.');
+    }
+  };
+
+  const toggle = (f: FeedbackItem) => {
+    const next = openId === f.id ? null : f.id;
+    setOpenId(next);
+    if (next !== null && f.status === 'new') void save(f, 'seen');
+  };
+
+  const shown = (items ?? []).filter((f) => (filter === 'open' ? OPEN.includes(f.status) : filter === 'all' ? true : f.kind === filter));
+
+  return (
+    <>
+      <p className="muted">Zgłoszenia z „Zgłoś uwagę”. Otwarcie zgłoszenia oznacza je jako przeczytane. Odpowiedź zobaczy osoba, która je wysłała (jeśli była zalogowana).</p>
+      <div className="chips scroll" role="radiogroup" aria-label="Filtr">
+        {(
+          [
+            ['open', 'Do zajęcia się'],
+            ['all', 'Wszystkie'],
+            ...FEEDBACK_KINDS.map((k) => [k.id, `${k.emoji} ${k.label}`]),
+          ] as [typeof filter, string][]
+        ).map(([id, label]) => (
+          <button key={id} role="radio" aria-checked={filter === id} className={`chip${filter === id ? ' selected' : ''}`} onClick={() => setFilter(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {error && <p className="note">{error}</p>}
+      {items === null && !error && <p className="muted">Wczytuję…</p>}
+      {items && shown.length === 0 && <p className="empty">{filter === 'open' ? 'Wszystko obsłużone. Spokojnie.' : 'Brak zgłoszeń.'}</p>}
+      <div className="list">
+        {shown.map((f) => (
+          <FeedbackCard key={f.id} f={f} open={openId === f.id} onToggle={() => toggle(f)} onSave={(st, r) => void save(f, st, r)} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function FeedbackCard({ f, open, onToggle, onSave }: { f: FeedbackItem; open: boolean; onToggle: () => void; onSave: (s: FeedbackStatus, reply?: string) => void }) {
+  const [reply, setReply] = useState(f.reply ?? '');
+  const kind = FEEDBACK_KINDS.find((k) => k.id === f.kind);
+  return (
+    <div className={`card feedback-item${f.status === 'new' ? ' unread' : ''}`}>
+      <button className="as-button feedback-head" onClick={onToggle} aria-expanded={open}>
+        <span className="row between">
+          <span className="small">
+            {kind?.emoji} <strong>{kind?.label}</strong> <span className="muted">· #{f.id} · {fmtDate(f.created_at)}</span>
+          </span>
+          <span className={`pill${f.status === 'new' ? ' accent' : ''}`}>{FEEDBACK_STATUS[f.status]}</span>
+        </span>
+        <span className={`feedback-msg pre-line${open ? '' : ' clamp'}`}>{f.message}</span>
+        <span className="muted small">
+          {f.email ?? 'anonimowo'}
+          {f.page ? ` · ${f.page}` : ''}
+        </span>
+      </button>
+      {open && (
+        <div className="feedback-tools">
+          <div className="chips wrap" role="radiogroup" aria-label="Status">
+            {(Object.keys(FEEDBACK_STATUS) as FeedbackStatus[])
+              .filter((s) => s !== 'new')
+              .map((s) => (
+                <button key={s} role="radio" aria-checked={f.status === s} className={`chip${f.status === s ? ' selected' : ''}`} onClick={() => onSave(s)}>
+                  {FEEDBACK_STATUS[s]}
+                </button>
+              ))}
+          </div>
+          {f.email && (
+            <>
+              <label className="field-label" htmlFor={`r${f.id}`}>
+                Odpowiedź (zobaczy ją w „Moich zgłoszeniach”)
+              </label>
+              <textarea id={`r${f.id}`} className="notes" value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Np. Dziękuję! Dodam to w najbliższej wersji." />
+              <button className="btn soft small" disabled={reply === (f.reply ?? '')} onClick={() => onSave(f.status === 'new' ? 'seen' : f.status, reply.trim())}>
+                Zapisz odpowiedź
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

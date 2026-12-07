@@ -46,3 +46,20 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   KEY ix_attempts_ip (ip, created_at),
   KEY ix_attempts_email (email, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Zgłoszenia uwag i wniosków (tabela tworzy się też sama przy pierwszym użyciu).
+CREATE TABLE IF NOT EXISTS feedback (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  kind VARCHAR(20) NOT NULL,
+  message TEXT NOT NULL,
+  page VARCHAR(120) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'new',
+  reply TEXT NULL,
+  ip VARCHAR(64) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY status_idx (status),
+  KEY user_idx (user_id),
+  CONSTRAINT feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

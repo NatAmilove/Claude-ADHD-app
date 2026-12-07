@@ -8,6 +8,8 @@ const MAX_BODY_BYTES = 4_000_000;
 const MAX_CHANGES = 500;          // zmian w jednym zapytaniu
 const MAX_RECORD_BYTES = 100_000; // rozmiar jednego zadania
 const PULL_LIMIT = 1000;          // rekordów w jednej odpowiedzi
+const FEEDBACK_KINDS = ['idea', 'bug', 'other'];
+const FEEDBACK_STATUSES = ['new', 'seen', 'planned', 'done', 'declined'];
 const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat'];
 
 final class HttpError extends Exception
@@ -160,6 +162,60 @@ function ensure_roles(): void
     }
     db()->exec("ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user'");
     db()->exec("UPDATE users SET role = 'admin' ORDER BY id ASC LIMIT 1");
+}
+
+/** Tabela zgłoszeń – tworzy się sama, bez importu w phpMyAdmin. */
+function ensure_feedback(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    db()->exec("CREATE TABLE IF NOT EXISTS feedback (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  kind VARCHAR(20) NOT NULL,
+  message TEXT NOT NULL,
+  page VARCHAR(120) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'new',
+  reply TEXT NULL,
+  ip VARCHAR(64) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY status_idx (status),
+  KEY user_idx (user_id),
+  CONSTRAINT feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+}
+
+/** Użytkownik, jeśli jest zalogowany; null bez tokenu. Zły token nadal daje 401. */
+function optional_user(): ?array
+{
+    return bearer_token() === null ? null : require_user();
+}
+
+/**
+ * Powiadomienie e-mail o nowym zgłoszeniu. Działa dopiero po ustawieniu 'feedback_notify' w config.php.
+ * Treść zgłoszenia nie trafia do maila – tylko rodzaj i link do panelu (mniej danych w skrzynkach pocztowych).
+ */
+function notify_feedback(int $id, string $kind): void
+{
+    $cfg = config();
+    $to = trim((string)($cfg['feedback_notify'] ?? ''));
+    if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        return;
+    }
+    $from = trim((string)($cfg['mail_from'] ?? ''));
+    $labels = ['idea' => 'Pomysł / wniosek', 'bug' => 'Coś nie działa', 'other' => 'Inna uwaga'];
+    $url = rtrim((string)($cfg['app_url'] ?? ''), '/') . '/#/admin';
+    $subject = '=?UTF-8?B?' . base64_encode("Spokojny dzień: nowe zgłoszenie #$id") . '?=';
+    $body = "Nowe zgłoszenie #$id (" . ($labels[$kind] ?? $kind) . ").\n\nOdczytasz je w panelu admina: $url\n";
+    $headers = "Content-Type: text/plain; charset=UTF-8\r\n";
+    if ($from !== '' && filter_var($from, FILTER_VALIDATE_EMAIL)) {
+        $headers .= "From: $from\r\n";
+    }
+    @mail($to, $subject, $body, $headers);
 }
 
 function require_admin(): array

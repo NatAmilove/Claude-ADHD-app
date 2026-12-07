@@ -50,11 +50,19 @@ export function AccountScreen() {
           </span>
           <Icon name="arrow" size={18} />
         </a>
+        <a className="card link-card" href={href({ name: 'feedback' })}>
+          <span>
+            <strong>Zgłoś uwagę</strong>
+            <span className="muted small"> – pomysł, wniosek albo coś nie działa</span>
+          </span>
+          <Icon name="arrow" size={18} />
+        </a>
         {sync.isAdmin && (
           <a className="card link-card" href={href({ name: 'admin' })}>
             <span>
               <strong>Panel admina</strong>
-              <span className="muted small"> – użytkownicy i uprawnienia</span>
+              <span className="muted small"> – skrzynka zgłoszeń, użytkownicy i uprawnienia</span>
+              {sync.inboxNew > 0 && <span className="pill accent">nowe: {sync.inboxNew}</span>}
             </span>
             <Icon name="arrow" size={18} />
           </a>

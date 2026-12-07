@@ -7,6 +7,7 @@ import { needsOnboarding } from './store/onboarding';
 import { navigate } from './lib/router';
 import { BottomNav, SideNav } from './components/BottomNav';
 import { AdminScreen } from './screens/AdminScreen';
+import { FeedbackScreen } from './screens/FeedbackScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { InboxScreen } from './screens/InboxScreen';
@@ -64,6 +65,7 @@ export function App() {
       {route.name === 'gratitude' && <GratitudeScreen today={today} />}
       {route.name === 'prayer' && <PrayerScreen />}
       {route.name === 'admin' && <AdminScreen />}
+      {route.name === 'feedback' && <FeedbackScreen />}
       {route.name === 'welcome' && <WelcomeScreen />}
       {showNav && <BottomNav route={route} inboxCount={inboxCount} state={state} />}
     </div>

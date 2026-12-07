@@ -88,7 +88,8 @@ export function SideNav({ route, inboxCount, state }: { route: Route; inboxCount
       {link('tadam', href({ name: 'tadam' }), 'star', 'Ta-dam')}
       {link('modules', href({ name: 'modules' }), 'grid', 'Moje moduły')}
       {link('account', href({ name: 'account' }), 'user', 'Mój panel', undefined, ['account', 'welcome'])}
-      {sync.isAdmin && link('admin', href({ name: 'admin' }), 'shield', 'Panel admina')}
+      {link('feedback', href({ name: 'feedback' }), 'chat', 'Zgłoś uwagę')}
+      {sync.isAdmin && link('admin', href({ name: 'admin' }), 'shield', 'Panel admina', sync.inboxNew)}
     </nav>
   );
 }
