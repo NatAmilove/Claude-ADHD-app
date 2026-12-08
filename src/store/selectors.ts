@@ -2,7 +2,8 @@ import type { AppData, Category, DateStr, Step, Task } from '../data/types';
 import { MAX_PRIORITIES } from '../data/types';
 import { addDays, daysBetween, toDateStr } from '../lib/date';
 
-export const isOpen = (t: Task) => t.status !== 'done';
+/** Otwarte = ani zrobione, ani świadomie odpuszczone. */
+export const isOpen = (t: Task) => t.status !== 'done' && !t.droppedAt;
 
 export const isSnoozed = (t: Task, today: DateStr) => !!t.snoozedUntil && t.snoozedUntil > today;
 
@@ -15,7 +16,7 @@ const byPlanOrder = (a: Task, b: Task) => (a.planOrder ?? 0) - (b.planOrder ?? 0
 export const isCarried = (t: Task, date: DateStr) => t.kind === 'task' && isOpen(t) && !!t.plannedFor && t.plannedFor < date;
 
 /** Zadanie jest w planie dnia: zaplanowane na ten dzień albo przeniesione z poprzednich. */
-export const isPlannedOn = (t: Task, date: DateStr) => t.kind === 'task' && (t.plannedFor === date || isCarried(t, date));
+export const isPlannedOn = (t: Task, date: DateStr) => t.kind === 'task' && !t.droppedAt && (t.plannedFor === date || isCarried(t, date));
 
 /** Najpierw sprawy zaplanowane na ten dzień, potem przeniesione (od najstarszych), dalej w kolejności dodania. */
 const byDayThenOrder = (date: DateStr) => (a: Task, b: Task) =>
@@ -96,7 +97,9 @@ export function minimumPlan(state: AppData, date: DateStr): Task[] {
 
 export interface InboxFilter {
   query: string;
-  category: Category | 'all' | 'notes' | 'done';
+  category: Category | 'all' | 'notes' | 'done' | 'dropped';
+  /** Z datą (termin) / bez daty. */
+  dated?: 'all' | 'dated' | 'undated';
 }
 
 /** Skrzynka: wszystko otwarte, czego nie ma w dzisiejszym planie i co nie jest odłożone. */
@@ -105,7 +108,11 @@ export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task
   return state.tasks.filter((t) => {
     if (f.category === 'done') {
       if (t.status !== 'done') return false;
+    } else if (f.category === 'dropped') {
+      if (!t.droppedAt) return false;
     } else {
+      if (f.dated === 'dated' && !t.due) return false;
+      if (f.dated === 'undated' && t.due) return false;
       if (!isOpen(t)) return false;
       if (t.plannedFor && t.kind === 'task') return false; // w planie dnia (także przeniesione) albo zaplanowane na później
       if (isSnoozed(t, today)) return false;
@@ -174,6 +181,16 @@ export function tadamExtras(state: AppData, date: DateStr): TadamExtra[] {
   const grat = (state.gratitude ?? []).filter((g) => g.date === date);
   if (grat.length > 0) {
     out.push({ id: `grat-${date}`, title: `Wdzięczność: ${grat.map((g) => g.text).join(', ')}`, mark: '🙏', href: '#/gratitude' });
+  }
+  for (const t of state.tasks) {
+    if (t.droppedAt && toDateStr(new Date(t.droppedAt)) === date) {
+      out.push({ id: `drop-${t.id}`, title: `Świadomie odpuszczone: ${t.title}`, mark: '↷', href: `#/task/${t.id}` });
+    }
+  }
+  for (const e of state.events ?? []) {
+    for (const m of e.marks ?? []) {
+      if (m.s === 'done' && toDateStr(new Date(m.at)) === date) out.push({ id: `cal-${e.id}-${m.d}`, title: e.title, mark: '🔁', href: '#/dates' });
+    }
   }
   for (const t of state.thoughts ?? []) {
     if (t.status !== 'open' && t.closedAt && toDateStr(new Date(t.closedAt)) === date) {

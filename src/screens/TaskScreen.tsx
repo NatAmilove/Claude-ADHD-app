@@ -384,7 +384,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
       </details>
 
       <section className="section actions-row">
-        {!isNote &&
+        {!isNote && !task.droppedAt &&
           (task.status === 'done' ? (
             <button className="btn soft" onClick={() => dispatch({ type: 'reopen', id: task.id })}>
               Przywróć
@@ -400,6 +400,21 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
               <Icon name="check" size={16} /> Zrobione
             </button>
           ))}
+        {task.droppedAt ? (
+          <button className="btn soft" onClick={() => dispatch({ type: 'update', id: task.id, patch: { droppedAt: undefined, askedOn: undefined } })}>
+            Przywróć (było odpuszczone)
+          </button>
+        ) : !isNote && task.status !== 'done' && (
+          <button
+            className="btn ghost"
+            onClick={() => {
+              dispatch({ type: 'update', id: task.id, patch: { droppedAt: new Date().toISOString() } });
+              toast({ text: 'Odpuszczone. To też decyzja.', actionLabel: 'Cofnij', onAction: () => dispatch({ type: 'update', id: task.id, patch: { droppedAt: undefined } }) });
+            }}
+          >
+            Odpuszczam
+          </button>
+        )}
         <button className="btn ghost" onClick={() => snooze(addDays(today, 1), 'jutro')}>
           Odłóż na jutro
         </button>

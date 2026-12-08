@@ -14,6 +14,7 @@ import {
   suggestedTask,
   upcomingDue,
   carriedTasks,
+  isOpen,
 } from '../store/selectors';
 import { Icon } from '../components/Icon';
 import { QuickAdd } from '../components/QuickAdd';
@@ -32,6 +33,8 @@ import { doneOn } from '../store/habits';
 import { daysUntil, kindInfo, upcomingDates, whenLabel } from '../store/dates';
 import { readyWishes } from '../store/wishes';
 import { openThoughts } from '../store/thoughts';
+import { shortDate, upcomingEvents } from '../store/calendar';
+import { AskWidget, RoutinesToday } from '../components/AskCard';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
@@ -45,7 +48,7 @@ export function TodayScreen({ today }: { today: string }) {
   const paused = lastPaused(state, today);
   const upcoming = upcomingDue(state, today, low ? 1 : 7);
   const minimum = minimumPlan(state, today);
-  const openPlanned = [...priorities, ...extras].filter((t) => t.status !== 'done').length;
+  const openPlanned = [...priorities, ...extras].filter(isOpen).length;
 
   const toggleDone = (t: Task) => {
     if (t.status === 'done') {
@@ -274,8 +277,14 @@ export function TodayScreen({ today }: { today: string }) {
               </span>
             </a>
           )}
+          <div className="o1">
+            <AskWidget today={today} />
+          </div>
           <div className="o2" id="dash-priorities">
             {prioritiesWidget}
+          </div>
+          <div className="o2">
+            <RoutinesToday today={today} />
           </div>
           <div className="dash-pair">
             <div className="o4" id="dash-horizon">
@@ -344,6 +353,8 @@ function horizonItems(state: AppData, today: string, due: Task[]): HorizonItem[]
   if (moduleOn(state, 'dates'))
     for (const d of upcomingDates(state, today))
       out.push({ key: `d${d.id}`, icon: kindInfo(d.kind).emoji, title: d.title, when: whenLabel(daysUntil(d, today)), href: href({ name: 'dates' }) });
+  for (const { date, entry } of upcomingEvents(state, today, 7))
+    out.push({ key: `e${entry.id}${date}`, icon: '🗓️', title: entry.title, when: date === today ? (entry.time ? `dziś ${entry.time}` : 'dziś') : `${shortDate(date)}${entry.time ? ` ${entry.time}` : ''}`, href: href({ name: 'dates' }) });
   for (const t of due) out.push({ key: `t${t.id}`, icon: '📌', title: t.title, when: formatDue(t.due!, today), href: href({ name: 'task', id: t.id }) });
   if (moduleOn(state, 'wishlist'))
     for (const w of readyWishes(state, today)) out.push({ key: `w${w.id}`, icon: '🛍️', title: w.title, when: 'czas na decyzję', href: href({ name: 'wishlist' }) });

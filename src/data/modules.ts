@@ -37,8 +37,8 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: 'dates',
-    name: 'Ważne daty',
-    description: 'Urodziny, imieniny, rocznice. Przypomnienie kilka dni wcześniej, razem z pomysłami na prezent.',
+    name: 'Kalendarz',
+    description: 'Wydarzenia, sprawy cykliczne (rachunki, podlewanie kwiatów), urodziny i rocznice z odliczaniem. Sprawy z datą pokazują się tu same.',
   },
   {
     id: 'wishlist',

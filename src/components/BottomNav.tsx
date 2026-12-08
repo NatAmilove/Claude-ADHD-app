@@ -14,10 +14,10 @@ interface NavModule {
 }
 
 const NAV_MODULES: (NavModule & { module: Parameters<typeof moduleOn>[1] })[] = [
+  { module: 'dates', route: 'dates', label: 'Kalendarz', icon: 'calendar', match: ['dates'] },
   { module: 'habits', route: 'habits', label: 'Nawyki', icon: 'habit', match: ['habits'] },
   { module: 'companion', route: 'companion', label: 'Towarzysz', icon: 'paw', match: ['companion'] },
   { module: 'collections', route: 'collections', label: 'Kolekcje', icon: 'shelf', match: ['collections', 'collection'] },
-  { module: 'dates', route: 'dates', label: 'Ważne daty', icon: 'calendar', match: ['dates'] },
   { module: 'think', route: 'think', label: 'Do przemyślenia', icon: 'thought', match: ['think', 'thought'] },
   { module: 'wishlist', route: 'wishlist', label: 'Chcę kupić', icon: 'bag', match: ['wishlist'] },
   { module: 'gratitude', route: 'gratitude', label: 'Wdzięczność', icon: 'heart', match: ['gratitude'] },

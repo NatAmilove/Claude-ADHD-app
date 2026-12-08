@@ -3,7 +3,7 @@ import type { ListRecord, RemoteBundle, RemoteRecord } from '../store/reducer';
 
 // Czyste funkcje synchronizacji: co wysłać na serwer i jak zapamiętać, co już jest zsynchronizowane.
 
-export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat'] as const;
+export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export interface Change {
@@ -31,6 +31,7 @@ export const emptySynced = (): SyncedMap => ({
   wish: {},
   prayer: {},
   grat: {},
+  cal: {},
 });
 
 /** Uzupełnia mapę zapisaną przez starszą wersję aplikacji (bez nowych rodzajów rekordów). */
@@ -58,11 +59,12 @@ function localRecords(state: AppData): Record<Kind, LocalMap> {
     wish: toMap((state.wishes ?? []).map((r) => [r.id, r])),
     prayer: toMap((state.prayers ?? []).map((r) => [r.id, r])),
     grat: toMap((state.gratitude ?? []).map((r) => [r.id, r])),
+    cal: toMap((state.events ?? []).map((r) => [r.id, r])),
   };
 }
 
 /** Te rodzaje usuwamy na serwerze, gdy znikną lokalnie. Dni i ustawienia tylko nadpisujemy. */
-const TOMBSTONED: Kind[] = ['task', 'habit', 'hlog', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat'];
+const TOMBSTONED: Kind[] = ['task', 'habit', 'hlog', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal'];
 
 /** Zmiany lokalne, których serwer jeszcze nie ma. */
 export function collectChanges(state: AppData, syncedIn: SyncedMap, now = new Date().toISOString()): Change[] {
@@ -115,6 +117,7 @@ export function splitRemote(changes: Change[]): Required<RemoteBundle> {
     wishes: [],
     prayers: [],
     gratitude: [],
+    events: [],
   };
   const target = {
     task: out.tasks,
@@ -130,6 +133,7 @@ export function splitRemote(changes: Change[]): Required<RemoteBundle> {
     wish: out.wishes,
     prayer: out.prayers,
     grat: out.gratitude,
+    cal: out.events,
   } as Record<Kind, RemoteRecord<unknown>[]>;
   for (const c of changes) {
     target[c.kind]?.push({ id: c.id, updatedAt: c.updatedAt, deleted: c.deleted, data: c.data });

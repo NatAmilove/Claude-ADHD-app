@@ -21,6 +21,7 @@ import type {
   CollectionItem,
   ImportantDate,
   Thought,
+  CalEntry,
 } from '../data/types';
 import { gadget, sparkBalance } from './pet';
 import { MAX_PRIORITIES } from '../data/types';
@@ -69,9 +70,9 @@ export type Action =
   | ({ type: 'mergeRemote' } & RemoteBundle);
 
 /** Listy rekordów modułów Kolekcje, Ważne daty i Do przemyślenia – obsługiwane wspólnie. */
-export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts' | 'wishes' | 'prayers' | 'gratitude';
-export type ListRecord = Collection | CollectionItem | ImportantDate | Thought | WishItem | PrayerIntention | GratitudeEntry;
-export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts', 'wishes', 'prayers', 'gratitude'];
+export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts' | 'wishes' | 'prayers' | 'gratitude' | 'events';
+export type ListRecord = Collection | CollectionItem | ImportantDate | Thought | WishItem | PrayerIntention | GratitudeEntry | CalEntry;
+export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts', 'wishes', 'prayers', 'gratitude', 'events'];
 
 /** Wszystko, co przyszło z serwera w jednej odpowiedzi. */
 export interface RemoteBundle {
@@ -88,6 +89,7 @@ export interface RemoteBundle {
   wishes?: RemoteRecord<WishItem>[];
   prayers?: RemoteRecord<PrayerIntention>[];
   gratitude?: RemoteRecord<GratitudeEntry>[];
+  events?: RemoteRecord<CalEntry>[];
 }
 
 export const logKey = (habitId: string, date: DateStr) => `${habitId}_${date}`;
@@ -535,7 +537,7 @@ export function mergeRemote(
     const local = next.settings;
     if (local?.updatedAt && local.updatedAt > r.updatedAt) continue;
     if (r.deleted || !r.data) next.settings = undefined;
-    else next.settings = { modules: { ...(Array.isArray(r.data.modules) ? {} : r.data.modules) }, updatedAt: r.updatedAt };
+    else next.settings = { ...r.data, modules: { ...(Array.isArray(r.data.modules) ? {} : r.data.modules) }, updatedAt: r.updatedAt };
   }
   for (const r of petIn) {
     if (next.pet && next.pet.updatedAt > r.updatedAt) continue;

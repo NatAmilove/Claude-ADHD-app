@@ -29,7 +29,8 @@ export function TaskRow({ task, today, showNextStep, onToggleDone, actions, onTo
     task.estimateMin ? `ok. ${task.estimateMin} min` : undefined,
     carried ? carriedLabel(task.plannedFor!, today) : undefined,
     task.plannedFor && task.plannedFor > today && !done ? `zaplanowane: ${formatDue(task.plannedFor, today)}` : undefined,
-    task.due ? `termin: ${formatDue(task.due, today)}` : undefined,
+    task.due ? (task.due < today ? formatDue(task.due, today) : `termin: ${formatDue(task.due, today)}`) : undefined,
+    task.droppedAt ? 'odpuszczone' : undefined,
     task.status === 'waiting' ? 'czeka' : undefined,
   ].filter(Boolean);
 

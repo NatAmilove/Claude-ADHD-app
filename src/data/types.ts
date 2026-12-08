@@ -51,6 +51,54 @@ export interface Task {
   doneAt?: string;
   /** Wpis „Odpoczęłam” na liście ta-dam – odpoczynek też się liczy. */
   rest?: boolean;
+  /** Świadomie odpuszczone (ISO). Sprawa znika z list, ale można ją przywrócić. */
+  droppedAt?: string;
+  /** Kiedy ostatnio odpowiedziano „Nadal aktualne” na pytanie „Co z tym?” – pytamy znowu za kilka dni. */
+  askedOn?: DateStr;
+}
+
+/** Powtarzanie wpisu w kalendarzu (podzbiór zasad znanych z innych kalendarzy). */
+export interface Recurrence {
+  freq: 'day' | 'week' | 'month' | 'year';
+  /** Co ile (dni, tygodni, miesięcy, lat). */
+  interval: number;
+  /** Dla tygodni: dni tygodnia, 0 = poniedziałek … 6 = niedziela. */
+  byDay?: number[];
+  /** Dla miesięcy: dzień miesiąca; -1 = ostatni dzień. */
+  monthDay?: number;
+  /** Ostatni dzień powtarzania (włącznie). */
+  until?: DateStr;
+}
+
+/** Jedna odsłona sprawy cyklicznej: zrobiona albo odpuszczona „ten raz”. */
+export interface OccurrenceMark {
+  /** Dzień odsłony. */
+  d: DateStr;
+  s: 'done' | 'skip';
+  /** Kiedy (ISO) – do listy ta-dam. */
+  at: string;
+}
+
+/** Wpis kalendarza: wydarzenie (coś się dzieje) albo sprawa cykliczna (coś do zrobienia). */
+export interface CalEntry {
+  id: string;
+  title: string;
+  type: 'event' | 'routine';
+  /** Pierwszy (albo jedyny) dzień. */
+  date: DateStr;
+  /** Godzina „HH:MM” (opcjonalnie). */
+  time?: string;
+  repeat?: Recurrence;
+  /** Sprawa cykliczna niezrobiona w terminie: czeka, aż zrobię, albo wraca w następnym terminie. */
+  ifMissed?: 'wait' | 'next';
+  label?: 'work' | 'personal';
+  notes?: string;
+  /** Odsłony zrobione / odpuszczone (tylko sprawy cykliczne). */
+  marks?: OccurrenceMark[];
+  /** „Już nieaktualne” – od tego dnia sprawa się nie powtarza. */
+  endedOn?: DateStr;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface DayState {
@@ -221,6 +269,7 @@ export interface AppData {
   wishes?: WishItem[];
   prayers?: PrayerIntention[];
   gratitude?: GratitudeEntry[];
+  events?: CalEntry[];
 }
 
 /** „Chcę kupić”: rzecz na liście przemyślanych zakupów. Zanim kupisz – dajesz sobie czas. */

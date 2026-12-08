@@ -331,3 +331,16 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - Ochrona przed zalewem: najwyżej 10 zgłoszeń na godzinę z jednego adresu/konta. Adres IP zapisywany tylko jako skrót (hash).
 - Po usunięciu konta zgłoszenia zostają, ale stają się anonimowe.
 - [ ] **Powiadomienia e-mail** – kod gotowy, wyłączony. Włącza się w `api/config.php` na serwerze: `feedback_notify` (adres skrzynki na powiadomienia), `mail_from` (nadawca w domenie), `app_url`. Mail zawiera tylko numer i rodzaj zgłoszenia oraz link do panelu – treść zostaje w aplikacji.
+
+## Zbudowane: Kalendarz – sprawy cykliczne, „Co z tym?”, odpuszczanie (8.12.2026)
+
+- [x] **„Ważne daty” → Kalendarz** (pierwszy w dolnym menu, gdy moduł włączony). Dotychczasowe ważne daty zostają bez zmian, z odliczaniem i pomysłami na prezent.
+- [x] **Rodzaje wpisów:** Wydarzenie (nie przechodzi dalej, zostaje w historii, „Zrób z tego zadanie”), Sprawa cykliczna, Ważna data, Zadanie z datą.
+- [x] **Zadania z datą pokazują się w kalendarzu same** (zaplanowane na dzień – kółko, termin – romb). Skrzynka zostaje osobno: filtr Wszystkie / Z terminem / Bez terminu i kategoria **Odpuszczone** (z „Przywróć”).
+- [x] **Niezrobione zadania przechodzą dalej.** Od 3. dnia pytanie „Co z tym?”: Zrobione / Nadal aktualne (cisza na 3 dni) / Wrócę do tego później (jutro, za 3 dni, za tydzień, data) / Do Skrzynki / Odpuszczam.
+- [x] **Minął termin** – pytanie od razu: Zrobione / Nowy termin / Bez terminu / Odpuszczam.
+- [x] **Sprawy cykliczne** (codziennie, co N dni, co tydzień w wybrane dni, co miesiąc – dzień lub ostatni dzień, co rok, opcjonalnie „do kiedy”). „Gdy nie zrobię w terminie”: **Czeka, aż zrobię** (domyślnie; nie piętrzy się – czeka jedna odsłona) albo **Wraca w następnym terminie**. Przy odsłonie: „Odpuszczam ten raz”, „Już nieaktualne” (kończy powtarzanie, historia zostaje). Nic nie „czeka” z czasów sprzed dodania wpisu. Na Dzisiaj: kafelek „Stałe sprawy na dziś”.
+- [x] **Odpuszczam = decyzja, nie porażka:** trafia do Ta-dam jako „Świadomie odpuszczone: …”, można przywrócić (Skrzynka › Odpuszczone albo ekran sprawy).
+- [x] **Etykiety Praca / Osobiste** przy wpisach.
+- [x] **Szybkie dodawanie** rozpoznaje datę, godzinę, powtarzanie i rodzaj („Urodziny Oli 14.03”, „Rachunek za prąd 10. co miesiąc”, „Szkolenie 18.12 9:00 praca”, „Basen w każdy czwartek o 18”) – z podglądem i „Popraw”.
+- **Bezpieczeństwo danych:** zmiany wyłącznie dodające (nowe pola i nowy rodzaj rekordu `cal` w synchronizacji); żaden istniejący wpis nie jest przepisywany. Starsza wersja aplikacji (np. w pamięci telefonu) ignoruje nowe wpisy, zamiast je psuć. Przy okazji naprawione: synchronizacja ustawień gubiła datę ankiety startowej.

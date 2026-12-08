@@ -12,7 +12,7 @@ type Opt<T extends string> = { id: T; label: string; hint?: string; only?: boole
 
 const REMEMBER: Opt<ModuleId>[] = [
   { id: 'habits', label: 'Drobne nawyki', hint: 'woda, spacer, czytanie' },
-  { id: 'dates', label: 'Ważne daty', hint: 'urodziny, imieniny, rocznice' },
+  { id: 'dates', label: 'Kalendarz', hint: 'wydarzenia, sprawy cykliczne, urodziny i rocznice' },
   { id: 'collections', label: 'Moje listy i kolekcje', hint: 'książki, kursy, pomysły na prezenty' },
   { id: 'think', label: 'Sprawy do przemyślenia', hint: 'wrócą, kiedy przyjdzie pora' },
   { id: 'wishlist', label: 'Rzeczy, które chcę kupić', hint: 'najpierw czas do namysłu, potem decyzja' },

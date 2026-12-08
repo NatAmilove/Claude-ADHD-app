@@ -1,4 +1,3 @@
-import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { DateKind, ImportantDate } from '../data/types';
 import { newId } from '../lib/id';
@@ -7,38 +6,37 @@ import { DATE_KINDS, daysUntil, isGiftKind, kindInfo, notesLabel, sortedDates, w
 import { giftIdeasFor } from '../store/collections';
 import { parseDateStr } from '../lib/date';
 import { Icon } from '../components/Icon';
-import { ModuleOff } from '../components/ModuleOff';
 import { DateCard } from '../components/UpcomingDates';
 
 const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 export const dayMonth = (d: ImportantDate) => `${d.day} ${MONTHS[d.month - 1]}`;
 
-export function DatesScreen({ today }: { today: string }) {
+/** Ważne daty (urodziny, imieniny, rocznice) – teraz część Kalendarza. */
+export function ImportantDates({ today }: { today: string }) {
   const { state } = useStore();
   const dates = sortedDates(state, today);
-  const [editing, setEditing] = useState<string | 'new' | null>(dates.length === 0 ? 'new' : null);
+  const [editing, setEditing] = useState<string | 'new' | null>(null);
   const soon = dates.filter((d) => daysUntil(d, today) <= d.remindDays);
   const rest = dates.filter((d) => daysUntil(d, today) > d.remindDays);
 
   return (
-    <main className="screen">
-      <BackBar />
-      <header className="screen-head">
-        <p className="eyebrow">Ważne daty</p>
-        <h1>Pamiętam za Ciebie</h1>
-      </header>
-      <ModuleOff id="dates" name="Ważne daty" />
+    <section className="section" id="important-dates">
+      <div className="section-head">
+        <h2>Ważne daty</h2>
+        <span className="muted small">urodziny, imieniny, rocznice</span>
+      </div>
+      {dates.length === 0 && editing !== 'new' && <p className="empty">Jeszcze nic. Dodaj urodziny bliskich – przypomnę kilka dni wcześniej, z pomysłami na prezent.</p>}
 
       {soon.length > 0 && (
         <section className="section">
-          <h2>Niedługo</h2>
+          <h3 className="sub-head">Niedługo</h3>
           {soon.map((d) => (editing === d.id ? <DateForm key={d.id} initial={d} onClose={() => setEditing(null)} /> : <DateCard key={d.id} d={d} today={today} onEdit={() => setEditing(d.id)} />))}
         </section>
       )}
 
       {rest.length > 0 && (
         <section className="section">
-          <h2>W ciągu roku</h2>
+          <h3 className="sub-head">W ciągu roku</h3>
           <div className="list">
             {rest.map((d) =>
               editing === d.id ? (
@@ -71,7 +69,7 @@ export function DatesScreen({ today }: { today: string }) {
         </button>
       )}
       <p className="note subtle">Przypomnienie pojawi się na ekranie Dzisiaj kilka dni wcześniej – razem z pomysłami na prezent z Kolekcji.</p>
-    </main>
+    </section>
   );
 }
 

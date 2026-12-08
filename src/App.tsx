@@ -19,7 +19,7 @@ import { HabitsScreen } from './screens/HabitsScreen';
 import { TadamScreen } from './screens/TadamScreen';
 import { CompanionScreen } from './screens/CompanionScreen';
 import { CollectionScreen, CollectionsScreen } from './screens/CollectionsScreen';
-import { DatesScreen } from './screens/DatesScreen';
+import { CalendarScreen } from './screens/CalendarScreen';
 import { ThinkScreen, ThoughtScreen } from './screens/ThinkScreen';
 import { MoreScreen } from './screens/MoreScreen';
 import { WishlistScreen } from './screens/WishlistScreen';
@@ -57,7 +57,7 @@ export function App() {
       {route.name === 'companion' && <CompanionScreen today={today} />}
       {route.name === 'collections' && <CollectionsScreen />}
       {route.name === 'collection' && <CollectionScreen id={route.id} />}
-      {route.name === 'dates' && <DatesScreen today={today} />}
+      {route.name === 'dates' && <CalendarScreen today={today} />}
       {route.name === 'think' && <ThinkScreen today={today} />}
       {route.name === 'thought' && <ThoughtScreen id={route.id} today={today} />}
       {route.name === 'more' && <MoreScreen />}

@@ -30,8 +30,8 @@ describe('powrót według struktury aplikacji', () => {
     expect(up(two, { name: 'dates' })).toBe('today');
     expect(up(two, { name: 'modules' })).toBe('today');
     const many = withModules(['habits', 'collections', 'dates', 'think']);
-    expect(up(many, { name: 'habits' })).toBe('today');
-    expect(up(many, { name: 'dates' })).toBe('more');
+    expect(up(many, { name: 'dates' })).toBe('today');
+    expect(up(many, { name: 'habits' })).toBe('more');
     expect(up(many, { name: 'account' })).toBe('more');
     expect(up(many, { name: 'more' })).toBe('today');
   });

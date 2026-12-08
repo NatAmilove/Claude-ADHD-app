@@ -15,6 +15,7 @@ const FILTERS: { id: InboxFilter['category']; label: string }[] = [
   ...CATEGORIES,
   { id: 'notes', label: 'Notatki' },
   { id: 'done', label: 'Zrobione' },
+  { id: 'dropped', label: 'Odpuszczone' },
 ];
 
 export function InboxScreen({ today }: { today: string }) {
@@ -28,7 +29,7 @@ export function InboxScreen({ today }: { today: string }) {
   const snoozed = snoozedCount(state, today);
   const q = filter.query.trim().toLowerCase();
   const scheduled =
-    filter.category === 'done' || filter.category === 'notes'
+    filter.category === 'done' || filter.category === 'notes' || filter.category === 'dropped' || filter.dated === 'undated'
       ? []
       : scheduledItems(state, today).filter(
           (t) =>
@@ -102,6 +103,23 @@ export function InboxScreen({ today }: { today: string }) {
         ))}
       </div>
 
+      {filter.category !== 'done' && filter.category !== 'dropped' && (
+        <div className="segmented" role="radiogroup" aria-label="Daty">
+          {(
+            [
+              ['all', 'Wszystkie'],
+              ['dated', 'Z terminem'],
+              ['undated', 'Bez terminu'],
+            ] as const
+          ).map(([id, l]) => (
+            <button key={id} role="radio" aria-checked={(filter.dated ?? 'all') === id} className={(filter.dated ?? 'all') === id ? 'on' : ''} onClick={() => setFilter((f) => ({ ...f, dated: id }))}>
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+      {filter.category === 'dropped' && <p className="muted small">Świadomie odpuszczone sprawy. Możesz każdą przywrócić – wróci do Skrzynki.</p>}
+
       {items.length === 0 ? (
         <p className="empty">
           {filter.query || filter.category !== 'all' ? 'Nic tu nie pasuje.' : 'Pusto. Głowa może odpocząć.'}
@@ -117,7 +135,11 @@ export function InboxScreen({ today }: { today: string }) {
                 filter.category === 'done' ? () => dispatch({ type: 'reopen', id: t.id }) : undefined
               }
               actions={
-                t.status !== 'done' && t.kind === 'task' ? (
+                filter.category === 'dropped' ? (
+                  <button className="btn ghost small" onClick={() => dispatch({ type: 'update', id: t.id, patch: { droppedAt: undefined, plannedFor: undefined, priority: undefined, askedOn: undefined } })}>
+                    Przywróć
+                  </button>
+                ) : t.status !== 'done' && t.kind === 'task' ? (
                   <button className="icon-btn soft" aria-label={`Na dziś: ${t.title}`} onClick={() => planToday(t)}>
                     <Icon name="sun" size={18} />
                   </button>
