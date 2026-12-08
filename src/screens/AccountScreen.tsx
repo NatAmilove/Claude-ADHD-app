@@ -1,3 +1,4 @@
+import { getTheme, setTheme, type Theme } from '../lib/theme';
 import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import { href, navigate } from '../lib/router';
@@ -35,6 +36,7 @@ export function AccountScreen() {
       ) : (
         <AuthForm />
       )}
+      <ThemePicker />
       <div className="panel-links">
         <a className="card link-card" href={href({ name: 'modules' })}>
           <span>
@@ -266,6 +268,57 @@ function BackupBox() {
       <button className="btn ghost" onClick={download}>
         Pobierz kopię
       </button>
+    </section>
+  );
+}
+
+const THEMES: { id: Theme; label: string; hint: string }[] = [
+  { id: 'system', label: 'Jak w systemie', hint: 'zmienia się razem z telefonem lub komputerem' },
+  { id: 'light', label: 'Jasny', hint: 'zawsze jasny' },
+  { id: 'dark', label: 'Ciemny', hint: 'zawsze ciemny' },
+];
+
+/** Wygląd: jasny, ciemny albo jak w systemie. Zapisuje się na tym urządzeniu. */
+function ThemePicker() {
+  const [theme, setThemeState] = useState<Theme>(getTheme);
+  const pick = (t: Theme) => {
+    setTheme(t);
+    setThemeState(t);
+  };
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = THEMES[(i + d + THEMES.length) % THEMES.length].id;
+    pick(next);
+    (e.currentTarget.parentElement?.querySelector(`[data-theme-id="${next}"]`) as HTMLElement | null)?.focus();
+  };
+  return (
+    <section className="section" aria-labelledby="theme-head">
+      <h2 id="theme-head">Wygląd</h2>
+      <div className="theme-opts" role="radiogroup" aria-labelledby="theme-head">
+        {THEMES.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            data-theme-id={t.id}
+            aria-checked={theme === t.id}
+            aria-describedby={`theme-hint-${t.id}`}
+            tabIndex={theme === t.id ? 0 : -1}
+            className="theme-opt"
+            onClick={() => pick(t.id)}
+            onKeyDown={(e) => onKey(e, i)}
+          >
+            <span className={`theme-swatch ${t.id}`} aria-hidden="true" />
+            {t.label}
+            <span id={`theme-hint-${t.id}`} className="sr-only">
+              {t.hint}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="muted small">Kolory spełniają wytyczne dostępności WCAG (kontrast tekstu min. 4,5:1). Wybór zapisuje się na tym urządzeniu.</p>
     </section>
   );
 }

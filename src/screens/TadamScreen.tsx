@@ -107,7 +107,7 @@ function DayCalendar({ today, picked, onPick }: { today: DateStr; picked: DateSt
 
   return (
     <div className="tadam-cal">
-      <div className="cal-grid" role="grid" aria-label="Ostatnie tygodnie">
+      <div className="cal-grid" role="group" aria-label="Ostatnie tygodnie">
         {DAY_LETTERS.map((l) => (
           <span key={l} className="cal-head">
             {l}

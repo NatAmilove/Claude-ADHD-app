@@ -354,3 +354,14 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 
 - [x] Zgłoszenie od Tomka: „Zgłoś uwagę” zniknęła z panelu. Na laptopie z niskim ekranem i wieloma modułami dolne pozycje bocznego menu (Mój panel, Zgłoś uwagę) wypadały poza ekran, a nic nie podpowiadało, że menu się przewija. Teraz menu ściska się na niskich ekranach (do 820 px i do 640 px wysokości) i mieści wszystko nawet przy wszystkich modułach.
 - Sprawdzone też: po wysłaniu zgłoszenia (z kontem i bez) opcja „Zgłoś uwagę” zostaje w Moim panelu.
+
+## Zbudowane: tryb jasny / ciemny i poprawki dostępności WCAG 2.2 AA (8.12.2026)
+
+- [x] **Wygląd** w Moim panelu: Jak w systemie (domyślnie) / Jasny / Ciemny. Wybór zapisuje się **na danym urządzeniu** (telefon może być ciemny, a komputer jasny), nie synchronizuje się. „Jak w systemie” zmienia się na bieżąco razem z ustawieniem telefonu/komputera. Motyw ustawia się przed pierwszym malowaniem strony – bez mignięcia jasnego ekranu. Kolor paska przeglądarki (theme-color) też się zmienia.
+- [x] **Kontrasty (WCAG 1.4.3, min. 4,5:1 dla tekstu)** – w jasnym motywie poprawione: tekst pomocniczy (#857a6f → #6b6055, było 3,4–4,1:1, jest min. 4,9:1), zielone linki i przyciski (#5f7f6a → #4d6b57, min. 4,7:1; biały tekst na przycisku 5,9:1), etykiety rodzajów w kalendarzu (biały tekst min. 5,2:1). Ciemny motyw już spełniał wymagania dla tekstu.
+- [x] **Elementy sterujące (WCAG 1.4.11, min. 3:1)**: nowe obwódki pól tekstowych, kółek do odhaczania, przełączników i pola szybkiego dodawania (`--field-line`, min. 3,0:1 w jasnym i 3,2:1 w ciemnym). Kolory rodzajów w kalendarzu mają jaśniejsze odpowiedniki w ciemnym motywie (min. 4,5:1).
+- [x] **Widoczny fokus (WCAG 2.4.7)**: pole szybkiego dodawania i pola bez ramki (tytuł, opis, kroki) pokazują obwódkę przy pracy z klawiaturą.
+- [x] Dni z sąsiednich miesięcy w kalendarzu i zwinięte nagłówki nie są już „przyszarzane” przezroczystością (za słaby kontrast) – mają kolor tekstu pomocniczego.
+- [x] Wybór motywu to grupa przycisków radio z obsługą strzałek i opisami dla czytników ekranu.
+- [x] **Mniej ruchu (WCAG 2.3.3)**: gdy system prosi o ograniczenie animacji, aplikacja je wyłącza.
+- Sprawdzone automatycznie (axe-core, reguły WCAG 2.0/2.1/2.2 A i AA) na 9 ekranach, w obu motywach, na telefonie i komputerze: 0 błędów. Obwódki (1.4.11) policzone osobno, bo axe ich nie sprawdza.

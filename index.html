@@ -8,6 +8,15 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Spokojny dzień</title>
+    <script>
+      // Motyw przed pierwszym malowaniem – bez mignięcia jasnego ekranu.
+      try {
+        var t = localStorage.getItem('spokojny-dzien:theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        var d = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (d) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1f1c19');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
