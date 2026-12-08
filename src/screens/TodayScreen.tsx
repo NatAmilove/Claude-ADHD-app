@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../components/ThemeToggle';
 import type { AppData, Task } from '../data/types';
 import { ENERGIES, LONG_PLAN, MAX_PRIORITIES } from '../data/types';
 import { formatDue, formatLongDate } from '../lib/date';
@@ -107,7 +108,7 @@ export function TodayScreen({ today }: { today: string }) {
       aria-label="Mam dziś mało energii"
       title="Mam dziś mało energii"
     >
-      <Icon name="moon" size={16} /> <span className="low-text">Mało energii</span>
+      <Icon name="battery" size={16} /> <span className="low-text">Mało energii</span>
     </button>
   );
 
@@ -195,6 +196,7 @@ export function TodayScreen({ today }: { today: string }) {
           <a className="icon-btn" href={href({ name: 'modules' })} aria-label="Moje moduły" title="Moje moduły">
             <Icon name="grid" />
           </a>
+          <ThemeToggle />
           <SyncButton />
         </div>
       </header>

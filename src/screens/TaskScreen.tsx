@@ -255,7 +255,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
                   className="chip"
                   onClick={() => dispatch({ type: 'plan', id: task.id, date: today, priority: true })}
                 >
-                  <Icon name="sun" size={14} /> {prioritiesFull ? 'Na dziś, jeśli starczy sił' : 'Na dziś'}
+                  <Icon name="pin" size={14} /> {prioritiesFull ? 'Na dziś, jeśli starczy sił' : 'Na dziś'}
                 </button>
                 {quickDays(today).map((d) => (
                   <button

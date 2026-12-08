@@ -1,4 +1,5 @@
-import { getTheme, setTheme, type Theme } from '../lib/theme';
+import { setTheme, type Theme } from '../lib/theme';
+import { useTheme } from '../components/ThemeToggle';
 import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import { href, navigate } from '../lib/router';
@@ -280,11 +281,8 @@ const THEMES: { id: Theme; label: string; hint: string }[] = [
 
 /** Wygląd: jasny, ciemny albo jak w systemie. Zapisuje się na tym urządzeniu. */
 function ThemePicker() {
-  const [theme, setThemeState] = useState<Theme>(getTheme);
-  const pick = (t: Theme) => {
-    setTheme(t);
-    setThemeState(t);
-  };
+  const theme = useTheme();
+  const pick = (t: Theme) => setTheme(t);
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;

@@ -36,7 +36,7 @@ const TOUR = [
   { icon: 'inbox' as const, title: 'Skrzynka', text: 'Zapisuj wszystko, co chodzi Ci po głowie – od razu, bez porządkowania. Głowa nie musi pamiętać.' },
   { icon: 'star' as const, title: 'Najważniejsze dziś', text: 'Wybierz ze Skrzynki najwyżej trzy sprawy. Co zostanie niezrobione, samo przejdzie na jutro – albo wróci do Skrzynki.' },
   { icon: 'play' as const, title: 'Jeden mały krok', text: 'Duże sprawy dziel na kroki. „Zacznij teraz” uruchamia krótki czas skupienia – 5 minut też się liczy.' },
-  { icon: 'moon' as const, title: 'Mało energii? To w porządku', text: 'Przycisk „Mało energii” zostawia tylko wersję minimum. A wszystko, co zrobisz, trafia na listę Ta-dam – także odpoczynek.' },
+  { icon: 'battery' as const, title: 'Mało energii? To w porządku', text: 'Przycisk „Mało energii” zostawia tylko wersję minimum. A wszystko, co zrobisz, trafia na listę Ta-dam – także odpoczynek.' },
 ];
 
 /** Ankieta startowa (najwyżej 5 pytań) i krótki samouczek. W każdej chwili można pominąć. */

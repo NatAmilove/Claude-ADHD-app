@@ -365,3 +365,11 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] Wybór motywu to grupa przycisków radio z obsługą strzałek i opisami dla czytników ekranu.
 - [x] **Mniej ruchu (WCAG 2.3.3)**: gdy system prosi o ograniczenie animacji, aplikacja je wyłącza.
 - Sprawdzone automatycznie (axe-core, reguły WCAG 2.0/2.1/2.2 A i AA) na 9 ekranach, w obu motywach, na telefonie i komputerze: 0 błędów. Obwódki (1.4.11) policzone osobno, bo axe ich nie sprawdza.
+
+## Zmiana: szybki przełącznik motywu i nowe ikony (8.12.2026)
+
+- [x] Przełącznik motywu był tylko w Moim panelu – trudno go znaleźć. Teraz także: ikona księżyca/słońca na ekranie Dzisiaj (obok Moich modułów i konta) oraz „Ciemny motyw / Jasny motyw” na dole bocznego menu na komputerze. Wszystkie trzy miejsca są ze sobą zgrane.
+- [x] **Ikony bez dwuznaczności:** słońce i księżyc oznaczają już wyłącznie motyw.
+  - Dzisiaj: domek (zamiast słońca) – w dolnym i bocznym menu.
+  - Mało energii: bateria (zamiast księżyca) – też w samouczku.
+  - „Na dziś” przy sprawach w Skrzynce i na ekranie sprawy: pinezka („przypnij na dziś”).

@@ -32,12 +32,19 @@ export function setTheme(t: Theme) {
     /* bez zapisu – motyw działa do zamknięcia karty */
   }
   applyTheme(t);
+  window.dispatchEvent(new Event('themechange'));
 }
+
+/** Czy teraz widać ciemny motyw (wybrany albo systemowy). */
+export const isDarkNow = (t: Theme = getTheme()) => t === 'dark' || (t === 'system' && systemDark());
 
 /** Gdy wybrane „jak w systemie”, reaguj na zmianę motywu systemu (np. wieczorem). */
 export function watchSystemTheme() {
   if (typeof matchMedia !== 'function') return;
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-    if (getTheme() === 'system') applyTheme('system');
+    if (getTheme() === 'system') {
+      applyTheme('system');
+      window.dispatchEvent(new Event('themechange'));
+    }
   });
 }

@@ -141,7 +141,7 @@ export function InboxScreen({ today }: { today: string }) {
                   </button>
                 ) : t.status !== 'done' && t.kind === 'task' ? (
                   <button className="icon-btn soft" aria-label={`Na dziś: ${t.title}`} onClick={() => planToday(t)}>
-                    <Icon name="sun" size={18} />
+                    <Icon name="pin" size={18} />
                   </button>
                 ) : undefined
               }

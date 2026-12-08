@@ -4,6 +4,7 @@ import { href } from '../lib/router';
 import { moduleOn } from '../data/modules';
 import { Icon, type IconName } from './Icon';
 import { useSync } from '../sync/SyncContext';
+import { ThemeToggle } from './ThemeToggle';
 
 type NavRoute = 'habits' | 'companion' | 'collections' | 'dates' | 'think' | 'wishlist' | 'gratitude' | 'prayer';
 interface NavModule {
@@ -39,7 +40,7 @@ export function BottomNav({ route, inboxCount, state }: { route: Route; inboxCou
   return (
     <nav className="bottom-nav" aria-label="Główna nawigacja">
       <a href={href({ name: 'today' })} className={route.name === 'today' ? 'active' : ''}>
-        <Icon name="sun" />
+        <Icon name="home" />
         <span>Dzisiaj</span>
       </a>
       <a href={href({ name: 'inbox' })} className={route.name === 'inbox' ? 'active' : ''}>
@@ -78,7 +79,7 @@ export function SideNav({ route, inboxCount, state }: { route: Route; inboxCount
   return (
     <nav className="side-nav" aria-label="Główna nawigacja">
       <p className="side-brand">Spokojny dzień</p>
-      {link('today', href({ name: 'today' }), 'sun', 'Dzisiaj')}
+      {link('today', href({ name: 'today' }), 'home', 'Dzisiaj')}
       {link('inbox', href({ name: 'inbox' }), 'inbox', 'Skrzynka', inboxCount)}
       {mods.length > 0 && <p className="side-label">Moduły</p>}
       {mods.map((m) => (
@@ -90,6 +91,9 @@ export function SideNav({ route, inboxCount, state }: { route: Route; inboxCount
       {link('account', href({ name: 'account' }), 'user', 'Mój panel', undefined, ['account', 'welcome'])}
       {link('feedback', href({ name: 'feedback' }), 'chat', 'Zgłoś uwagę')}
       {sync.isAdmin && link('admin', href({ name: 'admin' }), 'shield', 'Panel admina', sync.inboxNew)}
+      <div className="side-bottom">
+        <ThemeToggle withLabel />
+      </div>
     </nav>
   );
 }
