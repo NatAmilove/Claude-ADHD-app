@@ -349,3 +349,8 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 
 - [x] Na komputerze (od 1024 px) każdy ekran ma tę samą szerokość co Dzisiaj i Kalendarz (do 1320 px). Wcześniej zwykłe ekrany miały wąską kolumnę 680 px.
 - Wyjątki dla wygody: formularz logowania zostaje węższy (560 px), a kratki kalendarza Ta-dam nie są już kwadratami, żeby nie rozrastały się na szerokim ekranie.
+
+## Poprawka: boczne menu na niskich ekranach (8.12.2026)
+
+- [x] Zgłoszenie od Tomka: „Zgłoś uwagę” zniknęła z panelu. Na laptopie z niskim ekranem i wieloma modułami dolne pozycje bocznego menu (Mój panel, Zgłoś uwagę) wypadały poza ekran, a nic nie podpowiadało, że menu się przewija. Teraz menu ściska się na niskich ekranach (do 820 px i do 640 px wysokości) i mieści wszystko nawet przy wszystkich modułach.
+- Sprawdzone też: po wysłaniu zgłoszenia (z kontem i bez) opcja „Zgłoś uwagę” zostaje w Moim panelu.

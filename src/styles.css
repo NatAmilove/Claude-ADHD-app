@@ -530,3 +530,16 @@ details.fold[open] > :not(summary) { margin-top: 8px; }
 @media (prefers-color-scheme: dark) {
   .when-date { color: #d3a37e; }
 }
+
+/* Niski ekran (laptop) i dużo modułów: boczne menu ściska się, żeby „Mój panel” i „Zgłoś uwagę” były widoczne bez przewijania. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .side-nav { padding: 16px 12px; gap: 0; scrollbar-width: thin; }
+  .side-nav a { padding: 6px 12px; font-size: 0.9rem; }
+  .side-brand { padding-bottom: 8px; }
+  .side-label { padding: 8px 12px 2px; }
+}
+@media (min-width: 1024px) and (max-height: 640px) {
+  .side-nav a { padding: 3px 12px; }
+  .side-label { padding: 5px 12px 0; }
+  .side-brand { padding-bottom: 4px; }
+}
