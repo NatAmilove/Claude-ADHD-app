@@ -17,8 +17,8 @@ const DAY_LETTERS = ['pn', 'wt', 'śr', 'cz', 'pt', 'sb', 'nd'];
 type View = 'today' | 'day' | 'all';
 
 /** Energia zaznaczona danego dnia (tryb „mało energii” liczy się jako niska). */
-const energyOf = (state: AppData, d: DateStr) => (state.days[d]?.lowEnergy ? 'low' : state.days[d]?.energy);
-const ENERGY_LABEL = { low: 'niska energia', mid: 'średnia energia', high: 'wysoka energia' } as const;
+/** Dni, w które był włączony tryb „Mało energii”. */
+const lowDay = (state: AppData, d: DateStr) => !!state.days[d]?.lowEnergy;
 
 /** Historia ta-dam: dziś, wybrany dzień albo wszystko z 30 dni. Puste dni nie są „wyrzutem” – po prostu są spokojniejsze. */
 export function TadamScreen({ today }: { today: string }) {
@@ -69,7 +69,7 @@ export function TadamScreen({ today }: { today: string }) {
       {view === 'day' && (
         <section className="section">
           <h2 className="day-label">{label(picked)}</h2>
-          {energyOf(state, picked) && <p className="muted small">Tego dnia: {ENERGY_LABEL[energyOf(state, picked)!]}.</p>}
+          {lowDay(state, picked) && <p className="muted small">Tego dnia był włączony tryb „Mało energii”.</p>}
           {tadamCount(state, picked) > 0 ? <TadamList date={picked} /> : <p className="empty">Tego dnia nic tu nie zapisano. Może był to dzień na odpoczynek albo po prostu nie było czasu dopisać.</p>}
         </section>
       )}
@@ -97,12 +97,12 @@ export function TadamScreen({ today }: { today: string }) {
   );
 }
 
-/** Ostatnie tygodnie w kratkach: im pełniejsza kratka, tym więcej na liście; kropka – zaznaczona energia. */
+/** Ostatnie tygodnie w kratkach: im pełniejsza kratka, tym więcej na liście; kropka – dzień w trybie „Mało energii”. */
 function DayCalendar({ today, picked, onPick }: { today: DateStr; picked: DateStr; onPick: (d: DateStr) => void }) {
   const { state } = useStore();
   const start = addDays(weekStart(today), -7 * (WEEKS - 1));
   const days = Array.from({ length: WEEKS * 7 }, (_, i) => addDays(start, i));
-  const anyLow = days.some((d) => d <= today && energyOf(state, d) === 'low');
+  const anyLow = days.some((d) => d <= today && lowDay(state, d));
   const level = (n: number) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3);
 
   return (
@@ -116,25 +116,29 @@ function DayCalendar({ today, picked, onPick }: { today: DateStr; picked: DateSt
         {days.map((d) => {
           if (d > today) return <span key={d} className="cal-cell future" />;
           const n = tadamCount(state, d);
-          const e = energyOf(state, d);
+          const low = lowDay(state, d);
           const dt = parseDateStr(d);
           return (
             <button
               key={d}
               className={`cal-cell l${level(n)}${d === picked ? ' picked' : ''}${d === today ? ' today' : ''}`}
               onClick={() => onPick(d)}
-              aria-label={`${formatLongDate(d)}: ${n} ${plural(n, ['wpis', 'wpisy', 'wpisów'])}${e ? `, ${ENERGY_LABEL[e]}` : ''}`}
+              aria-label={`${formatLongDate(d)}: ${n} ${plural(n, ['wpis', 'wpisy', 'wpisów'])}${low ? ', tryb Mało energii' : ''}`}
             >
               <span className="cal-day">{dt.getDate()}</span>
-              {e && <i className={`cal-energy ${e}`} />}
+              {low && <i className="cal-energy low" />}
             </button>
           );
         })}
       </div>
       <p className="hint">
-        Im pełniejsza kratka, tym więcej na liście. Kropka to energia, którą wtedy zaznaczyłaś (<i className="cal-energy low" /> niska, <i className="cal-energy mid" /> średnia,{' '}
-        <i className="cal-energy high" /> wysoka). Dotknij dnia, żeby go zobaczyć.
-        {anyLow && ' W dni z niską energią lista bywa krótsza – to normalne, nie porażka.'}
+        Im pełniejsza kratka, tym więcej na liście. Dotknij dnia, żeby go zobaczyć.
+        {anyLow && (
+          <>
+            {' '}
+            Kropka <i className="cal-energy low" /> to dzień w trybie „Mało energii” – wtedy lista bywa krótsza i to normalne, nie porażka.
+          </>
+        )}
       </p>
     </div>
   );

@@ -373,3 +373,9 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
   - Dzisiaj: domek (zamiast słońca) – w dolnym i bocznym menu.
   - Mało energii: bateria (zamiast księżyca) – też w samouczku.
   - „Na dziś” przy sprawach w Skrzynce i na ekranie sprawy: pinezka („przypnij na dziś”).
+
+## Zmiana: usunięty wybór energii Niska / Średnia / Wysoka (8.12.2026)
+
+- [x] Przełącznik na górze Dzisiaj nic nie zmieniał w planie dnia – służył tylko kropkom w kalendarzu Ta-dam. Usunięty z ekranu Dzisiaj.
+- [x] Zostaje przycisk **Mało energii** (zmienia widok na wersję minimum). W kalendarzu Ta-dam kropka oznacza teraz tylko dzień, w którym był włączony tryb „Mało energii”.
+- Dane: wcześniej zapisana energia zostaje w bazie nietknięta (nic nie jest kasowane), po prostu nie jest już pokazywana.

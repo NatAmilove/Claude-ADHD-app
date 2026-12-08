@@ -1,6 +1,6 @@
 import { ThemeToggle } from '../components/ThemeToggle';
 import type { AppData, Task } from '../data/types';
-import { ENERGIES, LONG_PLAN, MAX_PRIORITIES } from '../data/types';
+import { LONG_PLAN, MAX_PRIORITIES } from '../data/types';
 import { formatDue, formatLongDate } from '../lib/date';
 import { href, navigate } from '../lib/router';
 import { newId } from '../lib/id';
@@ -86,24 +86,9 @@ export function TodayScreen({ today }: { today: string }) {
   const prioDone = priorities.filter((t) => t.status === 'done').length;
   const tadamN = tadamCount(state, today);
 
-  const energy = (
-    <div className="segmented" role="radiogroup" aria-label="Energia dziś">
-      {ENERGIES.map((e) => (
-        <button
-          key={e.id}
-          role="radio"
-          aria-checked={day.energy === e.id}
-          className={day.energy === e.id ? 'on' : ''}
-          onClick={() => dispatch({ type: 'setEnergy', date: today, energy: day.energy === e.id ? undefined : e.id })}
-        >
-          {e.label}
-        </button>
-      ))}
-    </div>
-  );
   const lowBtn = !low && (
     <button
-      className={`btn soft small low-btn${day.energy === 'low' ? ' highlight' : ''}`}
+      className="btn soft small low-btn"
       onClick={() => dispatch({ type: 'setLowEnergy', date: today, on: true })}
       aria-label="Mam dziś mało energii"
       title="Mam dziś mało energii"
@@ -184,7 +169,6 @@ export function TodayScreen({ today }: { today: string }) {
           <h1 className="date">{formatLongDate(today)}</h1>
         </div>
         <div className="dash-tools">
-          {energy}
           {lowBtn}
           {desk && (
             <div className="dash-add">
