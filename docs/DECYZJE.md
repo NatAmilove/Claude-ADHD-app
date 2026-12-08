@@ -344,3 +344,8 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] **Etykiety Praca / Osobiste** przy wpisach.
 - [x] **Szybkie dodawanie** rozpoznaje datę, godzinę, powtarzanie i rodzaj („Urodziny Oli 14.03”, „Rachunek za prąd 10. co miesiąc”, „Szkolenie 18.12 9:00 praca”, „Basen w każdy czwartek o 18”) – z podglądem i „Popraw”.
 - **Bezpieczeństwo danych:** zmiany wyłącznie dodające (nowe pola i nowy rodzaj rekordu `cal` w synchronizacji); żaden istniejący wpis nie jest przepisywany. Starsza wersja aplikacji (np. w pamięci telefonu) ignoruje nowe wpisy, zamiast je psuć. Przy okazji naprawione: synchronizacja ustawień gubiła datę ankiety startowej.
+
+## Zmiana: jedna szerokość wszystkich ekranów na komputerze (8.12.2026)
+
+- [x] Na komputerze (od 1024 px) każdy ekran ma tę samą szerokość co Dzisiaj i Kalendarz (do 1320 px). Wcześniej zwykłe ekrany miały wąską kolumnę 680 px.
+- Wyjątki dla wygody: formularz logowania zostaje węższy (560 px), a kratki kalendarza Ta-dam nie są już kwadratami, żeby nie rozrastały się na szerokim ekranie.
