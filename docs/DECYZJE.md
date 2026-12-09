@@ -422,3 +422,8 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] **Ekran powitalny bez konta:** od razu formularz „Załóż konto / Mam konto”. Po założeniu konta – krótka ankieta; po zalogowaniu – prosto do aplikacji z Twoimi ustawieniami z serwera. Pod spodem „Wypróbuj bez konta”.
 - [x] **Ekran Dzisiaj bez konta:** karta „Zaloguj się albo załóż konto” z przyciskami (otwierają Mój panel na właściwej zakładce). „Nie teraz” chowa ją na 14 dni – bez nagabywania.
 - Przy okazji: poprzednie „Mam już konto – zaloguj się” na powitaniu zapisywało ustawienia przed zalogowaniem; teraz logowanie odbywa się najpierw, więc ustawienia z konta nie mogą zostać nadpisane.
+
+## Zmiana: aplikacja sama wczytuje nową wersję (9.12.2026)
+
+- [x] Problem: na telefonie po wdrożeniu nadal była stara wersja (np. chmurka zamiast avatara) – telefon trzyma otwartą aplikację w pamięci, zwłaszcza dodaną do ekranu początkowego.
+- [x] Teraz po każdym powrocie do aplikacji (i co 10 minut) sprawdzamy, czy na serwerze jest nowsza wersja. Po powrocie – od razu się wczytuje (dane są w urządzeniu, nic nie ginie; nie przeładowujemy, gdy coś jest wpisane w pole). W trakcie pracy – komunikat „Jest nowa wersja aplikacji” z przyciskiem „Odśwież”.
