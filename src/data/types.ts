@@ -143,6 +143,7 @@ export type ModuleId =
   | 'collections'
   | 'dates'
   | 'wishlist'
+  | 'shopping'
   | 'prayer'
   | 'gratitude'
   | 'work'
@@ -285,6 +286,33 @@ export interface AppData {
   prayers?: PrayerIntention[];
   gratitude?: GratitudeEntry[];
   events?: CalEntry[];
+  shops?: ShopList[];
+  shopItems?: ShopItem[];
+}
+
+/** Lista zakupów w konkretnym sklepie (np. Biedronka, apteka). Produkty bez sklepu są na liście „Gdziekolwiek”. */
+export interface ShopList {
+  id: string;
+  name: string;
+  /** Kolejność na liście sklepów. */
+  order?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Produkt na liście zakupów. Każdy osobno – odhaczanie na telefonie nie gryzie się z dopisywaniem na komputerze. */
+export interface ShopItem {
+  id: string;
+  /** Sklep albo 'any' – „Gdziekolwiek”. */
+  listId: string;
+  text: string;
+  /** W koszyku (kupione). */
+  done?: boolean;
+  doneAt?: string;
+  /** Po „Wyczyść kupione” – schowane, służy do podpowiedzi „Kupowane wcześniej”. */
+  cleared?: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** „Chcę kupić”: rzecz na liście przemyślanych zakupów. Zanim kupisz – dajesz sobie czas. */

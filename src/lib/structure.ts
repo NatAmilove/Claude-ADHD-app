@@ -43,6 +43,7 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
     case 'dates':
     case 'think':
     case 'wishlist':
+    case 'shopping':
     case 'gratitude':
     case 'prayer':
       return tabs.some((m) => m.route === route.name) ? TODAY : hub;

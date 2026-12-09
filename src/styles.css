@@ -137,7 +137,7 @@ h2 { font-size: 1rem; font-weight: 600; }
 .btn.primary { background: var(--accent); color: var(--accent-text); }
 .btn.soft { background: var(--surface-soft); }
 .btn.ghost { background: transparent; border: 1px solid var(--line); }
-.btn.quiet { color: var(--muted); }
+.btn.quiet { color: var(--muted); background: transparent; }
 .low-btn { color: var(--muted); font-weight: 500; }
 .low-btn.highlight { background: var(--accent-soft); color: var(--text); }
 
@@ -635,3 +635,19 @@ select.date-input { min-height: 42px; color: var(--text); }
 .agenda-row.now .agenda-time { color: var(--text); font-weight: 700; }
 .agenda-row.past .grow, .agenda-row.done .grow { color: var(--muted); }
 .agenda-row.done .grow { text-decoration: line-through; }
+
+/* Lista zakupów */
+.chip-count { background: var(--surface-soft); border-radius: 999px; padding: 0 7px; font-size: 0.8rem; font-weight: 600; min-width: 20px; text-align: center; }
+.chip.selected .chip-count { background: var(--surface); }
+.shop-list { list-style: none; margin: 0; padding: 0; }
+.shop-item { display: flex; flex-direction: column; gap: 6px; }
+.shop-item .task-row { padding-top: 8px; padding-bottom: 8px; }
+.shop-text { background: transparent; border: 0; padding: 6px 0; text-align: left; color: inherit; font: inherit; min-height: 36px; display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; }
+.shop-text:disabled { cursor: default; }
+.shop-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+.shop-edit { flex: 1; min-width: 0; }
+.shop-edit .text-input { padding: 8px 12px; }
+.shop-move { align-items: center; padding: 0 4px 4px 52px; }
+.shop-group { font-size: 1.05rem; }
+.shop-form .chips { margin-top: 2px; }
+.shop-settings { margin-top: 8px; }

@@ -391,3 +391,14 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] **Szybkie dodawanie:** zakresy godzin („Ortodonta jutro 16–16:45”, „Szkolenie od 9 do 10:30”), więcej słów oznaczających wizyty (ortodonta, fryzjer, badanie, terapia, rozmowa…), czynność z godziną to zadanie z zarezerwowanym czasem („Zadzwonić do mamy jutro o 12”). Naprawione: słowo „dziś” zostawało w tytule.
 - Dostępność: bloki na osi min. 28 px wysokości (WCAG 2.5.8), tekst pomocniczy w ciemnym motywie lekko rozjaśniony (#ada194, min. 4,7:1 także na zielonym tle). axe-core: 0 błędów w obu motywach.
 - Dane: tylko nowe pola (godzina końca, cały dzień, miejsce, przypomnienie, godzina zadania, czas zadania, minuty skupienia dnia) – nic istniejącego nie jest przepisywane.
+
+## Zbudowane: moduł Lista zakupów z listami dla sklepów (9.12.2026)
+
+- [x] Nowy moduł **Lista zakupów** (Moje moduły, ankieta powitalna; w menu „Zakupy” z ikoną wózka). „Chcę kupić” zostaje osobno – tam są przemyślane zakupy, tu codzienne sprawunki.
+- [x] **Listy:** zawsze „Gdziekolwiek” plus własne sklepy („+ Sklep”, podpowiedzi: Biedronka, Lidl, Rossmann, Apteka, Warzywniak…). Widok „Wszystko” grupuje produkty według sklepów. Przy każdej liście licznik rzeczy do kupienia. Ostatnio wybrana lista zapamiętuje się na urządzeniu.
+- [x] **Dopisywanie:** kilka rzeczy naraz po przecinku („mleko, chleb, jajka”). Produkt, który już czeka na tej liście, nie dopisze się drugi raz. Nazwę można poprawić dotknięciem, produkt przenieść do innego sklepu albo usunąć.
+- [x] **W sklepie:** odhaczenie przenosi produkt do sekcji „W koszyku”. „Zakupy zrobione – wyczyść koszyk” chowa kupione (z „Cofnij”) i zalicza je jako Ta-dam w komunikacie.
+- [x] **Kupowane wcześniej:** wyczyszczone produkty wracają jako podpowiedzi – jedno dotknięcie dopisuje je do bieżącej listy. Historia trzyma tylko najświeższą kopię każdego produktu w danym sklepie, więc nie rośnie bez końca.
+- [x] **Sklep:** zmiana nazwy i usunięcie. Po usunięciu produkty nie znikają – przechodzą do „Gdziekolwiek”, także gdy sklep usunięto na innym urządzeniu.
+- Synchronizacja: sklep i każdy produkt to osobny wpis (rodzaje `shop` i `sitem`), więc odhaczanie na telefonie w sklepie nie gryzie się z dopisywaniem na komputerze. Istniejące dane nietknięte.
+- Przy okazji: przyciski „ciche” (np. „Pomiń” w ankiecie) miały szare tło przeglądarki i za słaby kontrast w ciemnym motywie – teraz są przezroczyste. axe-core: 0 błędów w obu motywach, na telefonie i komputerze.

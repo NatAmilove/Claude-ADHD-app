@@ -46,6 +46,11 @@ export const MODULES: ModuleInfo[] = [
     description: 'Lista rzeczy, które chcesz albo potrzebujesz kupić – z linkiem, ceną i datą promocji. Najpierw czas do namysłu, potem decyzja.',
   },
   {
+    id: 'shopping',
+    name: 'Lista zakupów',
+    description: 'Co kupić – osobno dla każdego sklepu albo „gdziekolwiek”. W sklepie odhaczasz do koszyka, a stałe zakupy dopiszesz jednym dotknięciem.',
+  },
+  {
     id: 'gratitude',
     name: 'Wdzięczność',
     description: 'Codziennie jedna, dwie, trzy rzeczy: „Dziś jestem wdzięczna za…”. Czasem wraca wspomnienie z wcześniejszych dni.',
@@ -57,7 +62,7 @@ export const MODULES: ModuleInfo[] = [
   },
   { id: 'work', name: 'Praca', description: 'Projekty i zadania zawodowe.', soon: true },
   { id: 'home', name: 'Dom', description: 'Powtarzalne obowiązki domowe.', soon: true },
-  { id: 'cooking', name: 'Gotowanie', description: 'Plan posiłków i lista zakupów.', soon: true },
+  { id: 'cooking', name: 'Gotowanie', description: 'Plan posiłków.', soon: true },
   { id: 'rest', name: 'Odpoczynek', description: 'Pomysły na odpoczynek, który się liczy.', soon: true },
 ];
 
