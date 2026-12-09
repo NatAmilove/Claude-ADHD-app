@@ -20,7 +20,7 @@ const STATUS_TEXT: Record<SyncStatus, string> = {
   error: 'Nie udało się zsynchronizować.',
 };
 
-export function AccountScreen() {
+export function AccountScreen({ mode }: { mode?: 'login' | 'register' }) {
   const sync = useSync();
   return (
     <main className="screen">
@@ -37,7 +37,7 @@ export function AccountScreen() {
       ) : sync.loggedIn ? (
         <AccountPanel />
       ) : (
-        <AuthForm />
+        <AuthForm key={mode} initialMode={mode} />
       )}
       <ThemePicker />
       <section className="section" aria-labelledby="remind-head">
@@ -85,9 +85,10 @@ export function AccountScreen() {
   );
 }
 
-function AuthForm() {
+/** Logowanie / zakładanie konta. onDone – co dalej po sukcesie (domyślnie ekran Dzisiaj). */
+export function AuthForm({ initialMode = 'login', onDone, intro = true }: { initialMode?: 'login' | 'register'; onDone?: (mode: 'login' | 'register') => void; intro?: boolean }) {
   const sync = useSync();
-  const [mode, setMode] = useState<'login' | 'register'>(sync.session?.email ? 'login' : 'login');
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState(sync.session?.email ?? '');
   const [password, setPassword] = useState('');
   const [invite, setInvite] = useState('');
@@ -102,7 +103,9 @@ function AuthForm() {
     try {
       if (mode === 'login') await sync.login(email, password);
       else await sync.register(email, password, invite, pendingJoin);
-      navigate(pendingJoin ? { name: 'join', token: pendingJoin } : { name: 'today' });
+      if (pendingJoin) navigate({ name: 'join', token: pendingJoin });
+      else if (onDone) onDone(mode);
+      else navigate({ name: 'today' });
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Coś poszło nie tak.');
     } finally {
@@ -118,10 +121,12 @@ function AuthForm() {
         void submit();
       }}
     >
-      <p className="muted">
-        Zaloguj się, żeby mieć te same sprawy na telefonie i komputerze. Aplikacja dalej działa bez internetu – zmiany
-        wyślą się, gdy połączenie wróci.
-      </p>
+      {intro && (
+        <p className="muted">
+          Zaloguj się, żeby mieć te same sprawy na telefonie i komputerze. Aplikacja dalej działa bez internetu – zmiany
+          wyślą się, gdy połączenie wróci.
+        </p>
+      )}
       <div className="chips" role="tablist">
         <button
           type="button"

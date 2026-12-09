@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { ModuleId } from '../data/types';
 import { MODULES, moduleOn } from '../data/modules';
-import { href, navigate } from '../lib/router';
+import { navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { HABIT_SUGGESTIONS, goalLabel } from '../store/habits';
 import { type Answers, habitsFrom, modulesFrom } from '../store/onboarding';
 import { useSync } from '../sync/SyncContext';
 import { Icon } from '../components/Icon';
+import { AuthForm } from './AccountScreen';
 
 type Opt<T extends string> = { id: T; label: string; hint?: string; only?: boolean };
 
@@ -169,6 +170,7 @@ export function WelcomeScreen() {
 
   // Powitanie
   if (!q) {
+    const askAuth = sync.available && !sync.loggedIn;
     return (
       <main className="screen welcome">
         <div className="welcome-top">
@@ -177,22 +179,39 @@ export function WelcomeScreen() {
         </div>
         <section className="card welcome-card">
           <p className="eyebrow">Spokojny dzień</p>
-          <h1>Cześć! Dopasujmy aplikację do Ciebie</h1>
+          <h1>{askAuth ? 'Cześć! Zacznijmy od konta' : 'Cześć! Dopasujmy aplikację do Ciebie'}</h1>
           <p>
-            Najwyżej 5 krótkich pytań – mniej niż minuta. Na ich podstawie włączymy tylko to, co Ci się przyda. Nie ma złych odpowiedzi, a wszystko
-            zmienisz później.
+            {askAuth
+              ? 'Z kontem Twoje sprawy są bezpieczne i te same na telefonie i komputerze. Potem najwyżej 5 krótkich pytań, żeby włączyć tylko to, co Ci się przyda.'
+              : 'Najwyżej 5 krótkich pytań – mniej niż minuta. Na ich podstawie włączymy tylko to, co Ci się przyda. Nie ma złych odpowiedzi, a wszystko zmienisz później.'}
           </p>
         </section>
-        <div className="welcome-actions column">
-          <button className="btn primary block" onClick={() => setStep(1)}>
-            Zaczynamy
-          </button>
-          {sync.available && !sync.loggedIn && (
-            <a className="btn quiet block" href={href({ name: 'account' })} onClick={() => dispatch({ type: 'setOnboarded' })}>
-              Mam już konto – zaloguj się
-            </a>
-          )}
-        </div>
+        {askAuth ? (
+          <>
+            <section className="card welcome-auth">
+              <AuthForm
+                initialMode="register"
+                intro={false}
+                onDone={(m) => {
+                  // Nowe konto – ankieta; istniejące – ustawienia przyjdą z serwera.
+                  if (m === 'register') setStep(1);
+                  else finish();
+                }}
+              />
+            </section>
+            <div className="welcome-actions column">
+              <button className="btn quiet block" onClick={() => setStep(1)}>
+                Wypróbuj bez konta
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="welcome-actions column">
+            <button className="btn primary block" onClick={() => setStep(1)}>
+              Zaczynamy
+            </button>
+          </div>
+        )}
       </main>
     );
   }

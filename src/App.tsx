@@ -53,7 +53,7 @@ export function App() {
       {route.name === 'inbox' && <InboxScreen today={today} />}
       {route.name === 'task' && <TaskScreen id={route.id} today={today} />}
       {route.name === 'focus' && <FocusScreen id={route.id} />}
-      {route.name === 'account' && <AccountScreen />}
+      {route.name === 'account' && <AccountScreen mode={route.mode} />}
       {route.name === 'modules' && <ModulesScreen />}
       {route.name === 'habits' && <HabitsScreen today={today} />}
       {route.name === 'tadam' && <TadamScreen today={today} />}

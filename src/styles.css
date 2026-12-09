@@ -659,3 +659,8 @@ select.date-input { min-height: 42px; color: var(--text); }
 .share-members li { align-items: center; min-height: 36px; word-break: break-all; }
 .share-link { display: flex; flex-direction: column; gap: 8px; }
 .row.wrap { flex-wrap: wrap; }
+.auth-prompt { gap: 12px; }
+.auth-prompt h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.auth-prompt p { margin: 0; }
+@media (min-width: 1024px) { .auth-prompt { flex-direction: row; align-items: center; justify-content: space-between; } .auth-prompt .row { flex-shrink: 0; } }
+.dash > .auth-prompt { order: 1; }

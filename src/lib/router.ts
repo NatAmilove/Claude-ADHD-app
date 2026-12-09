@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { name: 'today' }
   | { name: 'inbox' }
-  | { name: 'account' }
+  | { name: 'account'; mode?: 'login' | 'register' }
   | { name: 'modules' }
   | { name: 'habits' }
   | { name: 'tadam' }
@@ -29,7 +29,7 @@ export type Route =
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'inbox') return { name: 'inbox' };
-  if (parts[0] === 'account') return { name: 'account' };
+  if (parts[0] === 'account') return parts[1] === 'register' || parts[1] === 'login' ? { name: 'account', mode: parts[1] } : { name: 'account' };
   if (parts[0] === 'modules') return { name: 'modules' };
   if (parts[0] === 'habits') return { name: 'habits' };
   if (parts[0] === 'tadam') return { name: 'tadam' };
@@ -60,7 +60,7 @@ export function href(r: Route): string {
     case 'inbox':
       return '#/inbox';
     case 'account':
-      return '#/account';
+      return r.mode ? `#/account/${r.mode}` : '#/account';
     case 'modules':
       return '#/modules';
     case 'habits':

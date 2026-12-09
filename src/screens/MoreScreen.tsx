@@ -37,9 +37,9 @@ export function MoreScreen() {
           </span>
         </a>
         <a className="task-row" href={href({ name: 'account' })}>
-          <Icon name="cloud" />
+          <Icon name="user" />
           <span className="task-main">
-            <span className="task-title">Konto i synchronizacja</span>
+            <span className="task-title">Mój panel – konto i ustawienia</span>
           </span>
         </a>
       </div>

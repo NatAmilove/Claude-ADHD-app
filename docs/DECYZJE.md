@@ -414,3 +414,11 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - Technicznie: osobne tabele (`shared_lists`, `shared_members`, `shared_invites`, `shared_records`), tworzą się same. Każda wspólna lista ma własny licznik zmian – aplikacja pobiera swoje dane i zmiany z list, do których należy. Przy pierwszym udostępnieniu sklep i jego produkty przenoszą się z danych prywatnych na wspólną listę. Przeniesienie produktu między listą prywatną a wspólną tworzy nowy wpis, żeby dane różnych osób się nie mieszały. Pozostałe dane nietknięte. Eksport danych (Mój panel) obejmuje też wspólne listy.
 - Prywatność: osoby na wspólnej liście widzą nawzajem swoje adresy e-mail – informuje o tym ekran zaproszenia.
 - Ograniczenie: zmiany drugiej osoby pojawiają się przy synchronizacji (co 30 s przy otwartej aplikacji, po powrocie do niej i po każdej zmianie) – nie natychmiast.
+
+## Zmiana: ikona avatara i logowanie od razu na starcie (9.12.2026)
+
+- [x] Moje moduły: nagłówek „Dobierz moduły do Twoich potrzeb” (zamiast „Dobierz aplikację do siebie”).
+- [x] Ikona w prawym górnym rogu ekranu Dzisiaj: **avatar** zamiast chmurki – od razu widać, że to Mój panel (konto i ustawienia). Kropka stanu synchronizacji zostaje. Także w „Więcej”: „Mój panel – konto i ustawienia”.
+- [x] **Ekran powitalny bez konta:** od razu formularz „Załóż konto / Mam konto”. Po założeniu konta – krótka ankieta; po zalogowaniu – prosto do aplikacji z Twoimi ustawieniami z serwera. Pod spodem „Wypróbuj bez konta”.
+- [x] **Ekran Dzisiaj bez konta:** karta „Zaloguj się albo załóż konto” z przyciskami (otwierają Mój panel na właściwej zakładce). „Nie teraz” chowa ją na 14 dni – bez nagabywania.
+- Przy okazji: poprzednie „Mam już konto – zaloguj się” na powitaniu zapisywało ustawienia przed zalogowaniem; teraz logowanie odbywa się najpierw, więc ustawienia z konta nie mogą zostać nadpisane.

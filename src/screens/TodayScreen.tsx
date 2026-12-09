@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { TodayAgenda } from '../components/TodayAgenda';
 import { ThemeToggle } from '../components/ThemeToggle';
 import type { AppData, Task } from '../data/types';
@@ -185,6 +186,8 @@ export function TodayScreen({ today }: { today: string }) {
           <SyncButton />
         </div>
       </header>
+
+      <AuthPrompt />
 
       {!desk && <QuickAdd onAdd={quickAdd} placeholder="Zapisz, żeby nie pamiętać…" />}
 
@@ -490,16 +493,50 @@ function HabitsToday({ today }: { today: string }) {
 }
 
 /** Mała ikona konta. Kropka mówi spokojnie o stanie synchronizacji – bez alarmów. */
+const PROMPT_KEY = 'spokojny-dzien:auth-later';
+
+/** Bez konta: od razu widać, jak się zalogować albo założyć konto. „Nie teraz” chowa to na 14 dni. */
+function AuthPrompt() {
+  const sync = useSync();
+  const [later, setLater] = useState(() => (localStorage.getItem(PROMPT_KEY) ?? '') > new Date().toISOString());
+  if (!sync.available || sync.loggedIn || later) return null;
+  return (
+    <section className="card auth-prompt" aria-labelledby="auth-prompt-h">
+      <div>
+        <h2 id="auth-prompt-h">Zaloguj się albo załóż konto</h2>
+        <p className="small muted">Twoje sprawy będą bezpieczne i te same na telefonie i komputerze. Bez konta wszystko zostaje tylko na tym urządzeniu.</p>
+      </div>
+      <div className="row gap wrap">
+        <a className="btn primary small" href={href({ name: 'account', mode: 'login' })}>
+          Zaloguj się
+        </a>
+        <a className="btn ghost small" href={href({ name: 'account', mode: 'register' })}>
+          Załóż konto
+        </a>
+        <button
+          className="btn quiet small"
+          onClick={() => {
+            localStorage.setItem(PROMPT_KEY, new Date(Date.now() + 14 * 86_400_000).toISOString());
+            setLater(true);
+          }}
+        >
+          Nie teraz
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function SyncButton() {
   const sync = useSync();
   const label = !sync.available
     ? 'Konto (wersja podglądowa)'
     : sync.loggedIn
-      ? `Konto: ${sync.session?.email}`
-      : 'Zaloguj się, żeby synchronizować';
+      ? `Mój panel – konto: ${sync.session?.email}`
+      : 'Mój panel – zaloguj się lub załóż konto';
   return (
     <a className={`icon-btn sync-btn status-${sync.status}${sync.loggedIn ? ' in' : ''}`} href={href({ name: 'account' })} aria-label={label} title={label}>
-      <Icon name="cloud" />
+      <Icon name="user" />
     </a>
   );
 }
