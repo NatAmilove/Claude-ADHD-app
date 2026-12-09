@@ -39,7 +39,7 @@
   --line: #3d3832;
   --field-line: #8f8478;
   --text: #ece5dc;
-  --muted: #a99d90;
+  --muted: #ada194;
   --accent: #8fb09a;
   --accent-soft: #2f3a32;
   --accent-text: #1f1c19;
@@ -60,7 +60,7 @@
     --line: #3d3832;
     --field-line: #8f8478;
     --text: #ece5dc;
-    --muted: #a99d90;
+    --muted: #ada194;
     --accent: #8fb09a;
     --accent-soft: #2f3a32;
     --accent-text: #1f1c19;
@@ -601,3 +601,37 @@ details.fold[open] > :not(summary) { margin-top: 8px; }
 .side-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
 .theme-toggle-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-weight: 500; font-size: 0.95rem; cursor: pointer; text-align: left; min-height: 40px; }
 .theme-toggle-row:hover { background: var(--surface-soft); color: var(--text); }
+
+/* ---------- Oś godzin dnia ---------- */
+.timeline { position: relative; border-radius: var(--radius-sm); background: var(--bg); overflow: hidden; }
+.tl-hour { position: absolute; left: 0; right: 0; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 0; margin: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.tl-hour:hover { background: var(--surface-soft); }
+.tl-hour:focus-visible { outline-offset: -2px; }
+.tl-label { position: absolute; top: 3px; left: 8px; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-blocks { position: absolute; top: 0; bottom: 0; left: 56px; right: 6px; pointer-events: none; }
+.tl-block { position: absolute; pointer-events: auto; border: 0; border-left: 4px solid var(--k); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); padding: 4px 8px; text-align: left; font: inherit; color: var(--text); display: flex; flex-direction: column; gap: 1px; overflow: hidden; cursor: pointer; margin-left: 2px; }
+.tl-block strong { font-size: 0.85rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-block span { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-block.short { flex-direction: row; align-items: center; gap: 6px; padding-top: 2px; padding-bottom: 2px; }
+.tl-block.done strong { text-decoration: line-through; color: var(--muted); }
+.tl-block.k-planned { background: var(--accent-soft); box-shadow: none; }
+.tl-now { position: absolute; left: 50px; right: 0; height: 0; border-top: 2px solid var(--accent); pointer-events: none; }
+.tl-now i { position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 999px; background: var(--accent); }
+
+/* Formularz: od–do, cały dzień */
+.time-range { align-items: flex-end; flex-basis: 100%; }
+.time-range .field { flex: 1; }
+.time-range .date-input { width: 100%; }
+.time-dash { padding-bottom: 10px; color: var(--muted); }
+.check-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+select.date-input { min-height: 42px; color: var(--text); }
+
+/* ---------- Dziś o godzinie ---------- */
+.agenda-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.agenda-btn { display: flex; align-items: center; gap: 4px; width: 100%; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.agenda-row:last-child .agenda-btn { border-bottom: 0; }
+.agenda-time { font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--muted); min-width: 92px; }
+.agenda-row.now .agenda-btn { background: var(--accent-soft); border-radius: 8px; padding-left: 8px; }
+.agenda-row.now .agenda-time { color: var(--text); font-weight: 700; }
+.agenda-row.past .grow, .agenda-row.done .grow { color: var(--muted); }
+.agenda-row.done .grow { text-decoration: line-through; }

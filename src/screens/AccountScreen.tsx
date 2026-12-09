@@ -1,3 +1,4 @@
+import { NotifyHint } from '../components/NotifyHint';
 import { setTheme, type Theme } from '../lib/theme';
 import { useTheme } from '../components/ThemeToggle';
 import { BackBar } from '../components/BackBar';
@@ -38,6 +39,13 @@ export function AccountScreen() {
         <AuthForm />
       )}
       <ThemePicker />
+      <section className="section" aria-labelledby="remind-head">
+        <h2 id="remind-head">Przypomnienia</h2>
+        <p className="small">
+          Przypomnienia o wydarzeniach i zadaniach z godziną pokazują się, gdy aplikacja jest otwarta (także w tle w przeglądarce). Gdy aplikacja jest zamknięta, nie przyjdą.
+        </p>
+        <NotifyHint />
+      </section>
       <div className="panel-links">
         <a className="card link-card" href={href({ name: 'modules' })}>
           <span>

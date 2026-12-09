@@ -110,3 +110,46 @@ describe('Bezpieczeństwo danych', () => {
     expect(s.dates).toEqual(base.dates);
   });
 });
+
+import { bankFocus } from './reducer';
+import { dueNow, remindersFor } from '../lib/reminders';
+import { dayItems, blockLength } from './calendar';
+
+describe('Wydarzenia z godzinami i planowanie czasu', () => {
+  it('szybkie dodawanie: zakres godzin, wizyty i zadania z godziną', () => {
+    const a = parseCalendarQuick('Ortodonta dziś 16-16:45', T);
+    expect([a.kind, a.title, a.date, a.time, a.endTime]).toEqual(['event', 'Ortodonta', T, '16:00', '16:45']);
+    const b = parseCalendarQuick('Szkolenie od 9 do 10:30 jutro', T);
+    expect([b.time, b.endTime, b.date]).toEqual(['09:00', '10:30', '2026-12-09']);
+    expect(parseCalendarQuick('Zrobić 2-3 rzeczy', T)).toMatchObject({ kind: 'task', title: 'Zrobić 2-3 rzeczy' });
+    expect(parseCalendarQuick('Zadzwonić do mamy jutro o 12', T)).toMatchObject({ kind: 'task', time: '12:00', date: '2026-12-09' });
+  });
+  it('czas skupienia dolicza się do zadania i do dnia (z limitem po końcu timera)', () => {
+    const start = new Date('2026-12-08T10:00:00').getTime();
+    const s0: AppData = { ...emptyData(), tasks: [task({ id: 'f' })], timer: { taskId: 'f', minutes: 10, startedAt: new Date(start).toISOString(), endsAt: new Date(start + 10 * 60_000).toISOString() } };
+    const s1 = bankFocus(s0, start + 25 * 60_000);
+    expect(s1.tasks[0].spentMin).toBe(25);
+    expect(s1.days['2026-12-08'].focusMin).toBe(25);
+    const s2 = bankFocus(s0, start + 5 * 3600_000); // zapomniany timer: max 10 + 30 min
+    expect(s2.tasks[0].spentMin).toBe(40);
+  });
+  it('przypomnienia: wydarzenie 15 min przed, zadanie o swojej godzinie, raz', () => {
+    const s: AppData = {
+      ...emptyData(),
+      events: [entry({ id: 'o', type: 'event', date: T, time: '16:00', endTime: '16:45', remindMin: 15 })],
+      tasks: [task({ id: 'z', plannedFor: T, plannedTime: '12:00' })],
+    };
+    const list = remindersFor(s, T);
+    const at = (h: string) => new Date(`${T}T${h}:00`).getTime();
+    expect(dueNow(list, at('15:40'), new Set()).map((r) => r.key)).toEqual([]);
+    expect(dueNow(list, at('15:46'), new Set()).map((r) => r.title)).toEqual(['X']);
+    expect(dueNow(list, at('12:00'), new Set()).map((r) => r.title)).toEqual(['Zad']);
+    const shown = new Set(list.map((r) => r.key));
+    expect(dueNow(list, at('15:50'), shown)).toHaveLength(0);
+  });
+  it('zadanie z godziną to blok na osi dnia o długości szacunku', () => {
+    const s: AppData = { ...emptyData(), tasks: [task({ id: 'b', plannedFor: T, plannedTime: '12:00', estimateMin: 45 })] };
+    const [i] = dayItems(s, T, T);
+    expect([i.time, i.endTime, blockLength(i)]).toEqual(['12:00', '12:45', 45]);
+  });
+});

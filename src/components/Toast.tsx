@@ -5,6 +5,8 @@ interface ToastMsg {
   text: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Jak długo widać komunikat (ms), domyślnie 5 s. */
+  duration?: number;
 }
 
 const ToastCtx = createContext<(t: Omit<ToastMsg, 'id'>) => void>(() => {});
@@ -17,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     const msg = { ...t, id: Date.now() };
     setToast(msg);
-    timer.current = window.setTimeout(() => setToast((cur) => (cur?.id === msg.id ? null : cur)), 5000);
+    timer.current = window.setTimeout(() => setToast((cur) => (cur?.id === msg.id ? null : cur)), t.duration ?? 5000);
   }, []);
 
   return (

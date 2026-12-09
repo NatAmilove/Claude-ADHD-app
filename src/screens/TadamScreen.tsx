@@ -1,3 +1,4 @@
+import { minutesLabel } from '../store/calendar';
 import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { AppData, DateStr } from '../data/types';
@@ -70,6 +71,7 @@ export function TadamScreen({ today }: { today: string }) {
         <section className="section">
           <h2 className="day-label">{label(picked)}</h2>
           {lowDay(state, picked) && <p className="muted small">Tego dnia był włączony tryb „Mało energii”.</p>}
+          {(state.days[picked]?.focusMin ?? 0) > 0 && <p className="small">Czas skupienia w „Zacznij teraz”: {minutesLabel(state.days[picked]!.focusMin!)}.</p>}
           {tadamCount(state, picked) > 0 ? <TadamList date={picked} /> : <p className="empty">Tego dnia nic tu nie zapisano. Może był to dzień na odpoczynek albo po prostu nie było czasu dopisać.</p>}
         </section>
       )}

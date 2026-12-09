@@ -6,6 +6,7 @@ import { inboxItems } from './store/selectors';
 import { needsOnboarding } from './store/onboarding';
 import { navigate } from './lib/router';
 import { BottomNav, SideNav } from './components/BottomNav';
+import { Reminders } from './components/Reminders';
 import { AdminScreen } from './screens/AdminScreen';
 import { FeedbackScreen } from './screens/FeedbackScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -68,6 +69,7 @@ export function App() {
       {route.name === 'feedback' && <FeedbackScreen />}
       {route.name === 'welcome' && <WelcomeScreen />}
       {showNav && <BottomNav route={route} inboxCount={inboxCount} state={state} />}
+      <Reminders />
     </div>
   );
 }

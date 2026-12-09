@@ -117,6 +117,8 @@ export interface DayItem {
   title: string;
   meta: string;
   time?: string;
+  endTime?: string;
+  allDay?: boolean;
   done?: boolean;
   entry?: CalEntry;
   task?: Task;
@@ -138,6 +140,19 @@ const inYear = (d: ImportantDate, y: number) => {
   return toDateStr(new Date(y, d.month - 1, day));
 };
 
+/** „16:00–16:45” albo samo „16:00”. */
+export const timeRange = (a?: string, b?: string) => (a ? (b ? `${a}–${b}` : a) : undefined);
+export const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+export const fromMin = (m: number) => {
+  const c = Math.max(0, Math.min(24 * 60 - 1, m));
+  return `${String(Math.floor(c / 60)).padStart(2, '0')}:${String(c % 60).padStart(2, '0')}`;
+};
+export const addMinutes = (t: string, m: number) => fromMin(toMin(t) + m);
+/** Ile trwa blok na osi dnia (minuty): koniec wydarzenia, szacunek zadania albo domyślnie. */
+export const blockLength = (i: DayItem) => (i.time && i.endTime && toMin(i.endTime) > toMin(i.time) ? toMin(i.endTime) - toMin(i.time) : i.kind === 'event' ? 60 : 30);
+/** Czas w minutach po ludzku: „45 min”, „1 h 20 min”. */
+export const minutesLabel = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+
 /** Wszystko, co przypada na dany dzień. */
 export function dayItems(state: AppData, date: DateStr, today: DateStr): DayItem[] {
   const out: DayItem[] = [];
@@ -155,8 +170,10 @@ export function dayItems(state: AppData, date: DateStr, today: DateStr): DayItem
       key: `e${e.id}`,
       kind: e.type === 'event' ? 'event' : 'routine',
       title: e.title,
-      time: e.time,
-      meta: [e.time, e.repeat ? repeatLabel(e.repeat, e.date) : undefined, e.type === 'routine' ? (e.ifMissed === 'next' ? 'wraca w następnym terminie' : 'czeka, aż zrobię') : undefined, m?.s === 'done' ? 'zrobione' : m?.s === 'skip' ? 'odpuszczone ten raz' : undefined, e.label ? LABEL[e.label] : undefined]
+      time: e.allDay ? undefined : e.time,
+      endTime: e.allDay ? undefined : e.endTime,
+      allDay: e.allDay,
+      meta: [e.allDay ? 'cały dzień' : timeRange(e.time, e.endTime), e.location, e.repeat ? repeatLabel(e.repeat, e.date) : undefined, e.type === 'routine' ? (e.ifMissed === 'next' ? 'wraca w następnym terminie' : 'czeka, aż zrobię') : undefined, m?.s === 'done' ? 'zrobione' : m?.s === 'skip' ? 'odpuszczone ten raz' : undefined, e.label ? LABEL[e.label] : undefined]
         .filter(Boolean)
         .join(' · '),
       done: !!m,
@@ -166,7 +183,11 @@ export function dayItems(state: AppData, date: DateStr, today: DateStr): DayItem
   for (const t of state.tasks) {
     if (t.kind !== 'task' || t.droppedAt) continue;
     if (t.due === date) out.push({ key: `t${t.id}`, kind: 'due', title: t.title, meta: t.status === 'done' ? 'zrobione' : 'termin', done: t.status === 'done', task: t });
-    else if (t.plannedFor === date && (isOpen(t) || date < today)) out.push({ key: `p${t.id}`, kind: 'planned', title: t.title, meta: t.status === 'done' ? 'zrobione' : 'zaplanowane na ten dzień', done: t.status === 'done', task: t });
+    else if (t.plannedFor === date && (isOpen(t) || date < today)) {
+      const time = t.plannedTime;
+      const meta = [time && timeRange(time, addMinutes(time, t.estimateMin ?? 30)), t.status === 'done' ? 'zrobione' : time ? undefined : 'zaplanowane na ten dzień', t.estimateMin ? `ok. ${t.estimateMin} min` : undefined];
+      out.push({ key: `p${t.id}`, kind: 'planned', title: t.title, time, endTime: time ? addMinutes(time, t.estimateMin ?? 30) : undefined, meta: meta.filter(Boolean).join(' · '), done: t.status === 'done', task: t });
+    }
   }
   const order: Record<DayItemKind, number> = { date: 0, event: 1, routine: 2, due: 3, planned: 4 };
   return out.sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99') || order[a.kind] - order[b.kind]);
@@ -280,6 +301,7 @@ export interface QuickParse {
   title: string;
   date?: DateStr;
   time?: string;
+  endTime?: string;
   repeat?: Recurrence;
   dateKind?: DateKind;
   label?: CalEntry['label'];
@@ -287,7 +309,7 @@ export interface QuickParse {
   year?: number;
 }
 
-const EVENT_WORDS = /\b(spotkanie|szkolenie|webinar|wizyta|dentysta|lekarz|lekarza|kurs|koncert|wyjazd|urlop|zebranie|konferencja|warsztaty|kino|teatr)\b/i;
+const EVENT_WORDS = /(?<!\p{L})(spotkani|szkoleni|webinar|wizyt|dentyst|lekarz|ortodont|stomatolog|fryzjer|kosmetyczk|manicure|badani|rezonans|usg|terapi|terapeut|psycholog|psychiatr|fizjoterap|rehabilitac|weterynarz|kurs|koncert|wyjazd|urlop|zebrani|konferencj|warsztat|kino|teatr|mecz|rozmow)\p{L}*/iu;
 
 /** Rozpoznaje datę, godzinę, powtarzanie i rodzaj wpisu z jednej linijki. Zawsze pokazujemy podgląd przed zapisem. */
 export function parseCalendarQuick(text: string, today: DateStr): QuickParse {
@@ -321,8 +343,18 @@ export function parseCalendarQuick(text: string, today: DateStr): QuickParse {
     else if (take(/\s(co\s+rok|co\s+roku|raz\s+w\s+roku)\b/i)) q.repeat = { freq: 'year', interval: 1 };
   }
 
-  // Godzina
-  if (((m = take(/\s(?:o|godz\.?)\s*(\d{1,2})[:.](\d{2})\b/i)) || (m = take(/\s(\d{1,2}):(\d{2})\b/))) && +m[1] < 24 && +m[2] < 60) q.time = `${m[1].padStart(2, '0')}:${m[2]}`;
+  // Godzina: najpierw zakres „16–16:45”, „od 9 do 10:30”
+  const RANGE = /\s(?:od\s+|o\s+|godz\.?\s*)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:-|–|—|do)\s*(\d{1,2})(?:[:.](\d{2}))?(?=\s)/i;
+  const rng = peek(RANGE);
+  if (rng && +rng[1] < 24 && +rng[3] < 24 && +(rng[2] ?? 0) < 60 && +(rng[4] ?? 0) < 60 && (rng[2] || rng[4] || /^\s(od|o|godz)/i.test(rng[0]))) {
+    take(RANGE);
+    q.time = `${rng[1].padStart(2, '0')}:${rng[2] ?? '00'}`;
+    q.endTime = `${rng[3].padStart(2, '0')}:${rng[4] ?? '00'}`;
+    if (q.endTime <= q.time) q.endTime = undefined;
+  }
+  if (q.time) {
+    /* zakres już rozpoznany */
+  } else if (((m = take(/\s(?:o|godz\.?)\s*(\d{1,2})[:.](\d{2})\b/i)) || (m = take(/\s(\d{1,2}):(\d{2})\b/))) && +m[1] < 24 && +m[2] < 60) q.time = `${m[1].padStart(2, '0')}:${m[2]}`;
   else if ((m = take(/\so\s+(\d{1,2})\b/i)) && +m[1] < 24) q.time = `${m[1].padStart(2, '0')}:00`;
 
   // Data
@@ -340,7 +372,7 @@ export function parseCalendarQuick(text: string, today: DateStr): QuickParse {
       if (y) q.year = y;
     } else if ((m = take(/\s(\d{1,2})\s+(sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|paz|lis|gru)\p{L}*\.?(?:\s+(\d{4}))?/iu))) {
       q.date = future(MONTHS[m[2].toLowerCase()], +m[1], m[3] ? +m[3] : undefined);
-    } else if (take(/\s(dziś|dzis|dzisiaj)\b/i)) q.date = today;
+    } else if (take(/\s(dziś|dzis|dzisiaj)(?=\s)/i)) q.date = today;
     else if (take(/\s(jutro)\b/i)) q.date = addDays(today, 1);
     else if (take(/\s(pojutrze)\b/i)) q.date = addDays(today, 2);
     else {
@@ -364,6 +396,8 @@ export function parseCalendarQuick(text: string, today: DateStr): QuickParse {
     q.kind = 'date';
     q.dateKind = 'other';
   } else if (q.repeat) q.kind = EVENT_WORDS.test(rest) ? 'event' : 'routine';
+  // „Zadzwonić do mamy o 12” – czynność do zrobienia z godziną to zadanie z zarezerwowanym czasem.
+  else if (q.time && !EVENT_WORDS.test(rest) && /^\s*\p{L}+(ć|c)(?=\s)/u.test(rest)) q.kind = 'task';
   else if (q.time || EVENT_WORDS.test(rest)) q.kind = 'event';
   else q.kind = 'task';
   if (q.repeat && !q.date) q.date = firstFrom(q.repeat, today);

@@ -1,3 +1,4 @@
+import { addMinutes, minutesLabel } from '../store/calendar';
 import { useState } from 'react';
 import type { Category, Energy, Status, Task } from '../data/types';
 import { CATEGORIES, MAX_PRIORITIES, STATUSES } from '../data/types';
@@ -283,6 +284,23 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
               }}
             />
           </label>
+          {task.plannedFor && (
+            <label className="row gap pick-day">
+              <span className="field-label">O której? (opcjonalnie)</span>
+              <input type="time" className="date-input" value={task.plannedTime ?? ''} onChange={(e) => update({ plannedTime: e.target.value || undefined })} />
+              {task.plannedTime && (
+                <button className="link-like small" onClick={() => update({ plannedTime: undefined })}>
+                  Bez godziny
+                </button>
+              )}
+            </label>
+          )}
+          {task.plannedFor && task.plannedTime && (
+            <p className="hint">
+              Czas zarezerwowany: {task.plannedTime}
+              {task.estimateMin ? `–${addMinutes(task.plannedTime, task.estimateMin)}` : ''}. Widać go na osi dnia w Kalendarzu, a o tej godzinie przypomnę – z przyciskiem „Zacznij teraz”.
+            </p>
+          )}
           {plannedToday && !task.priority && prioritiesFull && (
             <p className="hint">Masz już trzy priorytety – i to wystarczy. To zadanie jest w „Jeśli starczy sił”.</p>
           )}
@@ -330,6 +348,23 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
                   onChange={(e) => update({ estimateMin: Number(e.target.value) > 0 ? Number(e.target.value) : undefined })}
                 />
               </div>
+            </Field>
+
+            <Field label="Ile zajęło">
+              <div className="row gap wrap-row">
+                <input
+                  className="mini-input"
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  aria-label="Ile minut zajęło"
+                  value={task.spentMin ?? ''}
+                  onChange={(e) => update({ spentMin: Number(e.target.value) > 0 ? Math.round(Number(e.target.value)) : undefined })}
+                />
+                <span className="small muted">min</span>
+                {spentNote(task) && <span className="small">{spentNote(task)}</span>}
+              </div>
+              <span className="muted small">Liczy się samo w „Zacznij teraz”. Możesz też wpisać albo poprawić ręcznie.</span>
             </Field>
 
             <Field label="Termin">
@@ -481,4 +516,11 @@ function ChipSelect<T extends string>({
       ))}
     </div>
   );
+}
+
+/** Spokojne porównanie z planem – bez ocen, tylko informacja na przyszłość. */
+function spentNote(t: { spentMin?: number; estimateMin?: number }) {
+  if (!t.spentMin) return '';
+  const spent = `zajęło ok. ${minutesLabel(t.spentMin)}`;
+  return t.estimateMin ? `${spent} (planowane ${minutesLabel(t.estimateMin)})` : spent;
 }

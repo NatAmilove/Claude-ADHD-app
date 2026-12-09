@@ -1,3 +1,4 @@
+import { TodayAgenda } from '../components/TodayAgenda';
 import { ThemeToggle } from '../components/ThemeToggle';
 import type { AppData, Task } from '../data/types';
 import { LONG_PLAN, MAX_PRIORITIES } from '../data/types';
@@ -263,6 +264,9 @@ export function TodayScreen({ today }: { today: string }) {
               </span>
             </a>
           )}
+          <div className="o1">
+            <TodayAgenda today={today} />
+          </div>
           <div className="o1">
             <AskWidget today={today} />
           </div>

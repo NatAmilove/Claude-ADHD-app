@@ -53,6 +53,10 @@ export interface Task {
   rest?: boolean;
   /** Świadomie odpuszczone (ISO). Sprawa znika z list, ale można ją przywrócić. */
   droppedAt?: string;
+  /** Godzina „HH:MM” w dniu plannedFor – zarezerwowany czas na zadanie (blok na osi dnia). */
+  plannedTime?: string;
+  /** Ile minut faktycznie zajęło (z „Zacznij teraz” albo wpisane ręcznie). */
+  spentMin?: number;
   /** Kiedy ostatnio odpowiedziano „Nadal aktualne” na pytanie „Co z tym?” – pytamy znowu za kilka dni. */
   askedOn?: DateStr;
 }
@@ -88,6 +92,13 @@ export interface CalEntry {
   date: DateStr;
   /** Godzina „HH:MM” (opcjonalnie). */
   time?: string;
+  /** Godzina końca „HH:MM” (opcjonalnie). */
+  endTime?: string;
+  /** Wydarzenie na cały dzień (bez godzin). */
+  allDay?: boolean;
+  location?: string;
+  /** Przypomnienie: ile minut przed początkiem (0 = o czasie). Brak = bez przypomnienia. */
+  remindMin?: number;
   repeat?: Recurrence;
   /** Sprawa cykliczna niezrobiona w terminie: czeka, aż zrobię, albo wraca w następnym terminie. */
   ifMissed?: 'wait' | 'next';
@@ -107,6 +118,8 @@ export interface DayState {
   lowEnergy?: boolean;
   /** Czy tego dnia aplikacja była otwarta – za każdy taki dzień jest iskierka dla towarzysza. */
   opened?: boolean;
+  /** Minuty skupienia w trybie „Zacznij teraz” tego dnia. */
+  focusMin?: number;
   /** Czas ostatniej zmiany (ISO) – potrzebny do synchronizacji. */
   updatedAt?: string;
 }
@@ -117,6 +130,8 @@ export interface FocusTimer {
   minutes: number;
   /** ISO – kiedy timer się kończy. */
   endsAt: string;
+  /** ISO – kiedy timer wystartował (do liczenia, ile trwało skupienie). */
+  startedAt?: string;
 }
 
 /** Moduły, które użytkownik sam włącza i wyłącza. */

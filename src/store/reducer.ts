@@ -26,6 +26,7 @@ import type {
 import { gadget, sparkBalance } from './pet';
 import { MAX_PRIORITIES } from '../data/types';
 import { newId } from '../lib/id';
+import { toDateStr } from '../lib/date';
 import { parseQuickAdd } from '../lib/quickAdd';
 import { isCarried, prioritiesFor } from './selectors';
 
@@ -124,6 +125,22 @@ function patchSteps(state: AppData, id: string, fn: (steps: Step[]) => Step[]): 
     const status = t.status === 'todo' && started ? 'doing' : t.status;
     return { ...t, steps, status };
   });
+}
+
+
+/** Doliczenie czasu skupienia: od startu timera do teraz, najwyżej 30 min po jego końcu (gdy ktoś zapomni zamknąć). */
+export function bankFocus(state: AppData, nowMs = Date.now()): AppData {
+  const tm = state.timer;
+  if (!tm?.startedAt) return state;
+  const start = new Date(tm.startedAt).getTime();
+  const cap = new Date(tm.endsAt).getTime() + 30 * 60_000;
+  const min = Math.round((Math.min(nowMs, cap) - start) / 60_000);
+  if (!(min >= 1)) return state;
+  const day = toDateStr(new Date(nowMs));
+  const at = new Date(nowMs).toISOString();
+  const tasks = state.tasks.map((t) => (t.id === tm.taskId ? { ...t, spentMin: (t.spentMin ?? 0) + min, updatedAt: at } : t));
+  const d = state.days[day] ?? {};
+  return { ...state, tasks, days: { ...state.days, [day]: { ...d, focusMin: (d.focusMin ?? 0) + min, updatedAt: at } } };
 }
 
 export function reducer(state: AppData, action: Action): AppData {
@@ -241,7 +258,7 @@ export function reducer(state: AppData, action: Action): AppData {
     }
 
     case 'unplan':
-      return patchTask(state, action.id, (t) => ({ ...t, plannedFor: undefined, priority: undefined }));
+      return patchTask(state, action.id, (t) => ({ ...t, plannedFor: undefined, priority: undefined, plannedTime: undefined }));
 
     case 'unplanCarried': {
       // Wszystkie sprawy przeniesione z poprzednich dni wracają do Skrzynki.
@@ -264,7 +281,7 @@ export function reducer(state: AppData, action: Action): AppData {
       }));
 
     case 'pause': {
-      const s = patchTask(state, action.id, (t) => ({
+      const s = patchTask(state.timer?.taskId === action.id ? bankFocus(state) : state, action.id, (t) => ({
         ...t,
         status: t.status === 'todo' ? 'doing' : t.status,
         resumeNote: action.note?.trim() || t.resumeNote,
@@ -274,7 +291,7 @@ export function reducer(state: AppData, action: Action): AppData {
     }
 
     case 'complete': {
-      const s = patchTask(state, action.id, (t) => ({
+      const s = patchTask(state.timer?.taskId === action.id ? bankFocus(state) : state, action.id, (t) => ({
         ...t,
         status: 'done',
         doneAt: nowIso(),
@@ -303,18 +320,21 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'startTimer': {
       const now = action.now ?? Date.now();
+      // „Jeszcze 5 minut”: najpierw doliczamy to, co już było.
+      const base = state.timer ? bankFocus(state, now) : state;
       return {
-        ...state,
+        ...base,
         timer: {
           taskId: action.taskId,
           minutes: action.minutes,
           endsAt: new Date(now + action.minutes * 60_000).toISOString(),
+          startedAt: new Date(now).toISOString(),
         },
       };
     }
 
     case 'clearTimer':
-      return state.timer ? { ...state, timer: undefined } : state;
+      return state.timer ? { ...bankFocus(state), timer: undefined } : state;
 
     case 'clearDemo': {
       const tasks = state.tasks.filter((t) => !t.demo);
