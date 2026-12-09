@@ -14,7 +14,7 @@ export function ModulesScreen() {
       <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Moje moduły</p>
-        <h1>Dobierz aplikację do siebie</h1>
+        <h1>Dobierz moduły do Twoich potrzeb</h1>
       </header>
       <p className="muted">
         Każdy mózg działa inaczej. Włącz tylko to, co Ci pomaga. Dzisiaj, Skrzynka i „Zacznij teraz” działają zawsze.
