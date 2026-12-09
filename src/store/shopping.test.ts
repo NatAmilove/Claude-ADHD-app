@@ -3,7 +3,7 @@ import { emptyData } from '../data/storage';
 import type { AppData, ShopItem } from '../data/types';
 import { collectChanges, emptySynced, splitRemote } from '../sync/changes';
 import { reducer } from './reducer';
-import { ANY, alreadyOn, boughtBefore, effectiveList, inCart, newShop, splitItems, staleHistory, toBuy } from './shopping';
+import { ANY, alreadyOn, boughtBefore, effectiveList, inCart, listText, newShop, splitItems, staleHistory, toBuy } from './shopping';
 
 const now = '2026-12-09T10:00:00.000Z';
 const item = (p: Partial<ShopItem>): ShopItem => ({ id: 'i', listId: ANY, text: 'mleko', createdAt: now, updatedAt: now, ...p });
@@ -50,5 +50,15 @@ describe('Lista zakupów', () => {
     expect(ch.filter((c) => c.kind === 'sitem')).toHaveLength(1);
     expect(splitRemote(ch).shopItems[0].id).toBe('x');
     expect(s.tasks).toEqual(base.tasks);
+  });
+});
+
+describe('Szybki eksport listy', () => {
+  it('tekst z produktami do kupienia, pogrupowany według sklepów', () => {
+    const shop = newShop(emptyData(), 'Lidl', now);
+    const s = withData({ shops: [shop], shopItems: [item({ id: 'a', text: 'mleko' }), item({ id: 'b', text: 'chleb', listId: shop.id }), item({ id: 'c', text: 'kupione', done: true })] });
+    expect(listText(s, 'all')).toBe('Gdziekolwiek:\n☐ mleko\n\nLidl:\n☐ chleb');
+    expect(listText(s, shop.id)).toBe('Lidl:\n☐ chleb');
+    expect(listText(withData({}), 'all')).toBe('');
   });
 });

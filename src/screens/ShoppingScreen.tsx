@@ -5,6 +5,8 @@ import { Icon } from '../components/Icon';
 import { ModuleOff } from '../components/ModuleOff';
 import { useToast } from '../components/Toast';
 import { useStore } from '../store/StoreContext';
+import { useSync } from '../sync/SyncContext';
+import { ShareListPanel } from '../components/ShareListPanel';
 import {
   ANY,
   SHOP_SUGGESTIONS,
@@ -14,6 +16,7 @@ import {
   effectiveList,
   inCart,
   listName,
+  listText,
   newItem,
   newShop,
   shops,
@@ -30,6 +33,9 @@ const VIEW_KEY = 'spokojny-dzien:shop-view';
 export function ShoppingScreen() {
   const { state, dispatch } = useStore();
   const toast = useToast();
+  const sync = useSync();
+  const sharedIds = new Set(sync.shared.map((l) => l.id));
+  const myName = sync.session?.email.split('@')[0];
   const allShops = shops(state);
   const [view, setViewRaw] = useState<View>(() => localStorage.getItem(VIEW_KEY) || 'all');
   const validView = view === 'all' || view === ANY || allShops.some((s) => s.id === view) ? view : 'all';
@@ -60,6 +66,29 @@ export function ShoppingScreen() {
     setText('');
     inputRef.current?.focus();
   };
+
+  /** Przeniesienie między listą prywatną a wspólną (albo dwiema wspólnymi) = nowy wpis, żeby nie mieszać danych różnych osób. */
+  const move = (i: ShopItem, listId: string) => {
+    const from = effectiveList(state, i);
+    if (sharedIds.has(from) || sharedIds.has(listId)) {
+      dispatch({ type: 'remove', entity: 'shopItems', id: i.id });
+      const { addedBy: _a, ...rest } = i;
+      dispatch({ type: 'upsert', entity: 'shopItems', record: { ...rest, ...newItem(listId, i.text), done: i.done, doneAt: i.doneAt } });
+    } else save(i, { listId });
+  };
+
+  const exportText = listText(state, validView);
+  const copyList = async () => {
+    try {
+      await navigator.clipboard.writeText(exportText);
+      toast({ text: 'Lista skopiowana. Wklej ją w wiadomości albo notatce.' });
+    } catch {
+      toast({ text: 'Nie udało się skopiować. Zaznacz i skopiuj ręcznie z okna, które się pojawi.' });
+      window.prompt('Lista zakupów', exportText);
+    }
+  };
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const sendList = () => navigator.share({ title: 'Lista zakupów', text: exportText }).catch(() => undefined);
 
   const toggle = (i: ShopItem) => save(i, i.done ? { done: false, doneAt: undefined } : { done: true, doneAt: now() });
 
@@ -99,7 +128,7 @@ export function ShoppingScreen() {
         <ViewChip on={validView === 'all'} onClick={() => setView('all')} label="Wszystko" count={allToBuyCount(state)} />
         <ViewChip on={validView === ANY} onClick={() => setView(ANY)} label="Gdziekolwiek" count={toBuyCount(state, ANY)} />
         {allShops.map((s) => (
-          <ViewChip key={s.id} on={validView === s.id} onClick={() => setView(s.id)} label={s.name} count={toBuyCount(state, s.id)} />
+          <ViewChip key={s.id} on={validView === s.id} onClick={() => setView(s.id)} label={s.name} count={toBuyCount(state, s.id)} shared={sharedIds.has(s.id)} />
         ))}
         <button className="chip outline" aria-expanded={addingShop} onClick={() => setAddingShop((v) => !v)}>
           <Icon name="plus" size={16} /> Sklep
@@ -149,11 +178,24 @@ export function ShoppingScreen() {
             )}
             <ul className="list shop-list">
               {g.items.map((i) => (
-                <ItemRow key={i.id} item={i} onToggle={() => toggle(i)} onSave={(p) => save(i, p)} onRemove={() => dispatch({ type: 'remove', entity: 'shopItems', id: i.id })} />
+                <ItemRow key={i.id} item={i} by={sharedIds.has(g.id) && i.addedBy !== myName ? i.addedBy : undefined} onToggle={() => toggle(i)} onSave={(p) => save(i, p)} onMove={(l) => move(i, l)} onRemove={() => dispatch({ type: 'remove', entity: 'shopItems', id: i.id })} />
               ))}
             </ul>
           </section>
         ),
+      )}
+
+      {exportText && (
+        <div className="row gap wrap shop-export">
+          <button className="btn ghost small" onClick={copyList}>
+            <Icon name="copy" size={16} /> Kopiuj listę
+          </button>
+          {canShare && (
+            <button className="btn ghost small" onClick={sendList}>
+              <Icon name="send" size={16} /> Wyślij…
+            </button>
+          )}
+        </div>
       )}
 
       {cart.length > 0 && (
@@ -163,7 +205,7 @@ export function ShoppingScreen() {
           </div>
           <ul className="list shop-list">
             {cart.map((i) => (
-              <ItemRow key={i.id} item={i} showList={validView === 'all'} onToggle={() => toggle(i)} onSave={(p) => save(i, p)} onRemove={() => dispatch({ type: 'remove', entity: 'shopItems', id: i.id })} />
+              <ItemRow key={i.id} item={i} showList={validView === 'all'} onToggle={() => toggle(i)} onSave={(p) => save(i, p)} onMove={(l) => move(i, l)} onRemove={() => dispatch({ type: 'remove', entity: 'shopItems', id: i.id })} />
             ))}
           </ul>
           <button className="btn soft" onClick={clearCart}>
@@ -186,21 +228,42 @@ export function ShoppingScreen() {
         </section>
       )}
 
-      {shop && <ShopSettings key={shop.id} id={shop.id} name={shop.name} onDeleted={() => setView('all')} />}
+      {shop && <ShareListPanel key={`s${shop.id}`} id={shop.id} name={shop.name} onLeft={() => setView('all')} />}
+      {shop && sync.shared.find((l) => l.id === shop.id)?.role !== 'member' && (
+        <ShopSettings key={shop.id} id={shop.id} name={shop.name} sharedWith={(sync.shared.find((l) => l.id === shop.id)?.members.length ?? 1) - 1} onDeleted={() => setView('all')} />
+      )}
     </main>
   );
 }
 
-function ViewChip({ on, onClick, label, count }: { on: boolean; onClick: () => void; label: string; count: number }) {
+function ViewChip({ on, onClick, label, count, shared }: { on: boolean; onClick: () => void; label: string; count: number; shared?: boolean }) {
   return (
     <button className={`chip${on ? ' selected' : ''}`} aria-pressed={on} onClick={onClick}>
+      {shared && <Icon name="people" size={15} />}
       {label}
+      {shared && <span className="sr-only"> (wspólna)</span>}
       {count > 0 && <span className="chip-count">{count}</span>}
     </button>
   );
 }
 
-function ItemRow({ item, showList, onToggle, onSave, onRemove }: { item: ShopItem; showList?: boolean; onToggle: () => void; onSave: (p: Partial<ShopItem>) => void; onRemove: () => void }) {
+function ItemRow({
+  item,
+  showList,
+  by,
+  onToggle,
+  onSave,
+  onMove,
+  onRemove,
+}: {
+  item: ShopItem;
+  showList?: boolean;
+  by?: string;
+  onToggle: () => void;
+  onSave: (p: Partial<ShopItem>) => void;
+  onMove: (listId: string) => void;
+  onRemove: () => void;
+}) {
   const { state } = useStore();
   const [moving, setMoving] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -227,7 +290,7 @@ function ItemRow({ item, showList, onToggle, onSave, onRemove }: { item: ShopIte
         ) : (
           <button className="task-main shop-text" onClick={() => !item.done && setEditing(true)} aria-label={item.done ? item.text : `Popraw: ${item.text}`} disabled={item.done}>
             <span className="task-title">{item.text}</span>
-            {showList && <span className="task-meta">{listName(state, current)}</span>}
+            {(showList || by) && <span className="task-meta">{[showList ? listName(state, current) : '', by ? `od: ${by}` : ''].filter(Boolean).join(' · ')}</span>}
           </button>
         )}
         {!item.done && !editing && (
@@ -251,7 +314,7 @@ function ItemRow({ item, showList, onToggle, onSave, onRemove }: { item: ShopIte
               key={id}
               className="chip"
               onClick={() => {
-                onSave({ listId: id });
+                onMove(id);
                 setMoving(false);
               }}
             >
@@ -301,7 +364,7 @@ function ShopForm({ existing, initial = '', onSave, onCancel }: { existing: stri
   );
 }
 
-function ShopSettings({ id, name, onDeleted }: { id: string; name: string; onDeleted: () => void }) {
+function ShopSettings({ id, name, sharedWith, onDeleted }: { id: string; name: string; sharedWith: number; onDeleted: () => void }) {
   const { state, dispatch } = useStore();
   const toast = useToast();
   const [renaming, setRenaming] = useState(false);
@@ -324,7 +387,14 @@ function ShopSettings({ id, name, onDeleted }: { id: string; name: string; onDel
   const remove = () => {
     const now = new Date().toISOString();
     const moved = (state.shopItems ?? []).filter((i) => i.listId === id && !i.cleared);
-    for (const i of moved) dispatch({ type: 'upsert', entity: 'shopItems', record: { ...i, listId: ANY, updatedAt: now } });
+    // Produkty wspólnej listy przechodzą do Twojego „Gdziekolwiek” jako nowe wpisy (u innych osób lista znika).
+    const shared = (state.shopItems ?? []).some((i) => i.listId === id && i.addedBy) || sharedWith > 0;
+    for (const i of moved) {
+      if (shared) {
+        dispatch({ type: 'remove', entity: 'shopItems', id: i.id });
+        dispatch({ type: 'upsert', entity: 'shopItems', record: { ...newItem(ANY, i.text, now), done: i.done, doneAt: i.doneAt } });
+      } else dispatch({ type: 'upsert', entity: 'shopItems', record: { ...i, listId: ANY, updatedAt: now } });
+    }
     dispatch({ type: 'remove', entity: 'shops', id });
     toast({ text: moved.length ? `Sklep usunięty. Produkty (${moved.length}) są teraz w „Gdziekolwiek”.` : 'Sklep usunięty.' });
     onDeleted();
@@ -334,7 +404,10 @@ function ShopSettings({ id, name, onDeleted }: { id: string; name: string; onDel
     <div className="shop-settings">
       {confirm ? (
         <div className="card soft">
-          <p>Usunąć sklep „{name}”? Produkty z tej listy nie znikną – przejdą do „Gdziekolwiek”.</p>
+          <p>
+            Usunąć sklep „{name}”? Produkty z tej listy nie znikną – przejdą do Twojego „Gdziekolwiek”.
+            {sharedWith > 0 && ` Lista zniknie też u ${sharedWith === 1 ? 'osoby, której ją udostępniłaś' : `${sharedWith} osób, którym ją udostępniłaś`}.`}
+          </p>
           <div className="row gap">
             <button className="btn soft small" onClick={remove}>
               Tak, usuń sklep

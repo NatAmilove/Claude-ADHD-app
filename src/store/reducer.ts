@@ -70,6 +70,8 @@ export type Action =
   | { type: 'wearGadget'; slot: GadgetSlot; id: string | undefined }
   | { type: 'upsert'; entity: ListEntity; record: ListRecord }
   | { type: 'remove'; entity: ListEntity; id: string }
+  /** Lista przestała być wspólna dla tej osoby (usunięta, wypisana) – znika z urządzenia, bez usuwania na serwerze. */
+  | { type: 'purgeLists'; ids: string[] }
   | ({ type: 'mergeRemote' } & RemoteBundle);
 
 /** Listy rekordów modułów Kolekcje, Ważne daty i Do przemyślenia – obsługiwane wspólnie. */
@@ -472,6 +474,14 @@ export function reducer(state: AppData, action: Action): AppData {
       return { ...state, [action.entity]: next };
     }
 
+    case 'purgeLists': {
+      const gone = new Set(action.ids);
+      return {
+        ...state,
+        shops: (state.shops ?? []).filter((s) => !gone.has(s.id)),
+        shopItems: (state.shopItems ?? []).filter((i) => !gone.has(i.listId)),
+      };
+    }
     case 'remove': {
       const next: AppData = { ...state, [action.entity]: ((state[action.entity] ?? []) as ListRecord[]).filter((r) => r.id !== action.id) };
       // Usunięcie kolekcji usuwa też jej pozycje.

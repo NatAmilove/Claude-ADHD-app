@@ -94,3 +94,16 @@ export function staleHistory(state: AppData): ShopItem[] {
   }
   return stale;
 }
+
+/**
+ * Lista jako zwykły tekst – do skopiowania albo wysłania w wiadomości.
+ * Tylko rzeczy do kupienia; w widoku „Wszystko” pogrupowane według sklepów.
+ */
+export function listText(state: AppData, view: string | 'all'): string {
+  const ids = view === 'all' ? [ANY, ...shops(state).map((s) => s.id)] : [view];
+  const blocks = ids
+    .map((id) => ({ id, items: toBuy(state, id) }))
+    .filter((g) => g.items.length > 0)
+    .map((g) => `${listName(state, g.id)}:\n${g.items.map((i) => `☐ ${i.text}`).join('\n')}`);
+  return blocks.join('\n\n');
+}

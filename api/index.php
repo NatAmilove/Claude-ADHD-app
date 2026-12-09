@@ -13,8 +13,15 @@ declare(strict_types=1);
 //   GET  /api/feedback                             – moje zgłoszenia
 //   GET  /api/admin/feedback                       – skrzynka admina
 //   POST /api/admin/feedback {id, status, reply}
+//   POST /api/lists/share {list}         – udostępnij sklep (nowy link)
+//   POST /api/lists/info {token}         – czym jest zaproszenie
+//   POST /api/lists/join {token}         – dołącz do listy
+//   POST /api/lists/leave {list}         – opuść listę
+//   POST /api/lists/remove {list, user}  – właścicielka usuwa osobę
+//   POST /api/lists/unshare {list}       – właścicielka kończy udostępnianie (osoby i link znikają)
 
 require __DIR__ . '/lib.php';
+require __DIR__ . '/sharing.php';
 
 // Trasa: z .htaccess (?route=...) albo – przy `php -S` – z adresu.
 $route = $_GET['route'] ?? null;
@@ -34,7 +41,10 @@ try {
         case 'POST register':
             $in = body();
             $invite = (string)(config()['invite_code'] ?? '');
-            if ($invite !== '' && !hash_equals($invite, trim((string)($in['invite'] ?? '')))) {
+            $listInvite = trim((string)($in['listInvite'] ?? ''));
+            // Link do wspólnej listy też jest zaproszeniem – osoba zaproszona nie potrzebuje kodu.
+            $byList = $listInvite !== '' && invite_list($listInvite) !== null;
+            if ($invite !== '' && !$byList && !hash_equals($invite, trim((string)($in['invite'] ?? '')))) {
                 throw new HttpError(403, 'Niepoprawny kod zaproszenia.');
             }
             $email = normalize_email($in['email'] ?? '');
@@ -49,6 +59,9 @@ try {
             db()->prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)')
                 ->execute([$email, password_hash($password, PASSWORD_DEFAULT)]);
             $id = (int)db()->lastInsertId();
+            if ($byList) {
+                join_list($id, $listInvite);
+            }
             respond(201, ['token' => issue_token($id), 'user' => ['email' => $email, 'plan' => 'free', 'role' => 'user']]);
 
         case 'POST login':
@@ -201,6 +214,8 @@ try {
             $changes = array_map('validate_change', $changes);
             $uid = (int)$user['id'];
             $pdo = db();
+            $listCursors = is_array($in['lists'] ?? null) ? $in['lists'] : [];
+            $lists = my_lists($uid);
 
             $pdo->beginTransaction();
             try {
@@ -216,6 +231,17 @@ try {
                        deleted = VALUES(deleted), rev = VALUES(rev)'
                 );
                 foreach ($changes as $c) {
+                    // Sklep i produkty wspólnej listy zapisują się na tej liście, nie w danych prywatnych.
+                    $target = shared_target($c, $lists, $uid);
+                    if ($target === false) {
+                        continue;
+                    }
+                    if ($target !== null && shared_put($target, $c, $uid)) {
+                        if ($c['kind'] === 'shop' && $c['deleted']) {
+                            unset($lists[$target]);
+                        }
+                        continue;
+                    }
                     $get->execute([$uid, $c['kind'], $c['id']]);
                     $current = $get->fetchColumn();
                     // Wygrywa nowsza zmiana. Starsza (np. z urządzenia, które długo było offline) jest pomijana.
@@ -241,11 +267,49 @@ try {
             $more = count($rows) > PULL_LIMIT;
             $rows = array_slice($rows, 0, PULL_LIMIT);
             $newCursor = $rows ? (int)end($rows)['rev'] : max($cursor, $rev);
+            [$sharedChanges, $sharedCursors, $sharedMore, $sharedMeta] = shared_pull($uid, $listCursors);
             respond(200, [
                 'cursor' => $more ? $newCursor : max($newCursor, $rev),
-                'more' => $more,
-                'changes' => array_map('row_to_change', $rows),
+                'more' => $more || $sharedMore,
+                'changes' => [...array_map('row_to_change', $rows), ...$sharedChanges],
+                'listCursors' => (object)$sharedCursors,
+                'lists' => $sharedMeta,
             ]);
+
+        case 'POST lists/share':
+            $user = require_user();
+            $listId = require_list_id(body()['list'] ?? '');
+            respond(200, share_list((int)$user['id'], $listId));
+
+        case 'POST lists/info':
+            require_user();
+            respond(200, invite_info((string)(body()['token'] ?? '')));
+
+        case 'POST lists/join':
+            $user = require_user();
+            respond(200, ['list' => join_list((int)$user['id'], (string)(body()['token'] ?? ''))]);
+
+        case 'POST lists/leave':
+            $user = require_user();
+            $listId = require_list_id(body()['list'] ?? '');
+            db()->prepare("DELETE FROM shared_members WHERE list_id = ? AND user_id = ? AND role <> 'owner'")->execute([$listId, (int)$user['id']]);
+            respond(200, ['ok' => true]);
+
+        case 'POST lists/remove':
+            $user = require_user();
+            $in = body();
+            $listId = require_list_id($in['list'] ?? '');
+            require_owner($listId, (int)$user['id']);
+            db()->prepare("DELETE FROM shared_members WHERE list_id = ? AND user_id = ? AND role <> 'owner'")->execute([$listId, (int)($in['user'] ?? 0)]);
+            respond(200, ['ok' => true]);
+
+        case 'POST lists/unshare':
+            $user = require_user();
+            $listId = require_list_id(body()['list'] ?? '');
+            require_owner($listId, (int)$user['id']);
+            db()->prepare("DELETE FROM shared_members WHERE list_id = ? AND role <> 'owner'")->execute([$listId]);
+            db()->prepare('DELETE FROM shared_invites WHERE list_id = ?')->execute([$listId]);
+            respond(200, ['ok' => true]);
 
         case 'GET export':
             $user = require_user();
@@ -258,6 +322,8 @@ try {
                 'exportedAt' => gmdate('c'),
                 'user' => public_user($user),
                 'records' => array_map('row_to_change', $stmt->fetchAll()),
+                // Wspólne listy zakupów, do których należysz.
+                'sharedRecords' => array_values(array_filter(shared_pull((int)$user['id'], [])[0], fn($c) => !$c['deleted'])),
             ]);
 
         case 'POST account/delete':

@@ -36,7 +36,7 @@ jobs:
         run: |
           npm run build
           mkdir -p dist/api
-          cp api/index.php api/lib.php api/.htaccess api/config.example.php dist/api/
+          cp api/index.php api/lib.php api/sharing.php api/.htaccess api/config.example.php dist/api/
 
       - name: Wysyłka na serwer (FTPS)
         if: env.FTP_SERVER != ''

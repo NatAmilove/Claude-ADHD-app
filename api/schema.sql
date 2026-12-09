@@ -63,3 +63,6 @@ CREATE TABLE IF NOT EXISTS feedback (
   KEY user_idx (user_id),
   CONSTRAINT feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Wspólne listy zakupów (shared_lists, shared_members, shared_invites, shared_records)
+-- tworzą się same przy pierwszym użyciu – zob. ensure_sharing() w api/sharing.php.

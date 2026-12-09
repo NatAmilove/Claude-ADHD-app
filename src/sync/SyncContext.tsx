@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { emptyData } from '../data/storage';
 import { useStore } from '../store/StoreContext';
 import { reducer, type Action } from '../store/reducer';
-import { api, ApiError, syncAvailable } from './api';
+import { api, ApiError, syncAvailable, type SharedList } from './api';
 import { collectChanges, markSynced, splitRemote } from './changes';
 import { loadSession, newSession, saveSession, type Session } from './session';
 
@@ -20,7 +20,11 @@ interface SyncApi {
   error?: string;
   syncNow: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, invite: string) => Promise<void>;
+  register: (email: string, password: string, invite: string, listInvite?: string) => Promise<void>;
+  /** Wspólne listy zakupów, do których należysz. */
+  shared: SharedList[];
+  /** Wywołanie API wspólnych list z tokenem sesji, a potem synchronizacja. */
+  withToken: <T>(fn: (token: string) => Promise<T>) => Promise<T>;
   logout: () => Promise<void>;
   deleteAccount: (password: string) => Promise<void>;
 }
@@ -75,13 +79,35 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       while (changes.length > 0 || more) {
         const batch = changes.slice(0, BATCH);
         changes = changes.slice(BATCH);
-        const res = await api.sync(s.token!, s.cursor, batch);
+        const res = await api.sync(s.token!, s.cursor, batch, s.listCursors ?? {});
         const remote = splitRemote(res.changes);
         apply({ type: 'mergeRemote', ...remote });
+        let synced = markSynced(markSynced(s.synced, batch), res.changes);
+        let listCursors: Record<string, number> | undefined = s.listCursors;
+        let shared: SharedList[] | undefined = s.shared;
+        if (res.lists) {
+          // Lista, której już nie ma wśród Twoich wspólnych (usunięta, wypisana) – znika z urządzenia.
+          const now = new Set(res.lists.map((l) => l.id));
+          const gone = Object.keys(s.listCursors ?? {}).filter((id) => !now.has(id));
+          if (gone.length > 0) {
+            const g = new Set(gone);
+            const st = stateRef.current;
+            const dropped = [
+              ...(st.shops ?? []).filter((x) => g.has(x.id)).map((x) => ({ kind: 'shop', id: x.id, updatedAt: '', deleted: true })),
+              ...(st.shopItems ?? []).filter((x) => g.has(x.listId)).map((x) => ({ kind: 'sitem', id: x.id, updatedAt: '', deleted: true })),
+            ];
+            synced = markSynced(synced, dropped);
+            apply({ type: 'purgeLists', ids: gone });
+          }
+          listCursors = Object.fromEntries(res.lists.map((l) => [l.id, res.listCursors?.[l.id] ?? s!.listCursors?.[l.id] ?? 0]));
+          shared = res.lists;
+        }
         s = {
           ...s,
           cursor: res.cursor,
-          synced: markSynced(markSynced(s.synced, batch), res.changes),
+          synced,
+          listCursors,
+          shared,
           lastSyncAt: new Date().toISOString(),
         };
         setSession(s);
@@ -191,8 +217,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (email: string, password: string, invite: string) => {
-      const res = await api.register(email, password, invite);
+    async (email: string, password: string, invite: string, listInvite?: string) => {
+      const res = await api.register(email, password, invite, listInvite);
       await startSession(res.token, res.user.email, res.user.role);
     },
     [startSession],
@@ -226,6 +252,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     [endSession],
   );
 
+  const withToken = useCallback(
+    async <T,>(fn: (token: string) => Promise<T>): Promise<T> => {
+      const t = sessionRef.current?.token;
+      if (!t) throw new ApiError(401, 'Zaloguj się, żeby korzystać ze wspólnych list.');
+      const out = await fn(t);
+      await syncNow();
+      return out;
+    },
+    [syncNow],
+  );
+
   return (
     <Ctx.Provider
       value={{
@@ -240,6 +277,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         syncNow,
         login,
         register,
+        shared: loggedIn ? (session?.shared ?? []) : [],
+        withToken,
         logout,
         deleteAccount,
       }}

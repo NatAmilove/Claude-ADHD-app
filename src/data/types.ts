@@ -311,6 +311,8 @@ export interface ShopItem {
   doneAt?: string;
   /** Po „Wyczyść kupione” – schowane, służy do podpowiedzi „Kupowane wcześniej”. */
   cleared?: boolean;
+  /** Na wspólnej liście: kto dopisał (podpis z serwera). */
+  addedBy?: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -1,3 +1,4 @@
+import { PENDING_JOIN } from './JoinScreen';
 import { NotifyHint } from '../components/NotifyHint';
 import { setTheme, type Theme } from '../lib/theme';
 import { useTheme } from '../components/ThemeToggle';
@@ -90,6 +91,8 @@ function AuthForm() {
   const [email, setEmail] = useState(sync.session?.email ?? '');
   const [password, setPassword] = useState('');
   const [invite, setInvite] = useState('');
+  // Link do wspólnej listy otwarty przed zalogowaniem – po zalogowaniu wracamy do zaproszenia.
+  const pendingJoin = localStorage.getItem(PENDING_JOIN) ?? undefined;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | undefined>(sync.error);
 
@@ -98,8 +101,8 @@ function AuthForm() {
     setErr(undefined);
     try {
       if (mode === 'login') await sync.login(email, password);
-      else await sync.register(email, password, invite);
-      navigate({ name: 'today' });
+      else await sync.register(email, password, invite, pendingJoin);
+      navigate(pendingJoin ? { name: 'join', token: pendingJoin } : { name: 'today' });
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Coś poszło nie tak.');
     } finally {
@@ -155,7 +158,8 @@ function AuthForm() {
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
-      {mode === 'register' && (
+      {mode === 'register' && pendingJoin && <p className="small muted">Masz link do wspólnej listy – kod zaproszenia nie jest potrzebny.</p>}
+      {mode === 'register' && !pendingJoin && (
         <label className="field">
           <span className="field-label">Kod zaproszenia</span>
           <input className="text-input" autoComplete="off" value={invite} onChange={(e) => setInvite(e.target.value)} />

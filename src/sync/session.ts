@@ -1,4 +1,5 @@
 import { emptySynced, normalizeSynced, type SyncedMap } from './changes';
+import type { SharedList } from './api';
 
 export interface Session {
   token: string | null;
@@ -8,6 +9,10 @@ export interface Session {
   cursor: number;
   synced: SyncedMap;
   lastSyncAt?: string;
+  /** Kursory wspólnych list zakupów (id listy → numer zmiany). */
+  listCursors?: Record<string, number>;
+  /** Wspólne listy, do których należysz (z ostatniej synchronizacji). */
+  shared?: SharedList[];
 }
 
 const KEY = 'spokojny-dzien:session';

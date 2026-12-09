@@ -402,3 +402,15 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] **Sklep:** zmiana nazwy i usunięcie. Po usunięciu produkty nie znikają – przechodzą do „Gdziekolwiek”, także gdy sklep usunięto na innym urządzeniu.
 - Synchronizacja: sklep i każdy produkt to osobny wpis (rodzaje `shop` i `sitem`), więc odhaczanie na telefonie w sklepie nie gryzie się z dopisywaniem na komputerze. Istniejące dane nietknięte.
 - Przy okazji: przyciski „ciche” (np. „Pomiń” w ankiecie) miały szare tło przeglądarki i za słaby kontrast w ciemnym motywie – teraz są przezroczyste. axe-core: 0 błędów w obu motywach, na telefonie i komputerze.
+
+## Zbudowane: wspólne listy zakupów przez link i szybki eksport (9.12.2026)
+
+- [x] **Udostępniasz konkretny sklep, nie cały moduł** (jak w Google Keep czy Notatkach iOS). W widoku sklepu: „Udostępnij listę” → „Utwórz link” → Kopiuj / Wyślij. Wspólne listy mają ikonę dwóch osób.
+- [x] **Druga osoba musi mieć konto.** Link prowadzi do ekranu zaproszenia: „nat zaprasza Cię do listy „Lidl””. Bez konta – logowanie albo bezpłatna rejestracja. Kod zaproszenia nie jest wtedy potrzebny, link wystarczy. Dołączenie wymaga kliknięcia „Dołącz do listy” (świadoma zgoda).
+- [x] **Uprawnienia:** osoba zaproszona dopisuje, odhacza, poprawia i usuwa produkty. Nazwę sklepu, udostępnianie i usunięcie listy zmienia tylko osoba, która udostępniła (sprawdzane też na serwerze).
+- [x] **Kontrola:** lista osób z adresami e-mail; właścicielka może usunąć osobę, utworzyć nowy link (stary przestaje działać) albo przestać udostępniać (wszyscy tracą dostęp, lista zostaje u niej). Link wygasa po 14 dniach. Osoba zaproszona może „Opuścić listę” – znika tylko u niej. Po usunięciu sklepu przez właścicielkę lista znika u wszystkich, a u niej produkty przechodzą do „Gdziekolwiek”.
+- [x] **Kto dopisał:** przy produktach od innych osób podpis „od: ania” (część adresu przed @).
+- [x] **Szybki eksport:** „Kopiuj listę” (schowek) i „Wyślij…” (menu udostępniania telefonu: SMS, Messenger, WhatsApp, mail). Tekst z kratkami: „Lidl: ☐ mleko ☐ chleb”, tylko rzeczy do kupienia; w widoku „Wszystko” pogrupowane według sklepów.
+- Technicznie: osobne tabele (`shared_lists`, `shared_members`, `shared_invites`, `shared_records`), tworzą się same. Każda wspólna lista ma własny licznik zmian – aplikacja pobiera swoje dane i zmiany z list, do których należy. Przy pierwszym udostępnieniu sklep i jego produkty przenoszą się z danych prywatnych na wspólną listę. Przeniesienie produktu między listą prywatną a wspólną tworzy nowy wpis, żeby dane różnych osób się nie mieszały. Pozostałe dane nietknięte. Eksport danych (Mój panel) obejmuje też wspólne listy.
+- Prywatność: osoby na wspólnej liście widzą nawzajem swoje adresy e-mail – informuje o tym ekran zaproszenia.
+- Ograniczenie: zmiany drugiej osoby pojawiają się przy synchronizacji (co 30 s przy otwartej aplikacji, po powrocie do niej i po każdej zmianie) – nie natychmiast.

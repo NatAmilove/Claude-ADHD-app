@@ -76,19 +76,42 @@ export interface FeedbackItem {
   email?: string | null;
 }
 
+export interface SharedMember {
+  id: number;
+  email: string;
+  name: string;
+  role: 'owner' | 'member';
+  you: boolean;
+}
+/** Wspólna lista (sklep), do której należy zalogowana osoba. */
+export interface SharedList {
+  id: string;
+  role: 'owner' | 'member';
+  members: SharedMember[];
+}
+
 export interface SyncResult {
   cursor: number;
   more: boolean;
   changes: Change[];
+  /** Kursory wspólnych list (starsza wersja serwera ich nie zwraca). */
+  listCursors?: Record<string, number>;
+  lists?: SharedList[];
 }
 
 export const api = {
   login: (email: string, password: string) => call<AuthResult>('POST', 'login', undefined, { email, password }),
-  register: (email: string, password: string, invite: string) =>
-    call<AuthResult>('POST', 'register', undefined, { email, password, invite }),
+  register: (email: string, password: string, invite: string, listInvite?: string) =>
+    call<AuthResult>('POST', 'register', undefined, { email, password, invite, listInvite }),
   logout: (token: string) => call<{ ok: true }>('POST', 'logout', token),
-  sync: (token: string, cursor: number, changes: Change[]) =>
-    call<SyncResult>('POST', 'sync', token, { cursor, changes }),
+  sync: (token: string, cursor: number, changes: Change[], lists: Record<string, number> = {}) =>
+    call<SyncResult>('POST', 'sync', token, { cursor, changes, lists }),
+  shareList: (token: string, list: string) => call<{ token: string; days: number }>('POST', 'lists/share', token, { list }),
+  inviteInfo: (token: string, invite: string) => call<{ list: string; name: string; owner: string }>('POST', 'lists/info', token, { token: invite }),
+  joinList: (token: string, invite: string) => call<{ list: string }>('POST', 'lists/join', token, { token: invite }),
+  leaveList: (token: string, list: string) => call<{ ok: true }>('POST', 'lists/leave', token, { list }),
+  removeMember: (token: string, list: string, user: number) => call<{ ok: true }>('POST', 'lists/remove', token, { list, user }),
+  unshareList: (token: string, list: string) => call<{ ok: true }>('POST', 'lists/unshare', token, { list }),
   me: (token: string) => call<{ user: PublicUser; inbox_new?: number }>('GET', 'me', token),
   adminUsers: (token: string) => call<{ users: AdminUser[] }>('GET', 'admin/users', token),
   sendFeedback: (token: string | undefined, kind: FeedbackKind, message: string, page: string) =>

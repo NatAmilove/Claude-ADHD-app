@@ -52,6 +52,8 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
       return { route: { name: 'account' }, label: 'Mój panel' };
     case 'welcome':
       return null;
+    case 'join':
+      return { route: { name: 'shopping' }, label: 'Lista zakupów' };
     case 'collection':
       return { route: { name: 'collections' }, label: 'Kolekcje' };
     case 'thought':
