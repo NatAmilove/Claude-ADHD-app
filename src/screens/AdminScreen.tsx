@@ -219,7 +219,7 @@ function InboxTab() {
 
   return (
     <>
-      <p className="muted">Zgłoszenia z „Zgłoś uwagę”. Otwarcie zgłoszenia oznacza je jako przeczytane. Odpowiedź zobaczy osoba, która je wysłała (jeśli była zalogowana).</p>
+      <p className="muted">Zgłoszenia z „Zgłoś uwagę”. Otwarcie zgłoszenia oznacza je jako przeczytane. Odpowiedź zobaczy osoba, która je wysłała (jeśli wysłano je po zalogowaniu).</p>
       <div className="chips scroll" role="radiogroup" aria-label="Filtr">
         {(
           [

@@ -25,7 +25,7 @@ const MOTIVATION: Opt<Answers['motivation'][number]>[] = [
   { id: 'calm', label: 'Wolę spokój, bez liczb i dodatków', only: true },
 ];
 const SPACE: Opt<Answers['space'][number]>[] = [
-  { id: 'gratitude', label: 'Praktyka wdzięczności', hint: '„Dziś jestem wdzięczna za…”' },
+  { id: 'gratitude', label: 'Praktyka wdzięczności', hint: '„Dziś dziękuję za…”' },
   { id: 'prayer', label: 'Intencje modlitewne', hint: 'z datą dodania i odpowiedzi' },
   { id: 'none', label: 'Nie, dziękuję', only: true },
 ];

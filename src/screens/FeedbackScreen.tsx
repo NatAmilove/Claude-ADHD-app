@@ -5,7 +5,7 @@ import { useSync } from '../sync/SyncContext';
 
 export const FEEDBACK_KINDS: { id: FeedbackKind; label: string; emoji: string; placeholder: string }[] = [
   { id: 'idea', label: 'Pomysł / wniosek', emoji: '💡', placeholder: 'Co by Ci pomogło? Czego brakuje?' },
-  { id: 'bug', label: 'Coś nie działa', emoji: '🔧', placeholder: 'Co się stało i gdzie? Co chciałaś/chciałeś zrobić?' },
+  { id: 'bug', label: 'Coś nie działa', emoji: '🔧', placeholder: 'Co się stało i gdzie? Co miało się wydarzyć?' },
   { id: 'other', label: 'Inna uwaga', emoji: '💬', placeholder: 'Napisz, co chcesz przekazać.' },
 ];
 

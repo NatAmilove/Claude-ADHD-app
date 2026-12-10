@@ -8,7 +8,7 @@ export function ModuleOff({ id, name }: { id: ModuleId; name: string }) {
   if (moduleOn(state, id)) return null;
   return (
     <div className="card soft">
-      <p>Moduł {name} jest wyłączony. Wszystko, co tu zapisałaś, zostaje.</p>
+      <p>Moduł {name} jest wyłączony. Wszystkie zapisane tu rzeczy zostają.</p>
       <button className="btn soft small" onClick={() => dispatch({ type: 'setModule', id, on: true })}>
         Włącz moduł
       </button>

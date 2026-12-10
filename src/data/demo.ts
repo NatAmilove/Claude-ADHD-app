@@ -37,7 +37,7 @@ export function demoData(now = new Date()): AppData {
           estimateMin: 45,
           effort: 'high',
           due: addDays(today, 2),
-          resumeNote: 'Skończyłam na wycenie – brakuje kosztu hostingu.',
+          resumeNote: 'Stanęło na wycenie – brakuje kosztu hostingu.',
           pausedAt: new Date(now.getTime() - 3 * 3_600_000).toISOString(),
         },
         ['Otworzyć zeszłoroczną ofertę jako wzór', 'Spisać zakres prac w punktach', 'Policzyć wycenę', 'Wysłać mailem'],

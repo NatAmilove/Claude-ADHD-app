@@ -33,7 +33,7 @@ export const MODULES: ModuleInfo[] = [
   {
     id: 'collections',
     name: 'Kolekcje',
-    description: 'Książki, kursy, pomysły na prezenty i co tylko zechcesz. Półki z książkami i notatka, gdzie skończyłam.',
+    description: 'Książki, kursy, pomysły na prezenty i co tylko zechcesz. Półki z książkami i notatka, na czym stanęło.',
   },
   {
     id: 'dates',
@@ -53,7 +53,7 @@ export const MODULES: ModuleInfo[] = [
   {
     id: 'gratitude',
     name: 'Wdzięczność',
-    description: 'Codziennie jedna, dwie, trzy rzeczy: „Dziś jestem wdzięczna za…”. Czasem wraca wspomnienie z wcześniejszych dni.',
+    description: 'Codziennie jedna, dwie, trzy rzeczy: „Dziś dziękuję za…”. Czasem wraca wspomnienie z wcześniejszych dni.',
   },
   {
     id: 'prayer',

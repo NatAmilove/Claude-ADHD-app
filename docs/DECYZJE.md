@@ -432,3 +432,16 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 
 - [x] Pole „Opis” na ekranie sprawy miało 2 linijki, szary tekst i bez ramki – za mało na np. treść posta do zaplanowania. Teraz „Treść i notatki”: wyraźne pole z ramką, ok. 6 linijek na telefonie i 9 na komputerze, normalny kolor tekstu.
 - [x] Pole rośnie razem z tekstem także w Safari na iPhonie (wcześniej tam nie rosło), można je też powiększyć ręcznie za róg. Zachowuje akapity, emoji i hasztagi.
+
+## Zmiana: język neutralny płciowo w całej aplikacji (10.12.2026)
+
+- [x] Przegląd wszystkich tekstów (ekrany, podpowiedzi, opisy dla czytników ekranu, komunikaty, przykładowe dane, serwer). Formy żeńskie i męskie zamienione na neutralne, np.:
+  - „Zrobiłam coś spoza planu?” → „Coś zrobione spoza planu?”, „Odpoczęłam” → „Był odpoczynek”
+  - „Kupiłam” → „Kupione”, „Chciałabym” → „Chcę”, „Czy kupiłabym to bez promocji?” → „Czy to nadal dobry zakup bez promocji?”
+  - „Zdecydowałam” → „Decyzja podjęta”, „Co postanowiłaś?” → „Jaka decyzja?”
+  - „Na czym skończyłam” → „Na czym stanęło”
+  - „Dziś jestem wdzięczna za…” → „Dziś dziękuję za…”, „byłaś wdzięczna za” → „– wdzięczność za”
+  - „Wszystko, co tu zapisałaś, zostaje” → „Wszystkie zapisane tu rzeczy zostają”
+  - „Co chciałaś/chciałeś zrobić?” → „Co miało się wydarzyć?”
+- Zasada na przyszłość: w tekstach aplikacji tryb bezosobowy, czas teraźniejszy albo rzeczowniki („zrobione”, „decyzja”), bez form „-łam/-łaś/-łem”. Słowo „osoba” zostaje – jest neutralne znaczeniowo.
+- Dane już zapisane przez użytkowników (np. notatki) nie są zmieniane.

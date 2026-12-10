@@ -406,7 +406,7 @@ function ShopSettings({ id, name, sharedWith, onDeleted }: { id: string; name: s
         <div className="card soft">
           <p>
             Usunąć sklep „{name}”? Produkty z tej listy nie znikną – przejdą do Twojego „Gdziekolwiek”.
-            {sharedWith > 0 && ` Lista zniknie też u ${sharedWith === 1 ? 'osoby, której ją udostępniłaś' : `${sharedWith} osób, którym ją udostępniłaś`}.`}
+            {sharedWith > 0 && ` Lista zniknie też u ${sharedWith === 1 ? 'drugiej osoby, która do niej dołączyła' : `${sharedWith} osób, które do niej dołączyły`}.`}
           </p>
           <div className="row gap">
             <button className="btn soft small" onClick={remove}>

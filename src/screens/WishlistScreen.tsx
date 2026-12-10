@@ -25,7 +25,7 @@ import { Icon } from '../components/Icon';
 import { ModuleOff } from '../components/ModuleOff';
 import { useToast } from '../components/Toast';
 
-const QUESTIONS = ['Czy mam już coś podobnego?', 'Gdzie to będzie leżeć i kiedy tego użyję?', 'Czy kupiłabym to bez promocji?', 'Czy za miesiąc nadal będę tego chcieć?'];
+const QUESTIONS = ['Czy mam już coś podobnego?', 'Gdzie to będzie leżeć i kiedy tego użyję?', 'Czy to nadal dobry zakup bez promocji?', 'Czy za miesiąc nadal będę tego chcieć?'];
 
 /** „Chcę kupić”: lista przemyślanych zakupów. Najpierw czas do namysłu, potem spokojna decyzja. */
 export function WishlistScreen({ today }: { today: string }) {
@@ -79,7 +79,7 @@ export function WishlistScreen({ today }: { today: string }) {
 }
 
 function WishRow({ w, today, onOpen }: { w: WishItem; today: string; onOpen: () => void }) {
-  const meta = [w.need ? 'potrzebuję' : 'chciałabym', w.price ? formatPrice(w.price) : '', promoLabel(w, today), waitLabel(w, today), w.status === 'bought' ? 'kupione' : w.status === 'skipped' ? 'odpuszczone' : ''].filter(Boolean);
+  const meta = [w.need ? 'potrzebuję' : 'chcę', w.price ? formatPrice(w.price) : '', promoLabel(w, today), waitLabel(w, today), w.status === 'bought' ? 'kupione' : w.status === 'skipped' ? 'odpuszczone' : ''].filter(Boolean);
   return (
     <button className={`task-row as-button${isReady(w, today) ? ' highlight' : ''}`} onClick={onOpen}>
       <span className="tadam-mark" aria-hidden="true">
@@ -116,7 +116,7 @@ function WishCard({ w, today, onClose }: { w: WishItem; today: string; onClose: 
         </button>
       </div>
       <p className="muted small">
-        {[w.need ? 'Potrzebuję' : 'Chciałabym', w.price ? formatPrice(w.price) : '', promoLabel(w, today)].filter(Boolean).join(' · ')}
+        {[w.need ? 'Potrzebuję' : 'Chcę', w.price ? formatPrice(w.price) : '', promoLabel(w, today)].filter(Boolean).join(' · ')}
       </p>
       {w.why && <p className="small pre-line">Dlaczego: {w.why}</p>}
       {w.link && (
@@ -142,7 +142,7 @@ function WishCard({ w, today, onClose }: { w: WishItem; today: string; onClose: 
           </ul>
           <div className="row gap wrap-row">
             <button className="btn primary small" onClick={() => decide('bought')}>
-              Kupiłam
+              Kupione
             </button>
             <button className="btn soft small" onClick={() => decide('skipped')}>
               Już nie chcę
@@ -258,7 +258,7 @@ function WishForm({ today, initial, onClose, canCancel = true }: { today: string
             if (!initial) setWait(defaultWait(false));
           }}
         >
-          🛍️ Chciałabym
+          🛍️ Chcę
         </button>
       </div>
       <label className="field">

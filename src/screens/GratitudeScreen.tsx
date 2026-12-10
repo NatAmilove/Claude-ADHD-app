@@ -52,8 +52,8 @@ export function GratitudeInput({ today, compact }: { today: string; compact?: bo
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={hint ? `Za ${hint}…` : entries.length ? 'I jeszcze za…' : 'Dziś jestem wdzięczna za…'}
-              aria-label="Dziś jestem wdzięczna za"
+              placeholder={hint ? `Za ${hint}…` : entries.length ? 'I jeszcze za…' : 'Dziś dziękuję za…'}
+              aria-label="Dziś dziękuję za"
               maxLength={200}
             />
             <button className="icon-btn primary" type="submit" aria-label="Zapisz" disabled={!text.trim()}>
@@ -87,7 +87,7 @@ export function GratitudeScreen({ today }: { today: string }) {
       <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Wdzięczność</p>
-        <h1>Dziś jestem wdzięczna za…</h1>
+        <h1>Dziś dziękuję za…</h1>
       </header>
       <ModuleOff id="gratitude" name="Wdzięczność" />
       <p className="muted">Jedna, dwie, trzy rzeczy – duże albo zupełnie małe. Nie trzeba codziennie; każdy wpis się liczy.</p>
@@ -100,7 +100,7 @@ export function GratitudeScreen({ today }: { today: string }) {
         <div className="card soft">
           <p className="eyebrow">Z Twojej listy</p>
           <p>
-            {formatLongDate(memory.date)} byłaś wdzięczna za: <strong>{memory.text}</strong>
+            {formatLongDate(memory.date)} – wdzięczność za: <strong>{memory.text}</strong>
           </p>
         </div>
       )}

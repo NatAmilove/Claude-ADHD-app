@@ -2,7 +2,7 @@ import type { AppData, Collection, CollectionItem, CollectionTemplate } from '..
 import { newId } from '../lib/id';
 
 export const TEMPLATES: { id: CollectionTemplate; name: string; emoji: string; shelves: string[]; hint: string }[] = [
-  { id: 'books', name: 'Książki', emoji: '📚', shelves: ['Chcę przeczytać', 'Czytam', 'Przeczytane'], hint: 'Półki i notatka, gdzie skończyłam' },
+  { id: 'books', name: 'Książki', emoji: '📚', shelves: ['Chcę przeczytać', 'Czytam', 'Przeczytane'], hint: 'Półki i notatka, na czym stanęło' },
   { id: 'courses', name: 'Kursy', emoji: '🎓', shelves: ['Chcę zrobić', 'W trakcie', 'Ukończone'], hint: 'Link i następna lekcja' },
   { id: 'gifts', name: 'Pomysły na prezenty', emoji: '🎁', shelves: ['Pomysły', 'Kupione', 'Wręczone'], hint: 'Pomysł przypisany do osoby' },
   { id: 'custom', name: 'Własna kolekcja', emoji: '✨', shelves: ['Na liście', 'W trakcie', 'Zrobione'], hint: 'Filmy, przepisy, miejsca – co chcesz' },

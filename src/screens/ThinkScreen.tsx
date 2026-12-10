@@ -251,7 +251,7 @@ export function ThoughtScreen({ id, today }: { id: string; today: string }) {
             }}
           >
             <label className="field">
-              <span className="field-label">Co postanowiłaś? (nie musisz pisać)</span>
+              <span className="field-label">Jaka decyzja? (nie trzeba pisać)</span>
               <input className="text-input" value={decision} onChange={(e) => setDecision(e.target.value)} autoFocus />
             </label>
             <div className="row gap wrap-row">
@@ -266,7 +266,7 @@ export function ThoughtScreen({ id, today }: { id: string; today: string }) {
         ) : (
           <div className="row gap wrap-row">
             <button className="btn primary" onClick={() => setClosing('decided')}>
-              Zdecydowałam
+              Decyzja podjęta
             </button>
             <button className="btn ghost" onClick={() => close('dropped')}>
               Już nieważne

@@ -194,7 +194,7 @@ export function CollectionScreen({ id }: { id: string }) {
                   <span className="task-title">{item.title}</span>
                   {(item.person || item.resumeNote) && (
                     <span className="task-meta">
-                      {[item.person && `dla: ${item.person}`, item.resumeNote && `skończyłam: ${item.resumeNote}`].filter(Boolean).join(' · ')}
+                      {[item.person && `dla: ${item.person}`, item.resumeNote && `stanęło na: ${item.resumeNote}`].filter(Boolean).join(' · ')}
                     </span>
                   )}
                 </button>
@@ -251,7 +251,7 @@ function ItemEditor({ c, item, onClose }: { c: Collection; item: CollectionItem;
     >
       {field('title', 'Nazwa')}
       {c.template === 'gifts' && field('person', 'Dla kogo', 'np. Ania')}
-      {reading && field('resumeNote', c.template === 'books' ? 'Gdzie skończyłam' : 'Następna lekcja', c.template === 'books' ? 'np. rozdział 4' : 'np. moduł 2, lekcja 3')}
+      {reading && field('resumeNote', c.template === 'books' ? 'Na czym stanęło' : 'Następna lekcja', c.template === 'books' ? 'np. rozdział 4' : 'np. moduł 2, lekcja 3')}
       {reading && numbers && (
         <div className="row gap">
           <label className="field grow">

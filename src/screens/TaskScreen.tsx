@@ -128,7 +128,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
 
       {task.resumeNote && (
         <div className="card soft">
-          <span className="eyebrow">Na czym skończyłam</span>
+          <span className="eyebrow">Na czym stanęło</span>
           <p>{task.resumeNote}</p>
           <button className="link-like small" onClick={() => update({ resumeNote: undefined })}>
             Wyczyść

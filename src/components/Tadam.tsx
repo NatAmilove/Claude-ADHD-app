@@ -87,8 +87,8 @@ export function TadamAdd() {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Zrobiłam coś spoza planu? Dopisz"
-          aria-label="Dopisz, co już zrobiłaś"
+          placeholder="Coś zrobione spoza planu? Dopisz"
+          aria-label="Dopisz, co już zrobione"
         />
         <button className="icon-btn primary" type="submit" aria-label="Dopisz do ta-dam" disabled={!text.trim()}>
           <Icon name="check" size={18} />
@@ -96,7 +96,7 @@ export function TadamAdd() {
       </form>
       <div className="chips wrap">
         <button className="chip" onClick={() => add('Odpoczynek', true)}>
-          🌿 Odpoczęłam
+          🌿 Był odpoczynek
         </button>
       </div>
     </>

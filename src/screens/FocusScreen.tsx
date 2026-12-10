@@ -73,7 +73,7 @@ export function FocusScreen({ id }: { id: string }) {
         <p className="muted">
           {allStepsDone
             ? 'Możesz oznaczyć całe zadanie jako zrobione – albo zostawić je otwarte.'
-            : 'Postęp jest zapisany. Następnym razem zaczniesz dokładnie tam, gdzie skończyłaś.'}
+            : 'Postęp jest zapisany. Następnym razem zaczniesz dokładnie od tego miejsca.'}
         </p>
         {allStepsDone && (
           <button
@@ -99,7 +99,7 @@ export function FocusScreen({ id }: { id: string }) {
         <h1 className="focus-title">Zatrzymaj i wróć później</h1>
         <p className="muted">Krok, na którym jesteś, zostanie zapamiętany.</p>
         <label className="field">
-          <span className="field-label">Na czym skończyłam? (opcjonalnie)</span>
+          <span className="field-label">Na czym stanęło? (opcjonalnie)</span>
           <textarea
             className="desc-input boxed"
             rows={3}
