@@ -7,6 +7,8 @@ Tu trafiają zgłoszone zmiany. Nic z tej listy nie jest realizowane, dopóki w�
 ### 1. Wersja aplikacji w informacjach o aplikacji
 - W „Moim panelu” (lub w Więcej) pokazać numer wersji, np. „Wersja 0.1.0 · zbudowana 10.12.2026”.
 - Uwaga: osobnej sekcji „O aplikacji” jeszcze nie ma – trzeba ją dodać. Numer z `package.json` plus data budowania; przyda się też przy zgłoszeniach i sprawdzaniu, czy telefon ma najnowszą wersję.
+- Rozszerzenie: dziennik wersji `CHANGELOG.md` prostym językiem („wersja 0.2.0 – co nowego”), numer wersji podbijany przy każdym wdrożeniu.
+- W aplikacji krótkie „Co nowego” przy numerze wersji (lista zmian z dziennika); po aktualizacji można je raz delikatnie pokazać, z łatwym zamknięciem.
 
 ### 2. Panel admina: dodawanie i usuwanie kont
 - Ręczne dodanie konta przez admina (e-mail, imię, hasło startowe lub link do ustawienia hasła).
