@@ -1,3 +1,6 @@
+import { useToast } from '../components/Toast';
+import { backupToBundle } from '../store/backup';
+import { AboutApp } from '../components/AboutApp';
 import { PENDING_JOIN } from './JoinScreen';
 import { NotifyHint } from '../components/NotifyHint';
 import { setTheme, type Theme } from '../lib/theme';
@@ -81,6 +84,7 @@ export function AccountScreen({ mode }: { mode?: 'login' | 'register' }) {
         )}
       </div>
       <BackupBox />
+      <AboutApp />
     </main>
   );
 }
@@ -268,9 +272,11 @@ function AccountPanel() {
   );
 }
 
-/** Kopia zapasowa do pliku – działa także bez konta. */
+/** Kopia zapasowa do pliku i wczytanie jej z powrotem – działa także bez konta. */
 function BackupBox() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const toast = useToast();
+  const [msg, setMsg] = useState<string>();
   const download = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -279,13 +285,44 @@ function BackupBox() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  const load = async (file: File | undefined) => {
+    if (!file) return;
+    setMsg(undefined);
+    try {
+      const parsed = backupToBundle(JSON.parse(await file.text()));
+      if (!parsed) {
+        setMsg('To nie wygląda na kopię ze Spokojnego dnia.');
+        return;
+      }
+      dispatch({ type: 'mergeRemote', ...parsed.bundle });
+      toast({ text: 'Kopia wczytana.' });
+      setMsg(`Sprawdzono ${parsed.count} ${plural(parsed.count, ['wpis', 'wpisy', 'wpisów'])}. Brakujące zostały dodane, a nowsze wersje z tego urządzenia zostały bez zmian.`);
+    } catch {
+      setMsg('Nie udało się odczytać pliku.');
+    }
+  };
   return (
     <section className="section">
       <h2>Kopia zapasowa</h2>
-      <p className="muted small">Plik z wszystkimi sprawami z tego urządzenia.</p>
-      <button className="btn ghost" onClick={download}>
-        Pobierz kopię
-      </button>
+      <p className="muted small">Plik z wszystkimi sprawami z tego urządzenia. Możesz go wczytać na innym urządzeniu albo w przyszłej aplikacji na telefon – nic nie zostanie nadpisane.</p>
+      <div className="row gap wrap">
+        <button className="btn ghost" onClick={download}>
+          Pobierz kopię
+        </button>
+        <label className="btn ghost file-btn">
+          Wczytaj kopię z pliku
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => {
+              void load(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      </div>
+      {msg && <p className="note subtle">{msg}</p>}
     </section>
   );
 }

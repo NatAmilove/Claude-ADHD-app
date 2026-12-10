@@ -57,6 +57,8 @@ export interface Task {
   plannedTime?: string;
   /** Ile minut faktycznie zajęło (z „Zacznij teraz” albo wpisane ręcznie). */
   spentMin?: number;
+  /** Projekt w module Praca – stoper przy tym zadaniu od razu liczy czas dla projektu. */
+  projectId?: string;
   /** Kiedy ostatnio odpowiedziano „Nadal aktualne” na pytanie „Co z tym?” – pytamy znowu za kilka dni. */
   askedOn?: DateStr;
 }
@@ -273,6 +275,8 @@ export interface AppData {
   tasks: Task[];
   days: Record<DateStr, DayState>;
   timer?: FocusTimer;
+  /** Trwający stoper (liczy w górę). Zapisany na tym urządzeniu, nie synchronizowany. */
+  stopwatch?: Stopwatch;
   settings?: Settings;
   habits?: Habit[];
   /** Klucz: `${habitId}_${date}`. */
@@ -288,6 +292,48 @@ export interface AppData {
   events?: CalEntry[];
   shops?: ShopList[];
   shopItems?: ShopItem[];
+  projects?: Project[];
+  timeEntries?: TimeEntry[];
+}
+
+/** Stoper: liczy czas w górę, aż go zatrzymasz. Po zatrzymaniu powstaje wpis czasu. */
+export interface Stopwatch {
+  /** ISO – kiedy wystartował. */
+  startedAt: string;
+  taskId?: string;
+  /** Tytuł zadania z chwili startu – zostaje we wpisie, nawet gdy zadanie zniknie. */
+  taskTitle?: string;
+  /** Własny opis, gdy praca nie jest zadaniem z listy. */
+  text?: string;
+  projectId?: string;
+}
+
+/** Projekt w module Praca (np. „Strona www” dla klienta „Kwiaciarnia Róża”). */
+export interface Project {
+  id: string;
+  name: string;
+  /** Klient – zwykły tekst; podsumowania grupują po nim. */
+  client?: string;
+  /** Stawka za godzinę w zł (opcjonalnie) – do wyliczenia kwoty w podsumowaniu. */
+  rate?: number;
+  archived?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Wpis czasu: ze stopera albo dodany ręcznie. */
+export interface TimeEntry {
+  id: string;
+  /** ISO – początek i koniec. */
+  start: string;
+  end: string;
+  minutes: number;
+  /** Opis (przy zadaniu – tytuł zadania z chwili zapisu). */
+  text: string;
+  taskId?: string;
+  projectId?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** Lista zakupów w konkretnym sklepie (np. Biedronka, apteka). Produkty bez sklepu są na liście „Gdziekolwiek”. */

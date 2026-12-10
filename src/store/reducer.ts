@@ -24,6 +24,8 @@ import type {
   CalEntry,
   ShopList,
   ShopItem,
+  Project,
+  TimeEntry,
 } from '../data/types';
 import { gadget, sparkBalance } from './pet';
 import { MAX_PRIORITIES } from '../data/types';
@@ -54,6 +56,8 @@ export type Action =
   | { type: 'setLowEnergy'; date: DateStr; on: boolean }
   | { type: 'startTimer'; taskId: string; minutes: number; now?: number }
   | { type: 'clearTimer' }
+  | { type: 'startStopwatch'; taskId?: string; text?: string; projectId?: string; now?: number }
+  | { type: 'stopStopwatch'; now?: number }
   | { type: 'clearDemo' }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'setModule'; id: ModuleId; on: boolean }
@@ -75,9 +79,9 @@ export type Action =
   | ({ type: 'mergeRemote' } & RemoteBundle);
 
 /** Listy rekordów modułów Kolekcje, Ważne daty i Do przemyślenia – obsługiwane wspólnie. */
-export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts' | 'wishes' | 'prayers' | 'gratitude' | 'events' | 'shops' | 'shopItems';
-export type ListRecord = Collection | CollectionItem | ImportantDate | Thought | WishItem | PrayerIntention | GratitudeEntry | CalEntry | ShopList | ShopItem;
-export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts', 'wishes', 'prayers', 'gratitude', 'events', 'shops', 'shopItems'];
+export type ListEntity = 'collections' | 'items' | 'dates' | 'thoughts' | 'wishes' | 'prayers' | 'gratitude' | 'events' | 'shops' | 'shopItems' | 'projects' | 'timeEntries';
+export type ListRecord = Collection | CollectionItem | ImportantDate | Thought | WishItem | PrayerIntention | GratitudeEntry | CalEntry | ShopList | ShopItem | Project | TimeEntry;
+export const LIST_ENTITIES: ListEntity[] = ['collections', 'items', 'dates', 'thoughts', 'wishes', 'prayers', 'gratitude', 'events', 'shops', 'shopItems', 'projects', 'timeEntries'];
 
 /** Wszystko, co przyszło z serwera w jednej odpowiedzi. */
 export interface RemoteBundle {
@@ -97,6 +101,8 @@ export interface RemoteBundle {
   events?: RemoteRecord<CalEntry>[];
   shops?: RemoteRecord<ShopList>[];
   shopItems?: RemoteRecord<ShopItem>[];
+  projects?: RemoteRecord<Project>[];
+  timeEntries?: RemoteRecord<TimeEntry>[];
 }
 
 export const logKey = (habitId: string, date: DateStr) => `${habitId}_${date}`;
@@ -148,6 +154,38 @@ export function bankFocus(state: AppData, nowMs = Date.now()): AppData {
   const d = state.days[day] ?? {};
   return { ...state, tasks, days: { ...state.days, [day]: { ...d, focusMin: (d.focusMin ?? 0) + min, updatedAt: at } } };
 }
+
+/** Zatrzymanie stopera: powstaje wpis czasu (od 1 minuty), a przy zadaniu – doliczony czas pracy. */
+export function stopWatch(state: AppData, nowMs = Date.now()): AppData {
+  const sw = state.stopwatch;
+  if (!sw) return state;
+  const base: AppData = { ...state, stopwatch: undefined };
+  const min = Math.round((nowMs - new Date(sw.startedAt).getTime()) / 60_000);
+  if (!(min >= 1)) return base;
+  const at = new Date(nowMs).toISOString();
+  const task = sw.taskId ? state.tasks.find((t) => t.id === sw.taskId) : undefined;
+  const entry: TimeEntry = {
+    id: newId(),
+    start: sw.startedAt,
+    end: at,
+    minutes: min,
+    text: sw.text?.trim() || task?.title || sw.taskTitle || 'Praca',
+    taskId: sw.taskId,
+    projectId: sw.projectId ?? task?.projectId,
+    createdAt: at,
+    updatedAt: at,
+  };
+  const next: AppData = { ...base, timeEntries: [...(state.timeEntries ?? []), entry] };
+  if (!task) return next;
+  next.tasks = state.tasks.map((t) => (t.id === task.id ? { ...t, spentMin: (t.spentMin ?? 0) + min, updatedAt: at } : t));
+  const day = toDateStr(new Date(nowMs));
+  const d = state.days[day] ?? {};
+  next.days = { ...state.days, [day]: { ...d, focusMin: (d.focusMin ?? 0) + min, updatedAt: at } };
+  return next;
+}
+
+/** Stoper przy tym zadaniu – zatrzymaj i zapisz. */
+const stopFor = (state: AppData, taskId: string) => (state.stopwatch?.taskId === taskId ? stopWatch(state) : state);
 
 export function reducer(state: AppData, action: Action): AppData {
   switch (action.type) {
@@ -203,12 +241,14 @@ export function reducer(state: AppData, action: Action): AppData {
       return { ...state, tasks: [task, ...state.tasks] };
     }
 
-    case 'delete':
+    case 'delete': {
+      const s = stopFor(state, action.id);
       return {
-        ...state,
-        tasks: state.tasks.filter((t) => t.id !== action.id),
-        timer: state.timer?.taskId === action.id ? undefined : state.timer,
+        ...s,
+        tasks: s.tasks.filter((t) => t.id !== action.id),
+        timer: s.timer?.taskId === action.id ? undefined : s.timer,
       };
+    }
 
     case 'restore': {
       if (state.tasks.some((t) => t.id === action.task.id)) return state;
@@ -287,7 +327,8 @@ export function reducer(state: AppData, action: Action): AppData {
       }));
 
     case 'pause': {
-      const s = patchTask(state.timer?.taskId === action.id ? bankFocus(state) : state, action.id, (t) => ({
+      const s0 = stopFor(state, action.id);
+      const s = patchTask(s0.timer?.taskId === action.id ? bankFocus(s0) : s0, action.id, (t) => ({
         ...t,
         status: t.status === 'todo' ? 'doing' : t.status,
         resumeNote: action.note?.trim() || t.resumeNote,
@@ -297,7 +338,8 @@ export function reducer(state: AppData, action: Action): AppData {
     }
 
     case 'complete': {
-      const s = patchTask(state.timer?.taskId === action.id ? bankFocus(state) : state, action.id, (t) => ({
+      const s0 = stopFor(state, action.id);
+      const s = patchTask(s0.timer?.taskId === action.id ? bankFocus(s0) : s0, action.id, (t) => ({
         ...t,
         status: 'done',
         doneAt: nowIso(),
@@ -327,7 +369,7 @@ export function reducer(state: AppData, action: Action): AppData {
     case 'startTimer': {
       const now = action.now ?? Date.now();
       // „Jeszcze 5 minut”: najpierw doliczamy to, co już było.
-      const base = state.timer ? bankFocus(state, now) : state;
+      const base = stopWatch(state.timer ? bankFocus(state, now) : state, now);
       return {
         ...base,
         timer: {
@@ -341,6 +383,28 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'clearTimer':
       return state.timer ? { ...bankFocus(state), timer: undefined } : state;
+
+    case 'startStopwatch': {
+      const now = action.now ?? Date.now();
+      // Naraz działa jedno mierzenie czasu: odliczanie i poprzedni stoper zapisują się i kończą.
+      let base = state.timer ? { ...bankFocus(state, now), timer: undefined } : state;
+      base = stopWatch(base, now);
+      const task = action.taskId ? base.tasks.find((t) => t.id === action.taskId) : undefined;
+      if (task && task.status === 'todo') base = patchTask(base, task.id, (t) => ({ ...t, status: 'doing' }));
+      return {
+        ...base,
+        stopwatch: {
+          startedAt: new Date(now).toISOString(),
+          taskId: task?.id,
+          taskTitle: task?.title,
+          text: action.text?.trim() || undefined,
+          projectId: action.projectId ?? task?.projectId,
+        },
+      };
+    }
+
+    case 'stopStopwatch':
+      return stopWatch(state, action.now);
 
     case 'clearDemo': {
       const tasks = state.tasks.filter((t) => !t.demo);

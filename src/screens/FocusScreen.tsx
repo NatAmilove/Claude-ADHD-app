@@ -3,6 +3,8 @@ import { navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
 import { nextStep, progress } from '../store/selectors';
 import { Icon } from '../components/Icon';
+import { useNow } from '../components/WorkNow';
+import { fmtElapsed } from '../store/work';
 
 const TIMER_OPTIONS = [5, 10, 15];
 
@@ -16,10 +18,12 @@ export function FocusScreen({ id }: { id: string }) {
   const { state, dispatch } = useStore();
   const task = state.tasks.find((t) => t.id === id);
   const timer = state.timer?.taskId === id ? state.timer : undefined;
+  const sw = state.stopwatch?.taskId === id ? state.stopwatch : undefined;
   const [minutes, setMinutes] = useState(timer?.minutes ?? 10);
+  const [mode, setMode] = useState<'down' | 'up'>(sw ? 'up' : 'down');
   const [phase, setPhase] = useState<Phase>('focus');
   const [note, setNote] = useState('');
-  const now = useNow(!!timer);
+  const now = useNow(!!timer || !!sw);
   const buzzed = useRef(false);
 
   const remainingMs = timer ? Math.max(0, new Date(timer.endsAt).getTime() - now) : 0;
@@ -54,6 +58,8 @@ export function FocusScreen({ id }: { id: string }) {
     dispatch({ type: 'startTimer', taskId: task.id, minutes: m });
     if (task.status === 'todo') dispatch({ type: 'update', id: task.id, patch: { status: 'doing' } });
   };
+
+  const startWatch = () => dispatch({ type: 'startStopwatch', taskId: task.id });
 
   const doneForToday = () => {
     dispatch({ type: 'pause', id: task.id });
@@ -156,8 +162,27 @@ export function FocusScreen({ id }: { id: string }) {
               </button>
             )}
           </>
+        ) : sw ? (
+          <>
+            <p className="stopwatch-time big" role="timer" aria-label={`Mija ${fmtElapsed(now - new Date(sw.startedAt).getTime())}`}>
+              {fmtElapsed(now - new Date(sw.startedAt).getTime())}
+            </p>
+            <p className="muted small">Stoper liczy w górę. Czas zapisze się przy zadaniu.</p>
+            <button className="btn soft" onClick={() => dispatch({ type: 'stopStopwatch' })}>
+              <Icon name="pause" size={16} /> Zatrzymaj stoper
+            </button>
+          </>
         ) : (
           <>
+            <div className="chips center" role="radiogroup" aria-label="Sposób mierzenia czasu">
+              <button role="radio" aria-checked={mode === 'down'} className={`chip${mode === 'down' ? ' selected' : ''}`} onClick={() => setMode('down')}>
+                Odliczanie
+              </button>
+              <button role="radio" aria-checked={mode === 'up'} className={`chip${mode === 'up' ? ' selected' : ''}`} onClick={() => setMode('up')}>
+                Stoper (w górę)
+              </button>
+            </div>
+            {mode === 'down' ? (
             <div className="chips center" role="radiogroup" aria-label="Długość timera">
               {TIMER_OPTIONS.map((m) => (
                 <button
@@ -171,7 +196,10 @@ export function FocusScreen({ id }: { id: string }) {
                 </button>
               ))}
             </div>
-            <button className="btn primary big block" onClick={() => start()}>
+            ) : (
+              <p className="muted small center">Liczy od zera, aż zatrzymasz. Dobre do mierzenia czasu pracy.</p>
+            )}
+            <button className="btn primary big block" onClick={() => (mode === 'down' ? start() : startWatch())}>
               <Icon name="play" size={18} /> Zaczynam
             </button>
           </>
@@ -196,17 +224,6 @@ export function FocusScreen({ id }: { id: string }) {
       </div>
     </main>
   );
-}
-
-function useNow(active: boolean): number {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (!active) return;
-    setNow(Date.now());
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [active]);
-  return now;
 }
 
 function TimerRing({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {

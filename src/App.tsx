@@ -25,6 +25,7 @@ import { CalendarScreen } from './screens/CalendarScreen';
 import { ThinkScreen, ThoughtScreen } from './screens/ThinkScreen';
 import { MoreScreen } from './screens/MoreScreen';
 import { WishlistScreen } from './screens/WishlistScreen';
+import { WorkScreen } from './screens/WorkScreen';
 import { ShoppingScreen } from './screens/ShoppingScreen';
 import { JoinScreen } from './screens/JoinScreen';
 import { GratitudeScreen } from './screens/GratitudeScreen';
@@ -67,6 +68,7 @@ export function App() {
       {route.name === 'more' && <MoreScreen />}
       {route.name === 'wishlist' && <WishlistScreen today={today} />}
       {route.name === 'shopping' && <ShoppingScreen />}
+      {route.name === 'work' && <WorkScreen />}
       {route.name === 'join' && <JoinScreen token={route.token} />}
       {route.name === 'gratitude' && <GratitudeScreen today={today} />}
       {route.name === 'prayer' && <PrayerScreen />}

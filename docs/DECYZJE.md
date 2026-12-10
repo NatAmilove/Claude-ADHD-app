@@ -453,3 +453,21 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 - [x] **Historia modlitw:** zamknięte intencje nie znikają – są w sekcji „Historia modlitw” pod aktualnymi, z filtrem Wszystkie / Wysłuchane / Zamknięte, najnowsze na górze, z informacją „po 90 dniach”. Każdą można otworzyć, poprawić daty i notatkę albo „Wróć do aktualnych”.
 - [x] **Aktualizacje:** na karcie intencji lista wpisów z datą („Po badaniach – wyniki lepsze”), nowy wpis z datą do wybrania, usuwanie pojedynczych wpisów. Na liście widać ostatnią aktualizację. Działa też dla intencji w historii.
 - Dane: tylko nowe pola (status „closed”, lista aktualizacji) – istniejące intencje bez zmian; wcześniejsze „Wysłuchane” są teraz w Historii modlitw.
+
+## Wdrożone: wersja 0.2.0 – Praca, stoper, wersja aplikacji, admin (10.12.2026)
+
+Wszystkie punkty z `DO-ZROBIENIA.md` zgłoszone 10.12.2026.
+
+- [x] **Wersja aplikacji i „Co nowego”.** Mój panel → O aplikacji: numer wersji, data zbudowania i lista zmian. Numer w Więcej na dole. Po aktualizacji na ekranie Dzisiaj raz pojawia się karta „Nowa wersja” (zamyka się jednym kliknięciem; nowe osoby jej nie widzą).
+  - Jedno źródło: `CHANGELOG.md` w repozytorium – aplikacja czyta go przy budowaniu. Numer wersji w `package.json`.
+  - **Zasada na przyszłość:** przy każdym wdrożeniu z widoczną zmianą podnosimy numer (0.2.0 → 0.3.0 dla nowych funkcji, 0.2.1 dla poprawek) i dopisujemy punkty do `CHANGELOG.md` prostym językiem.
+- [x] **Panel admina – dodawanie i usuwanie kont.** „Dodaj konto”: e-mail i wylosowane hasło startowe (można wpisać własne, min. 8 znaków), pokazane raz z przyciskiem „Kopiuj hasło”. „Usuń” przy koncie: potwierdzenie z liczbą wpisów; usuwa konto, jego wpisy i wspólne listy na nim założone. Własnego konta admin nie usuwa z tabeli (służy do tego Mój panel). Serwer dodatkowo sprawdza adres e-mail usuwanego konta.
+- [x] **Tabela użytkowników.** Na komputerze kolumny mają stałe szerokości, więc nagłówki i wartości stoją równo niezależnie od przycisków. Na telefonie każde konto to mała karta.
+- [x] **Transfer danych (pod przyszłą aplikację na telefon).** Osoby z kontem: nowa aplikacja po zalogowaniu pobierze wszystko synchronizacją. Osoby bez konta: „Pobierz kopię” + nowe **„Wczytaj kopię z pliku”** w Moim panelu. Wczytanie działa jak synchronizacja – brakujące rzeczy są dodawane, nowsze wersje na urządzeniu zostają, nic nie jest kasowane. Obsługuje też eksport z serwera.
+- [x] **„Nad czym teraz pracuję”** zamiast „Mój następny mały krok” na ekranie Dzisiaj: wybór zadania z planu na dziś lub ze Skrzynki (domyślnie podpowiedziane to, co wcześniej) albo własny opis. Potem „Zacznij teraz” (dla zadania) lub „Włącz stoper”. Gdy stoper chodzi, karta pokazuje, co jest mierzone, licznik i „Zatrzymaj stoper”.
+- [x] **Stoper liczący w górę.** W „Zacznij teraz” wybór: „Odliczanie” (jak dotąd) albo „Stoper (w górę)”. Po zatrzymaniu powstaje wpis czasu, a przy zadaniu dolicza się czas w „Ile zajęło”. Naraz działa jedno mierzenie – nowy stoper lub odliczanie zapisuje poprzedni. Przerwa, „zrobione” albo usunięcie zadania zatrzymuje jego stoper. Wpisy poniżej minuty nie są zapisywane. Stoper działa na urządzeniu, na którym go włączono (wpisy czasu się synchronizują).
+- [x] **Moduł Praca (na wzór Toggla)** – do włączenia w Moich modułach i w ankiecie startowej:
+  - **Wpisy:** lista z ostatnich 14 dni pogrupowana po dniach z sumą, „Pokaż starsze”, edycja (opis, projekt, dzień, godziny od–do) i usuwanie z „Cofnij”, „Dodaj czas ręcznie”.
+  - **Projekty i klienci:** projekt ma nazwę, klienta (z podpowiedziami) i opcjonalną stawkę zł/h; archiwum zamiast usuwania. Przy zadaniu można wybrać projekt – stoper zapisze czas w nim.
+  - **Podsumowanie:** ten / poprzedni tydzień, ten / poprzedni miesiąc; suma godzin i kwota do rozliczenia; klient → projekty. „Pobierz CSV (Excel)” (średnik i przecinek dziesiętny dla polskiego Excela) i „Kopiuj podsumowanie” do wiadomości lub faktury.
+- Dane: nowe rodzaje rekordów `proj` (projekty) i `time` (wpisy czasu) – synchronizują się jak reszta. Istniejące dane bez zmian.

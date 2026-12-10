@@ -10,6 +10,8 @@ import { BackBar } from '../components/BackBar';
 import { useStore } from '../store/StoreContext';
 import { isPlannedOn, prioritiesFor, progress } from '../store/selectors';
 import { Icon } from '../components/Icon';
+import { moduleOn } from '../data/modules';
+import { projectLabel } from '../store/work';
 import { useToast } from '../components/Toast';
 
 const ESTIMATES = [5, 15, 30, 60];
@@ -368,8 +370,24 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
                 <span className="small muted">min</span>
                 {spentNote(task) && <span className="small">{spentNote(task)}</span>}
               </div>
-              <span className="muted small">Liczy się samo w „Zacznij teraz”. Możesz też wpisać albo poprawić ręcznie.</span>
+              <span className="muted small">Liczy się samo w „Zacznij teraz” i przy stoperze. Możesz też wpisać albo poprawić ręcznie.</span>
             </Field>
+
+            {moduleOn(state, 'work') && (state.projects ?? []).length > 0 && (
+              <Field label="Projekt">
+                <select className="date-input work-select" aria-label="Projekt" value={task.projectId ?? ''} onChange={(e) => update({ projectId: e.target.value || undefined })}>
+                  <option value="">Bez projektu</option>
+                  {(state.projects ?? [])
+                    .filter((p) => !p.archived || p.id === task.projectId)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {projectLabel(p)}
+                      </option>
+                    ))}
+                </select>
+                <span className="muted small">Stoper przy tym zadaniu zapisze czas w tym projekcie.</span>
+              </Field>
+            )}
 
             <Field label="Termin">
               <div className="row gap">

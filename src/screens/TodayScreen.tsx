@@ -4,7 +4,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import type { AppData, Task } from '../data/types';
 import { LONG_PLAN, MAX_PRIORITIES } from '../data/types';
 import { formatDue, formatLongDate } from '../lib/date';
-import { href, navigate } from '../lib/router';
+import { href } from '../lib/router';
 import { newId } from '../lib/id';
 import { plural } from '../lib/plural';
 import { useStore } from '../store/StoreContext';
@@ -12,7 +12,6 @@ import {
   extrasFor,
   lastPaused,
   minimumPlan,
-  nextStep,
   prioritiesFor,
   suggestedTask,
   upcomingDue,
@@ -22,6 +21,8 @@ import {
 import { Icon } from '../components/Icon';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskRow } from '../components/TaskRow';
+import { WorkNow } from '../components/WorkNow';
+import { WhatsNewCard } from '../components/AboutApp';
 import { useToast } from '../components/Toast';
 import { useSync } from '../sync/SyncContext';
 import { moduleOn } from '../data/modules';
@@ -188,6 +189,7 @@ export function TodayScreen({ today }: { today: string }) {
       </header>
 
       <AuthPrompt />
+      <WhatsNewCard />
 
       {!desk && <QuickAdd onAdd={quickAdd} placeholder="Zapisz, żeby nie pamiętać…" />}
 
@@ -255,7 +257,7 @@ export function TodayScreen({ today }: { today: string }) {
       <div className="dash-grid">
         <div className="dash-main">
           <div className="o1">
-            <NextStepCard task={low ? minimum[0] : suggested} />
+            <WorkNow today={today} suggestedId={(low ? minimum[0] : suggested)?.id} />
           </div>
           {paused && !low && (
             <a className="card resume o1" href={href({ name: 'focus', id: paused.id })}>
@@ -408,32 +410,6 @@ function TadamWidget({ today }: { today: string }) {
       )}
       {any ? <TadamList date={today} limit={5} /> : <p className="empty">Tu zbierają się rzeczy zrobione dziś. Wszystko się liczy – także te małe i odpoczynek.</p>}
       <TadamAdd />
-    </section>
-  );
-}
-
-function NextStepCard({ task }: { task: Task | undefined }) {
-  if (!task) {
-    return (
-      <section className="card next-step empty-card">
-        <span className="eyebrow">Mój następny mały krok</span>
-        <p className="muted">Kiedy wybierzesz coś na dziś, tutaj pojawi się jeden mały krok do zrobienia.</p>
-      </section>
-    );
-  }
-  const step = nextStep(task);
-  return (
-    <section className="card next-step">
-      <span className="eyebrow">Mój następny mały krok</span>
-      <p className="step-text">{step ? step.text : 'Zacznij od 5 minut – bez planu, po prostu spróbuj.'}</p>
-      <p className="muted small">
-        {task.title}
-        {task.estimateMin ? ` · ok. ${task.estimateMin} min` : ''}
-      </p>
-      {task.resumeNote && <p className="resume-note">Ostatnio: {task.resumeNote}</p>}
-      <button className="btn primary block" onClick={() => navigate({ name: 'focus', id: task.id })}>
-        <Icon name="play" size={16} /> Zacznij teraz
-      </button>
     </section>
   );
 }

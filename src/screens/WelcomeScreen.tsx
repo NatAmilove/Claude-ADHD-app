@@ -17,6 +17,7 @@ const REMEMBER: Opt<ModuleId>[] = [
   { id: 'collections', label: 'Moje listy i kolekcje', hint: 'książki, kursy, pomysły na prezenty' },
   { id: 'think', label: 'Sprawy do przemyślenia', hint: 'wrócą, kiedy przyjdzie pora' },
   { id: 'shopping', label: 'Lista zakupów', hint: 'osobno dla każdego sklepu' },
+  { id: 'work', label: 'Czas pracy i projekty', hint: 'stoper, klienci, rozliczenia' },
   { id: 'wishlist', label: 'Rzeczy, które chcę kupić', hint: 'najpierw czas do namysłu, potem decyzja' },
 ];
 const MOTIVATION: Opt<Answers['motivation'][number]>[] = [

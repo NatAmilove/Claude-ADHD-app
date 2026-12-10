@@ -20,6 +20,7 @@ export type Route =
   | { name: 'welcome' }
   | { name: 'wishlist' }
   | { name: 'shopping' }
+  | { name: 'work' }
   | { name: 'join'; token: string }
   | { name: 'prayer' }
   | { name: 'gratitude' }
@@ -45,6 +46,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'welcome') return { name: 'welcome' };
   if (parts[0] === 'wishlist') return { name: 'wishlist' };
   if (parts[0] === 'shopping') return { name: 'shopping' };
+  if (parts[0] === 'work') return { name: 'work' };
   if (parts[0] === 'join' && parts[1]) return { name: 'join', token: parts[1] };
   if (parts[0] === 'prayer') return { name: 'prayer' };
   if (parts[0] === 'gratitude') return { name: 'gratitude' };
@@ -89,6 +91,8 @@ export function href(r: Route): string {
       return '#/welcome';
     case 'wishlist':
       return '#/wishlist';
+    case 'work':
+      return '#/work';
     case 'shopping':
       return '#/shopping';
     case 'join':

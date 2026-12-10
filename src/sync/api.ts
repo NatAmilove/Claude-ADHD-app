@@ -120,6 +120,9 @@ export const api = {
   adminFeedback: (token: string) => call<{ items: FeedbackItem[] }>('GET', 'admin/feedback', token),
   setFeedback: (token: string, id: number, status: FeedbackStatus, reply?: string) =>
     call<{ ok: true }>('POST', 'admin/feedback', token, reply === undefined ? { id, status } : { id, status, reply }),
+  adminCreateUser: (token: string, email: string, password: string) =>
+    call<{ user: { id: number; email: string } }>('POST', 'admin/users/create', token, { email, password }),
+  adminDeleteUser: (token: string, userId: number, email: string) => call<{ ok: true }>('POST', 'admin/users/delete', token, { user_id: userId, email }),
   setRole: (token: string, userId: number, role: Role) => call<{ ok: true; self: boolean }>('POST', 'admin/role', token, { user_id: userId, role }),
   deleteAccount: (token: string, password: string) =>
     call<{ ok: true }>('POST', 'account/delete', token, { password }),

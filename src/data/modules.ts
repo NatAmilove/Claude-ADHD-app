@@ -60,7 +60,11 @@ export const MODULES: ModuleInfo[] = [
     name: 'Modlitwa',
     description: 'Intencje, o które chcesz się modlić. Wysłuchane przechodzą na osobną listę – żeby pamiętać.',
   },
-  { id: 'work', name: 'Praca', description: 'Projekty i zadania zawodowe.', soon: true },
+  {
+    id: 'work',
+    name: 'Praca',
+    description: 'Mierzenie czasu pracy stoperem, projekty i klienci, podsumowania tygodnia i miesiąca ze stawką godzinową i eksportem do Excela.',
+  },
   { id: 'home', name: 'Dom', description: 'Powtarzalne obowiązki domowe.', soon: true },
   { id: 'cooking', name: 'Gotowanie', description: 'Plan posiłków.', soon: true },
   { id: 'rest', name: 'Odpoczynek', description: 'Pomysły na odpoczynek, który się liczy.', soon: true },

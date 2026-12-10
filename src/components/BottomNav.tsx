@@ -6,7 +6,7 @@ import { Icon, type IconName } from './Icon';
 import { useSync } from '../sync/SyncContext';
 import { ThemeToggle } from './ThemeToggle';
 
-type NavRoute = 'habits' | 'companion' | 'collections' | 'dates' | 'think' | 'wishlist' | 'shopping' | 'gratitude' | 'prayer';
+type NavRoute = 'habits' | 'companion' | 'collections' | 'dates' | 'think' | 'wishlist' | 'shopping' | 'work' | 'gratitude' | 'prayer';
 interface NavModule {
   route: NavRoute;
   label: string;
@@ -17,6 +17,7 @@ interface NavModule {
 const NAV_MODULES: (NavModule & { module: Parameters<typeof moduleOn>[1] })[] = [
   { module: 'dates', route: 'dates', label: 'Kalendarz', icon: 'calendar', match: ['dates'] },
   { module: 'habits', route: 'habits', label: 'Nawyki', icon: 'habit', match: ['habits'] },
+  { module: 'work', route: 'work', label: 'Praca', icon: 'briefcase', match: ['work'] },
   { module: 'shopping', route: 'shopping', label: 'Zakupy', icon: 'cart', match: ['shopping'] },
   { module: 'companion', route: 'companion', label: 'Towarzysz', icon: 'paw', match: ['companion'] },
   { module: 'collections', route: 'collections', label: 'Kolekcje', icon: 'shelf', match: ['collections', 'collection'] },

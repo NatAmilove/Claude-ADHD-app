@@ -13,6 +13,8 @@ declare(strict_types=1);
 //   GET  /api/feedback                             – moje zgłoszenia
 //   GET  /api/admin/feedback                       – skrzynka admina
 //   POST /api/admin/feedback {id, status, reply}
+//   POST /api/admin/users/create {email, password}   – admin zakłada konto
+//   POST /api/admin/users/delete {user_id, email}    – admin usuwa konto (e-mail jako potwierdzenie)
 //   POST /api/lists/share {list}         – udostępnij sklep (nowy link)
 //   POST /api/lists/info {token}         – czym jest zaproszenie
 //   POST /api/lists/join {token}         – dołącz do listy
@@ -101,6 +103,52 @@ try {
                 $r['records'] = (int)$r['records'];
             }
             respond(200, ['users' => $rows]);
+
+        case 'POST admin/users/create':
+            require_admin();
+            $in = body();
+            $email = normalize_email($in['email'] ?? '');
+            $password = check_password($in['password'] ?? '');
+            $exists = db()->prepare('SELECT 1 FROM users WHERE email = ?');
+            $exists->execute([$email]);
+            if ($exists->fetchColumn()) {
+                throw new HttpError(409, 'Konto z tym adresem już istnieje.');
+            }
+            db()->prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)')
+                ->execute([$email, password_hash($password, PASSWORD_DEFAULT)]);
+            respond(201, ['user' => ['id' => (int)db()->lastInsertId(), 'email' => $email]]);
+
+        case 'POST admin/users/delete':
+            $me = require_admin();
+            $in = body();
+            $id = (int)($in['user_id'] ?? 0);
+            if ($id <= 0) {
+                throw new HttpError(422, 'Niepoprawne dane.');
+            }
+            if ($id === (int)$me['id']) {
+                throw new HttpError(409, 'Własne konto usuniesz w Moim panelu.');
+            }
+            $pdo = db();
+            $pdo->beginTransaction();
+            try {
+                $cur = $pdo->prepare('SELECT email, role FROM users WHERE id = ? FOR UPDATE');
+                $cur->execute([$id]);
+                $target = $cur->fetch();
+                if (!$target) {
+                    throw new HttpError(404, 'Nie ma takiego użytkownika.');
+                }
+                // Adres podany jako potwierdzenie – chroni przed usunięciem złego konta (np. po odświeżeniu listy).
+                if (normalize_email($in['email'] ?? '') !== $target['email']) {
+                    throw new HttpError(409, 'Adres e-mail nie zgadza się z kontem.');
+                }
+                // Kaskada usuwa tokeny, wszystkie wpisy i wspólne listy, których ta osoba jest właścicielką.
+                $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw $e;
+            }
+            respond(200, ['ok' => true]);
 
         case 'POST admin/role':
             $me = require_admin();

@@ -10,7 +10,7 @@ const MAX_RECORD_BYTES = 100_000; // rozmiar jednego zadania
 const PULL_LIMIT = 1000;          // rekordów w jednej odpowiedzi
 const FEEDBACK_KINDS = ['idea', 'bug', 'other'];
 const FEEDBACK_STATUSES = ['new', 'seen', 'planned', 'done', 'declined'];
-const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal', 'shop', 'sitem'];
+const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal', 'shop', 'sitem', 'proj', 'time'];
 
 final class HttpError extends Exception
 {

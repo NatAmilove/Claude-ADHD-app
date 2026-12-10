@@ -4,17 +4,124 @@ import { api, ApiError, type AdminUser, type FeedbackItem, type FeedbackKind, ty
 import { FEEDBACK_KINDS, FEEDBACK_STATUS, fmtDate } from './FeedbackScreen';
 import { useSync } from '../sync/SyncContext';
 import { useToast } from '../components/Toast';
+import { Icon } from '../components/Icon';
 
 const fmt = (s: string | null) =>
   s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
-/** Panel admina: lista kont i nadawanie uprawnień administratora. Dane pochodzą z serwera, nie z urządzenia. */
+/** Hasło startowe dla nowego konta: 12 znaków bez mylących się liter (l, I, O, 0). */
+function startPassword(): string {
+  const abc = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return Array.from(bytes, (b) => abc[b % abc.length]).join('');
+}
+
+/** Ręczne zakładanie konta przez admina. Hasło startowe pokazujemy raz – do przekazania osobie. */
+function AddUserForm({ token, onAdded }: { token: string; onAdded: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState(startPassword);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string>();
+  const [done, setDone] = useState<{ email: string; password: string } | null>(null);
+  const toast = useToast();
+
+  if (done) {
+    return (
+      <div className="card soft admin-added" role="status">
+        <p>
+          Konto <strong>{done.email}</strong> jest gotowe. Hasło startowe:
+        </p>
+        <p className="admin-password">
+          <code>{done.password}</code>
+          <button
+            className="btn ghost small"
+            onClick={() => {
+              void navigator.clipboard?.writeText(done.password).then(
+                () => toast({ text: 'Hasło skopiowane.' }),
+                () => toast({ text: 'Nie udało się skopiować.' }),
+              );
+            }}
+          >
+            Kopiuj hasło
+          </button>
+        </p>
+        <p className="muted small">Hasło widać tylko teraz. Przekaż je tej osobie osobno od adresu e-mail (np. osobiście albo w innej wiadomości).</p>
+        <button
+          className="btn soft small"
+          onClick={() => {
+            setDone(null);
+            setOpen(false);
+          }}
+        >
+          Gotowe
+        </button>
+      </div>
+    );
+  }
+  if (!open) {
+    return (
+      <button className="btn ghost" onClick={() => setOpen(true)}>
+        <Icon name="plus" size={16} /> Dodaj konto
+      </button>
+    );
+  }
+  return (
+    <form
+      className="card soft admin-add"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setErr(undefined);
+        try {
+          const res = await api.adminCreateUser(token, email, password);
+          setDone({ email: res.user.email, password });
+          setEmail('');
+          setPassword(startPassword());
+          onAdded();
+        } catch (x) {
+          setErr(x instanceof ApiError ? x.message : 'Nie udało się założyć konta.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h3>Nowe konto</h3>
+      <label className="field">
+        <span className="field-label">E-mail</span>
+        <input className="text-input" type="email" required autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </label>
+      <label className="field">
+        <span className="field-label">Hasło startowe (min. 8 znaków)</span>
+        <span className="row gap">
+          <input className="text-input" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button type="button" className="btn ghost small" onClick={() => setPassword(startPassword())}>
+            Wylosuj
+          </button>
+        </span>
+      </label>
+      {err && <p className="note">{err}</p>}
+      <div className="row gap">
+        <button type="submit" className="btn primary small" disabled={busy}>
+          {busy ? 'Chwileczkę…' : 'Załóż konto'}
+        </button>
+        <button type="button" className="btn ghost small" onClick={() => setOpen(false)}>
+          Anuluj
+        </button>
+      </div>
+    </form>
+  );
+}
+
+type Confirm = { id: number; kind: 'role'; role: Role } | { id: number; kind: 'delete' };
+
+/** Panel admina: lista kont, nadawanie uprawnień, dodawanie i usuwanie kont. Dane pochodzą z serwera, nie z urządzenia. */
 function UsersTab() {
   const sync = useSync();
   const toast = useToast();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [error, setError] = useState<string>();
-  const [confirm, setConfirm] = useState<{ id: number; role: Role } | null>(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const token = sync.session?.token ?? null;
 
   const load = useCallback(async () => {
@@ -45,14 +152,28 @@ function UsersTab() {
     }
   };
 
+  const remove = async (u: AdminUser) => {
+    if (!token) return;
+    try {
+      await api.adminDeleteUser(token, u.id, u.email);
+      setConfirm(null);
+      toast({ text: `Konto ${u.email} zostało usunięte.` });
+      await load();
+    } catch (e) {
+      setConfirm(null);
+      toast({ text: e instanceof ApiError ? e.message : 'Nie udało się usunąć konta.' });
+    }
+  };
+
   const admins = (users ?? []).filter((u) => u.role === 'admin').length;
 
   return (
     <>
-      <p className="muted">Tu widzisz konta w aplikacji i możesz nadać komuś uprawnienia administratora. Treści użytkowników (zadania, notatki) nie są tu pokazywane.</p>
+      <p className="muted">Tu widzisz konta w aplikacji: możesz je dodawać i usuwać oraz nadawać uprawnienia administratora. Treści użytkowników (zadania, notatki) nie są tu pokazywane.</p>
 
       {error && <p className="note">{error}</p>}
       {users === null && !error && <p className="muted">Wczytuję…</p>}
+      {token && <AddUserForm token={token} onAdded={() => void load()} />}
 
       {users && (
         <>
@@ -84,14 +205,18 @@ function UsersTab() {
                 <span role="columnheader">Rola</span>
                 <span role="columnheader">Założone</span>
                 <span role="columnheader">Ostatnio</span>
-                <span role="columnheader">Wpisów</span>
-                <span role="columnheader">
-                  <span className="sr-only">Akcje</span>
+                <span role="columnheader" className="num">
+                  Wpisów
+                </span>
+                <span role="columnheader" className="admin-actions">
+                  Akcje
                 </span>
               </div>
               {users.map((u) => {
                 const self = u.email === sync.session?.email;
                 const target: Role = u.role === 'admin' ? 'user' : 'admin';
+                const lastAdmin = u.role === 'admin' && admins <= 1;
+                const asking = confirm?.id === u.id ? confirm : null;
                 return (
                   <div key={u.id} className="admin-row" role="row">
                     <span role="cell" className="admin-email">
@@ -107,30 +232,52 @@ function UsersTab() {
                     <span role="cell" className="muted small" data-label="ostatnio">
                       {fmt(u.last_seen)}
                     </span>
-                    <span role="cell" className="muted small" data-label="wpisów">
+                    <span role="cell" className="muted small num" data-label="wpisów">
                       {u.records}
                     </span>
                     <span role="cell" className="admin-actions">
-                      {confirm?.id === u.id ? (
+                      {asking?.kind === 'role' ? (
                         <>
-                          <button className="btn soft small" onClick={() => void change(u, confirm.role)}>
-                            {confirm.role === 'admin' ? 'Tak, nadaj' : 'Tak, odbierz'}
+                          <button className="btn soft small" onClick={() => void change(u, asking.role)}>
+                            {asking.role === 'admin' ? 'Tak, nadaj' : 'Tak, odbierz'}
                           </button>
                           <button className="btn ghost small" onClick={() => setConfirm(null)}>
                             Anuluj
                           </button>
                         </>
-                      ) : (
-                        <button
-                          className="btn ghost small"
-                          disabled={u.role === 'admin' && admins <= 1}
-                          title={u.role === 'admin' && admins <= 1 ? 'Musi zostać co najmniej jeden administrator.' : undefined}
-                          onClick={() => setConfirm({ id: u.id, role: target })}
-                        >
-                          {target === 'admin' ? 'Nadaj admina' : 'Odbierz admina'}
-                        </button>
+                      ) : asking?.kind === 'delete' ? null : (
+                        <>
+                          <button
+                            className="btn ghost small"
+                            disabled={lastAdmin}
+                            title={lastAdmin ? 'Musi zostać co najmniej jeden administrator.' : undefined}
+                            onClick={() => setConfirm({ id: u.id, kind: 'role', role: target })}
+                          >
+                            {target === 'admin' ? 'Nadaj admina' : 'Odbierz admina'}
+                          </button>
+                          {!self && (
+                            <button className="btn ghost quiet small" aria-label={`Usuń konto ${u.email}`} onClick={() => setConfirm({ id: u.id, kind: 'delete' })}>
+                              <Icon name="trash" size={14} /> Usuń
+                            </button>
+                          )}
+                        </>
                       )}
                     </span>
+                    {asking?.kind === 'delete' && (
+                      <div className="admin-confirm" role="cell">
+                        <p>
+                          Usunąć konto <strong>{u.email}</strong>? Znikną z serwera wszystkie wpisy tego konta ({u.records}) i wspólne listy na nim założone. Tego nie da się cofnąć.
+                        </p>
+                        <div className="row gap">
+                          <button className="btn soft small" onClick={() => void remove(u)}>
+                            Tak, usuń na zawsze
+                          </button>
+                          <button className="btn ghost small" onClick={() => setConfirm(null)}>
+                            Anuluj
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

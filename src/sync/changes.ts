@@ -3,7 +3,7 @@ import type { ListRecord, RemoteBundle, RemoteRecord } from '../store/reducer';
 
 // Czyste funkcje synchronizacji: co wysłać na serwer i jak zapamiętać, co już jest zsynchronizowane.
 
-export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal', 'shop', 'sitem'] as const;
+export const KINDS = ['task', 'day', 'habit', 'hlog', 'settings', 'pet', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal', 'shop', 'sitem', 'proj', 'time'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export interface Change {
@@ -34,6 +34,8 @@ export const emptySynced = (): SyncedMap => ({
   cal: {},
   shop: {},
   sitem: {},
+  proj: {},
+  time: {},
 });
 
 /** Uzupełnia mapę zapisaną przez starszą wersję aplikacji (bez nowych rodzajów rekordów). */
@@ -64,11 +66,13 @@ function localRecords(state: AppData): Record<Kind, LocalMap> {
     cal: toMap((state.events ?? []).map((r) => [r.id, r])),
     shop: toMap((state.shops ?? []).map((r) => [r.id, r])),
     sitem: toMap((state.shopItems ?? []).map((r) => [r.id, r])),
+    proj: toMap((state.projects ?? []).map((r) => [r.id, r])),
+    time: toMap((state.timeEntries ?? []).map((r) => [r.id, r])),
   };
 }
 
 /** Te rodzaje usuwamy na serwerze, gdy znikną lokalnie. Dni i ustawienia tylko nadpisujemy. */
-const TOMBSTONED: Kind[] = ['task', 'habit', 'hlog', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal', 'shop', 'sitem'];
+const TOMBSTONED: Kind[] = ['task', 'habit', 'hlog', 'coll', 'citem', 'idate', 'thought', 'wish', 'prayer', 'grat', 'cal', 'shop', 'sitem', 'proj', 'time'];
 
 /** Zmiany lokalne, których serwer jeszcze nie ma. */
 export function collectChanges(state: AppData, syncedIn: SyncedMap, now = new Date().toISOString()): Change[] {
@@ -124,6 +128,8 @@ export function splitRemote(changes: Change[]): Required<RemoteBundle> {
     events: [],
     shops: [],
     shopItems: [],
+    projects: [],
+    timeEntries: [],
   };
   const target = {
     task: out.tasks,
@@ -142,6 +148,8 @@ export function splitRemote(changes: Change[]): Required<RemoteBundle> {
     cal: out.events,
     shop: out.shops,
     sitem: out.shopItems,
+    proj: out.projects,
+    time: out.timeEntries,
   } as Record<Kind, RemoteRecord<unknown>[]>;
   for (const c of changes) {
     target[c.kind]?.push({ id: c.id, updatedAt: c.updatedAt, deleted: c.deleted, data: c.data });

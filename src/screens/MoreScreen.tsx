@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../data/changelog';
 import { BackBar } from '../components/BackBar';
 import { href } from '../lib/router';
 import { useStore } from '../store/StoreContext';
@@ -43,6 +44,7 @@ export function MoreScreen() {
           </span>
         </a>
       </div>
+      <p className="muted small center-text">Spokojny dzień · wersja {APP_VERSION}</p>
     </main>
   );
 }
