@@ -343,15 +343,25 @@ export interface PrayerIntention {
   id: string;
   text: string;
   person?: string;
-  status: 'open' | 'answered';
+  /** open – aktualna; answered – wysłuchana; closed – temat zamknięty. Obie ostatnie to „Historia modlitw”. */
+  status: 'open' | 'answered' | 'closed';
+  /** Jak zostało wysłuchane / dlaczego temat zamknięty. */
   answerNote?: string;
   answeredAt?: string;
   /** Dzień dodania intencji (można zmienić, np. przy wpisywaniu starszych intencji). */
   addedOn?: DateStr;
-  /** Dzień odpowiedzi / wysłuchania. */
+  /** Dzień odpowiedzi / wysłuchania albo zamknięcia tematu. */
   answeredOn?: DateStr;
+  /** Aktualizacje: co się zmieniło w sprawie (np. „po badaniach – wyniki lepsze”). */
+  updates?: PrayerUpdate[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PrayerUpdate {
+  id: string;
+  date: DateStr;
+  text: string;
 }
 
 /** Jedna rzecz, za którą jestem wdzięczna danego dnia. */

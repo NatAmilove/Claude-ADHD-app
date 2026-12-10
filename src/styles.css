@@ -667,3 +667,17 @@ select.date-input { min-height: 42px; color: var(--text); }
 /* Treść zadania: dużo miejsca na dłuższy tekst (np. post do publikacji) */
 .content-input { min-height: 9.5em; line-height: 1.5; resize: vertical; overflow: hidden; white-space: pre-wrap; font-size: 1rem; }
 @media (min-width: 1024px) { .content-input { min-height: 14em; } }
+
+/* Modlitwa: daty, aktualizacje, historia */
+.prayer-add-extra { flex-wrap: wrap; align-items: flex-end; }
+.prayer-add-extra .grow { flex: 1 1 200px; }
+.prayer-date { flex: 0 0 auto; min-width: 170px; }
+.prayer-updates { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.prayer-update-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.prayer-update-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: start; background: var(--surface); border-radius: var(--radius-sm); padding: 8px 6px 8px 12px; }
+.prayer-update-list li > .small { padding-top: 2px; white-space: nowrap; }
+.prayer-update-form { display: flex; flex-direction: column; gap: 8px; }
+.prayer-update-form .notes { min-height: 64px; }
+.prayer-update-row { align-items: flex-end; }
+.prayer-closing { gap: 10px; }
+.prayer-card .btn.soft { background: var(--surface); border: 1px solid var(--field-line); }

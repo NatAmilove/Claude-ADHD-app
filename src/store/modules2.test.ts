@@ -170,3 +170,23 @@ describe('daty intencji', () => {
     expect(answeredOn(p)).toBeUndefined();
   });
 });
+
+import { historyPrayers, prayerUpdates, withUpdate } from './prayers';
+describe('Modlitwa: historia i aktualizacje', () => {
+  it('wysłuchane i zamknięte trafiają do historii, nie znikają', () => {
+    const a = { ...newPrayer('Zdrowie mamy', 'mama', '2026-11-01'), id: 'a', status: 'answered' as const, answeredOn: '2026-12-01' };
+    const c = { ...newPrayer('Nowa praca'), id: 'c', status: 'closed' as const, answeredOn: '2026-12-05' };
+    const o = { ...newPrayer('Spokój w domu'), id: 'o' };
+    const s = { ...emptyData(), prayers: [a, c, o] };
+    expect(openPrayers(s).map((p) => p.id)).toEqual(['o']);
+    expect(historyPrayers(s).map((p) => p.id)).toEqual(['c', 'a']);
+    expect(historyPrayers(s, 'closed').map((p) => p.id)).toEqual(['c']);
+    expect(a.addedOn).toBe('2026-11-01');
+  });
+  it('aktualizacje z datą, najnowsze na górze', () => {
+    let p = newPrayer('Egzamin Oli');
+    p = withUpdate(p, 'zdała pierwszą część', '2026-12-02');
+    p = withUpdate(p, 'uczy się dalej', '2026-11-20');
+    expect(prayerUpdates(p).map((u) => u.date)).toEqual(['2026-12-02', '2026-11-20']);
+  });
+});

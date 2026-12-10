@@ -445,3 +445,11 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
   - „Co chciałaś/chciałeś zrobić?” → „Co miało się wydarzyć?”
 - Zasada na przyszłość: w tekstach aplikacji tryb bezosobowy, czas teraźniejszy albo rzeczowniki („zrobione”, „decyzja”), bez form „-łam/-łaś/-łem”. Słowo „osoba” zostaje – jest neutralne znaczeniowo.
 - Dane już zapisane przez użytkowników (np. notatki) nie są zmieniane.
+
+## Zbudowane: Modlitwa – daty, aktualizacje i historia modlitw (10.12.2026)
+
+- [x] **Data dodania** do wpisania już przy dodawaniu intencji (domyślnie dziś; przydaje się przy przepisywaniu starszych intencji). Na karcie intencji można ją zmienić.
+- [x] **Dwa sposoby zamknięcia:** „✨ Wysłuchana” albo „🍃 Temat zamknięty”. Przy obu: data (odpowiedzi / zamknięcia, do wpisania) i opcjonalna notatka („Jak zostało wysłuchane?” / „Dlaczego temat zamknięty?”). Komunikat z „Cofnij”.
+- [x] **Historia modlitw:** zamknięte intencje nie znikają – są w sekcji „Historia modlitw” pod aktualnymi, z filtrem Wszystkie / Wysłuchane / Zamknięte, najnowsze na górze, z informacją „po 90 dniach”. Każdą można otworzyć, poprawić daty i notatkę albo „Wróć do aktualnych”.
+- [x] **Aktualizacje:** na karcie intencji lista wpisów z datą („Po badaniach – wyniki lepsze”), nowy wpis z datą do wybrania, usuwanie pojedynczych wpisów. Na liście widać ostatnią aktualizację. Działa też dla intencji w historii.
+- Dane: tylko nowe pola (status „closed”, lista aktualizacji) – istniejące intencje bez zmian; wcześniejsze „Wysłuchane” są teraz w Historii modlitw.
