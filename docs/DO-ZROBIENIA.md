@@ -23,8 +23,11 @@ Tu trafiają zgłoszone zmiany. Nic z tej listy nie jest realizowane, dopóki w�
 - Kierunek: dane konta i tak są na serwerze, więc aplikacja natywna może się po prostu zalogować i pobrać wszystko synchronizacją. Dla osób bez konta: eksport do pliku i import w nowej aplikacji (eksport już istnieje, brakuje importu).
 
 ### 5. „Mój następny mały krok” na ekranie Dzisiaj
-- Usunąć sekcję albo zamienić ją na wybór kolejnego zadania z listy.
-- Do decyzji przy wdrożeniu: która z tych dwóch wersji.
+- Obecna wersja (pierwszy niezrobiony krok wybierany automatycznie) do usunięcia.
+- Zamiast niej sekcja „Nad czym teraz pracuję” z dwiema drogami:
+  - **Wybierz z listy / skrzynki** – wybór zadania z planu na dziś lub ze skrzynki odbiorczej,
+  - **Wpisz samodzielnie** – krótki opis tego, nad czym pracuję, bez zakładania zadania.
+- Naturalnie łączy się z punktem 6: przy wybranej lub wpisanej rzeczy można od razu uruchomić stoper.
 
 ### 6. Mierzenie czasu: liczenie w górę
 - Obok obecnego odliczania gotowych minut w dół dodać stoper liczący w górę: wybieram zadanie, uruchamiam, zatrzymuję.
