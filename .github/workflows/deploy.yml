@@ -48,6 +48,7 @@ jobs:
         # lftp: szyfrowane FTP (FTPS) z obsługą wznawiania sesji TLS, której wymaga serwer.
         # Wysyła tylko zmienione pliki i niczego nie usuwa – api/config.php na serwerze zostaje nietknięty.
         run: |
+          sudo apt-get update -qq > /dev/null
           sudo apt-get install -y -qq lftp > /dev/null
           DIR="${FTP_DIR:-/}"
           lftp -c "
