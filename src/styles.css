@@ -664,3 +664,6 @@ select.date-input { min-height: 42px; color: var(--text); }
 .auth-prompt p { margin: 0; }
 @media (min-width: 1024px) { .auth-prompt { flex-direction: row; align-items: center; justify-content: space-between; } .auth-prompt .row { flex-shrink: 0; } }
 .dash > .auth-prompt { order: 1; }
+/* Treść zadania: dużo miejsca na dłuższy tekst (np. post do publikacji) */
+.content-input { min-height: 9.5em; line-height: 1.5; resize: vertical; overflow: hidden; white-space: pre-wrap; font-size: 1rem; }
+@media (min-width: 1024px) { .content-input { min-height: 14em; } }

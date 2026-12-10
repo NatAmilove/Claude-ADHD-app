@@ -1,3 +1,4 @@
+import { AutoTextarea } from '../components/AutoTextarea';
 import { addMinutes, minutesLabel } from '../store/calendar';
 import { useState } from 'react';
 import type { Category, Energy, Status, Task } from '../data/types';
@@ -105,13 +106,16 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
         }}
       />
 
-      <textarea
-        className="desc-input"
-        placeholder="Opis (opcjonalnie)"
-        value={task.description ?? ''}
-        rows={2}
-        onChange={(e) => update({ description: e.target.value || undefined })}
-      />
+      <label className="field">
+        <span className="field-label">Treść i notatki</span>
+        <AutoTextarea
+          className="desc-input boxed content-input"
+          placeholder="Np. tekst posta, linki, pomysły, lista rzeczy do sprawdzenia…"
+          value={task.description ?? ''}
+          rows={6}
+          onChange={(e) => update({ description: e.target.value || undefined })}
+        />
+      </label>
 
       <div className="field">
         <span className="field-label">Kategoria</span>

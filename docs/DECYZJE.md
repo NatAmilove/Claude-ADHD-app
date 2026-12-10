@@ -427,3 +427,8 @@ Decyzja właścicielki – **zastępuje wcześniejszą zasadę „bez automatycz
 
 - [x] Problem: na telefonie po wdrożeniu nadal była stara wersja (np. chmurka zamiast avatara) – telefon trzyma otwartą aplikację w pamięci, zwłaszcza dodaną do ekranu początkowego.
 - [x] Teraz po każdym powrocie do aplikacji (i co 10 minut) sprawdzamy, czy na serwerze jest nowsza wersja. Po powrocie – od razu się wczytuje (dane są w urządzeniu, nic nie ginie; nie przeładowujemy, gdy coś jest wpisane w pole). W trakcie pracy – komunikat „Jest nowa wersja aplikacji” z przyciskiem „Odśwież”.
+
+## Zmiana: więcej miejsca na treść zadania (10.12.2026)
+
+- [x] Pole „Opis” na ekranie sprawy miało 2 linijki, szary tekst i bez ramki – za mało na np. treść posta do zaplanowania. Teraz „Treść i notatki”: wyraźne pole z ramką, ok. 6 linijek na telefonie i 9 na komputerze, normalny kolor tekstu.
+- [x] Pole rośnie razem z tekstem także w Safari na iPhonie (wcześniej tam nie rosło), można je też powiększyć ręcznie za róg. Zachowuje akapity, emoji i hasztagi.
