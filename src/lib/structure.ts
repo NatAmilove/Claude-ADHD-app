@@ -12,6 +12,7 @@ export interface Parent {
 const TODAY: Parent = { route: { name: 'today' }, label: 'Dzisiaj' };
 const INBOX: Parent = { route: { name: 'inbox' }, label: 'Skrzynka' };
 const MORE: Parent = { route: { name: 'more' }, label: 'Więcej' };
+const LISTS: Parent = { route: { name: 'lists' }, label: 'Moje listy' };
 
 /**
  * Gdzie prowadzi „wstecz” – według struktury aplikacji, nie historii przeglądarki.
@@ -26,10 +27,15 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
       return null;
     case 'inbox':
     case 'more':
+    case 'lists':
       return TODAY;
+    case 'project':
+      return INBOX;
     case 'task': {
       const t = state.tasks.find((x) => x.id === route.id);
-      return t && isPlannedOn(t, today) ? TODAY : INBOX;
+      if (t && isPlannedOn(t, today)) return TODAY;
+      const p = t?.projectId ? state.projects?.find((x) => x.id === t.projectId) : undefined;
+      return p ? { route: { name: 'project', id: p.id }, label: p.name } : INBOX;
     }
     case 'focus':
       return { route: { name: 'task', id: route.id }, label: 'Zadanie' };
@@ -37,14 +43,16 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
     case 'account':
     case 'tadam':
       return hub;
-    case 'habits':
-    case 'companion':
     case 'collections':
-    case 'dates':
-    case 'think':
     case 'wishlist':
     case 'shopping':
+      return LISTS;
     case 'work':
+      return MORE;
+    case 'habits':
+    case 'companion':
+    case 'dates':
+    case 'think':
     case 'gratitude':
     case 'prayer':
       return tabs.some((m) => m.route === route.name) ? TODAY : hub;

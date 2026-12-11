@@ -25,14 +25,26 @@ describe('powrót według struktury aplikacji', () => {
     expect(up(s, { name: 'task', id: 'a' })).toBe('today');
   });
 
-  it('moduły w zakładkach wracają do Dzisiaj, schowane w „Więcej” – do „Więcej”', () => {
-    const two = withModules(['habits', 'dates']);
-    expect(up(two, { name: 'dates' })).toBe('today');
-    expect(up(two, { name: 'modules' })).toBe('today');
-    const many = withModules(['habits', 'collections', 'dates', 'think']);
+  it('Kalendarz ma zakładkę, inne moduły i ustawienia wracają do „Więcej”', () => {
+    const many = withModules(['habits', 'dates', 'think']);
     expect(up(many, { name: 'dates' })).toBe('today');
     expect(up(many, { name: 'habits' })).toBe('more');
+    expect(up(many, { name: 'modules' })).toBe('more');
     expect(up(many, { name: 'account' })).toBe('more');
     expect(up(many, { name: 'more' })).toBe('today');
+  });
+
+  it('Moje listy i Czas pracy: listy w „Moich listach”, projekt w Skrzynce, etap w projekcie', () => {
+    let s = emptyData();
+    expect(up(s, { name: 'lists' })).toBe('today');
+    expect(up(s, { name: 'shopping' })).toBe('lists');
+    expect(up(s, { name: 'wishlist' })).toBe('lists');
+    expect(up(s, { name: 'collections' })).toBe('lists');
+    expect(up(s, { name: 'work' })).toBe('more');
+    expect(up(s, { name: 'project', id: 'p' })).toBe('inbox');
+    s = reducer(s, { type: 'add', text: 'A', id: 'a' });
+    s = reducer(s, { type: 'taskToProject', id: 'a', projectId: 'p' });
+    s = reducer(s, { type: 'add', text: 'Etap', projectId: 'p', id: 'e' });
+    expect(parentOf({ name: 'task', id: 'e' }, s, T)?.route).toEqual({ name: 'project', id: 'p' });
   });
 });

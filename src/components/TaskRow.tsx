@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Task } from '../data/types';
-import { CATEGORIES } from '../data/types';
+import { useStore } from '../store/StoreContext';
+import { areaName, taskAreas } from '../store/areas';
 import { daysBetween, formatDue, parseDateStr } from '../lib/date';
 import { href } from '../lib/router';
 import { isCarried, nextStep, progress } from '../store/selectors';
@@ -21,9 +22,11 @@ export function TaskRow({ task, today, showNextStep, onToggleDone, actions, onTo
   const p = progress(task);
   const step = nextStep(task);
   const done = task.status === 'done';
-  const cat = CATEGORIES.find((c) => c.id === task.category)?.label;
+  const { state } = useStore();
+  const project = task.projectId ? state.projects?.find((p) => p.id === task.projectId) : undefined;
   const meta = [
-    cat,
+    project ? `etap: ${project.name}` : undefined,
+    ...taskAreas(task).map((a) => areaName(state, a)),
     task.kind === 'note' ? 'notatka' : undefined,
     p.total > 0 ? `${p.done}/${p.total} kroków` : undefined,
     task.plannedTime && task.plannedFor && !done ? `o ${task.plannedTime}` : undefined,

@@ -22,7 +22,10 @@ export interface Task {
   /** 'note' = luźna notatka, nie zadanie do wykonania. */
   kind: 'task' | 'note';
   description?: string;
+  /** Dawna kategoria (jedna). Nowe sprawy mają obszary – patrz `areas`. */
   category?: Category;
+  /** Obszary życia (id), np. ['praca', 'dom']. Gdy brak – liczone z dawnej kategorii. */
+  areas?: string[];
   steps: Step[];
   /** Szacowany czas w minutach. */
   estimateMin?: number;
@@ -155,6 +158,8 @@ export type ModuleId =
 
 export interface Settings {
   modules: Partial<Record<ModuleId, boolean>>;
+  /** Własne obszary życia (oprócz wbudowanych). */
+  areas?: { id: string; name: string }[];
   /** Kiedy przeszłaś ankietę startową (albo ją pominęłaś). */
   onboardedAt?: string;
   updatedAt?: string;
@@ -308,10 +313,16 @@ export interface Stopwatch {
   projectId?: string;
 }
 
-/** Projekt w module Praca (np. „Strona www” dla klienta „Kwiaciarnia Róża”). */
+/** Projekt („Zjedz słonia po kawałku”): duża sprawa podzielona na etapy. Etapy to zwykłe zadania z `projectId`. */
 export interface Project {
   id: string;
   name: string;
+  description?: string;
+  /** Obszary życia (id). */
+  areas?: string[];
+  due?: DateStr;
+  /** Kiedy projekt zakończono (ISO). */
+  doneAt?: string;
   /** Klient – zwykły tekst; podsumowania grupują po nim. */
   client?: string;
   /** Stawka za godzinę w zł (opcjonalnie) – do wyliczenia kwoty w podsumowaniu. */

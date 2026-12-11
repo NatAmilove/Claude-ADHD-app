@@ -23,6 +23,7 @@ import { QuickAdd } from '../components/QuickAdd';
 import { TaskRow } from '../components/TaskRow';
 import { WorkNow } from '../components/WorkNow';
 import { WhatsNewCard } from '../components/AboutApp';
+import { MovedNotice, movedNoticePending } from '../components/MovedNotice';
 import { useToast } from '../components/Toast';
 import { useSync } from '../sync/SyncContext';
 import { moduleOn } from '../data/modules';
@@ -42,6 +43,8 @@ import { AskWidget, RoutinesToday } from '../components/AskCard';
 
 export function TodayScreen({ today }: { today: string }) {
   const { state, dispatch } = useStore();
+  const [movedClosed, setMovedClosed] = useState(false);
+  const moved = !movedClosed && movedNoticePending(state);
   const toast = useToast();
   const day = state.days[today] ?? {};
   const low = !!day.lowEnergy;
@@ -189,7 +192,7 @@ export function TodayScreen({ today }: { today: string }) {
       </header>
 
       <AuthPrompt />
-      <WhatsNewCard />
+      {moved ? <MovedNotice onClose={() => setMovedClosed(true)} /> : <WhatsNewCard />}
 
       {!desk && <QuickAdd onAdd={quickAdd} placeholder="Zapisz, żeby nie pamiętać…" />}
 

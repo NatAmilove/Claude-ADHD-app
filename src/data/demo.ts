@@ -24,13 +24,13 @@ export function demoData(now = new Date()): AppData {
     days: {},
     tasks: [
       task(
-        { title: 'Posprzątać kuchnię', category: 'dom', plannedFor: today, priority: true, planOrder: 1, estimateMin: 20, effort: 'low' },
+        { title: 'Posprzątać kuchnię', areas: ['dom'], plannedFor: today, priority: true, planOrder: 1, estimateMin: 20, effort: 'low' },
         ['Włożyć naczynia do zmywarki', 'Wyrzucić śmieci', 'Zebrać rzeczy z blatu', 'Przetrzeć blat'],
       ),
       task(
         {
           title: 'Oferta dla klienta – strona www',
-          category: 'praca',
+          areas: ['praca'],
           plannedFor: today,
           planOrder: 2,
           priority: true,
@@ -44,18 +44,18 @@ export function demoData(now = new Date()): AppData {
         2,
       ),
       task(
-        { title: 'Zadzwonić do przychodni w sprawie szczepienia', category: 'rodzina', plannedFor: today, planOrder: 3, estimateMin: 5, effort: 'low' },
+        { title: 'Zadzwonić do przychodni w sprawie szczepienia', areas: ['rodzina'], plannedFor: today, planOrder: 3, estimateMin: 5, effort: 'low' },
       ),
-      task({ title: 'Kupić prezent dla Oli na urodziny', category: 'zakupy', due: addDays(today, 5) }),
-      task({ title: 'Faktura za listopad', category: 'praca', due: addDays(today, 3), estimateMin: 15 }, [
+      task({ title: 'Kupić prezent dla Oli na urodziny', areas: ['rodzina'], due: addDays(today, 5) }),
+      task({ title: 'Faktura za listopad', areas: ['praca'], due: addDays(today, 3), estimateMin: 15 }, [
         'Otworzyć program do faktur',
         'Skopiować fakturę z października',
         'Zmienić daty i kwotę',
         'Wysłać klientowi',
       ]),
-      task({ title: 'Pomysł: newsletter raz w miesiącu dla klientów', kind: 'note', category: 'praca' }),
-      task({ title: 'Wymienić żarówkę w łazience', category: 'dom', effort: 'low', estimateMin: 5 }),
-      task({ title: 'Zaplanować obiady na przyszły tydzień', category: 'gotowanie', estimateMin: 15 }),
+      task({ title: 'Pomysł: newsletter raz w miesiącu dla klientów', kind: 'note', areas: ['praca'] }),
+      task({ title: 'Wymienić żarówkę w łazience', areas: ['dom'], effort: 'low', estimateMin: 5 }),
+      task({ title: 'Zaplanować obiady na przyszły tydzień', areas: ['dom'], estimateMin: 15 }),
     ],
   };
 }

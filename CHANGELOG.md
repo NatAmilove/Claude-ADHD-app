@@ -3,6 +3,14 @@
 Dziennik wersji pisany prostym językiem. Najnowsza wersja jest na górze; to samo pokazuje aplikacja w „Moim panelu” (O aplikacji → Co nowego).
 Format: nagłówek `## numer · data`, pod nim punkty zaczynające się od `- `.
 
+## 0.3.0 · 11.12.2026
+- Prościej: mniej modułów, jedna Skrzynka. Nic nie zginęło – zmieniły się tylko miejsca.
+- Nowa zakładka Moje listy: Lista zakupów, Kolekcje i Chcę kupić w jednym miejscu. Wspólne listy i linki zaproszeń działają jak dotąd.
+- Projekty w Skrzynce („zjedz słonia po kawałku”): dużą sprawę dzielisz na etapy i widzisz postęp. Zadanie można zamienić w projekt jednym przyciskiem – kroki staną się etapami.
+- Obszary życia zamiast kategorii: Dom, Praca, Rodzina, Zdrowie, Finanse, Ja i własne. Jedna sprawa może mieć kilka obszarów, a Skrzynkę można według nich filtrować. Gotowanie trafiło do obszaru Dom.
+- Moduł Praca zmienił się w Czas pracy (Więcej → Czas pracy): stoper, wpisy i podsumowania zostają. Klient i stawka to teraz opcja przy projekcie.
+- Po aktualizacji raz pojawi się informacja, co gdzie jest.
+
 ## 0.2.0 · 10.12.2026
 - Nowy moduł Praca: mierzenie czasu stoperem, projekty i klienci, podsumowania tygodnia i miesiąca ze stawką godzinową i eksportem do Excela.
 - Na ekranie Dzisiaj zamiast „Mój następny mały krok” jest „Nad czym teraz pracuję”: wybierz zadanie z listy lub Skrzynki albo wpisz własny opis.

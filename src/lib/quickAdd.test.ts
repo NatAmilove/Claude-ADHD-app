@@ -4,14 +4,19 @@ import { plural } from './plural';
 
 describe('parseQuickAdd', () => {
   it('zostawia zwykły tekst bez zmian', () => {
-    expect(parseQuickAdd('Odpisać Kasi')).toEqual({ title: 'Odpisać Kasi', category: undefined });
+    expect(parseQuickAdd('Odpisać Kasi')).toEqual({ title: 'Odpisać Kasi', areas: [] });
   });
-  it('wyciąga pierwszy znany hashtag, niezależnie od wielkości liter i polskich znaków', () => {
-    expect(parseQuickAdd('#Praca wysłać fakturę')).toEqual({ title: 'wysłać fakturę', category: 'praca' });
-    expect(parseQuickAdd('jajka #kupić')).toEqual({ title: 'jajka', category: 'zakupy' });
+  it('wyciąga znane hashtagi jako obszary, niezależnie od wielkości liter i polskich znaków', () => {
+    expect(parseQuickAdd('#Praca wysłać fakturę')).toEqual({ title: 'wysłać fakturę', areas: ['praca'] });
+    expect(parseQuickAdd('jajka #kupić')).toEqual({ title: 'jajka', areas: ['zakupy'] });
+    expect(parseQuickAdd('obiad #gotowanie #rodzina')).toEqual({ title: 'obiad', areas: ['dom', 'rodzina'] });
   });
   it('nieznane hashtagi zostają w tytule', () => {
-    expect(parseQuickAdd('post #instagram')).toEqual({ title: 'post #instagram', category: undefined });
+    expect(parseQuickAdd('post #instagram')).toEqual({ title: 'post #instagram', areas: [] });
+  });
+  it('własny resolver rozpoznaje własne obszary', () => {
+    const r = (t: string) => (t.toLowerCase() === 'ogród' ? 'a-ogrod' : undefined);
+    expect(parseQuickAdd('podlać #Ogród #dom', r)).toEqual({ title: 'podlać #dom', areas: ['a-ogrod'] });
   });
 });
 

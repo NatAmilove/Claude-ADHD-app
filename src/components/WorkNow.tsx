@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store/StoreContext';
 import { inboxItems, plannedFor } from '../store/selectors';
 import { activeProjects, fmtElapsed, projectLabel } from '../store/work';
-import { moduleOn } from '../data/modules';
 import { navigate } from '../lib/router';
 import { useToast } from './Toast';
 import { Icon } from './Icon';
@@ -69,13 +68,12 @@ export function WorkNow({ today, suggestedId, heading = true }: { today: DateStr
   const [pick, setPick] = useState<string>('');
   const [text, setText] = useState('');
   const [projectId, setProjectId] = useState('');
-  const work = moduleOn(state, 'work');
 
   const plan = plannedFor(state, today).filter((t) => t.status !== 'done');
   const inbox = inboxItems(state, today, { query: '', category: 'all' }).filter((t) => t.kind === 'task');
   const chosenId = pick || (suggestedId && plan.some((t) => t.id === suggestedId) ? suggestedId : plan[0]?.id ?? '');
   const task = state.tasks.find((t) => t.id === chosenId);
-  const projects = work ? activeProjects(state) : [];
+  const projects = activeProjects(state);
 
   if (state.stopwatch) {
     return (
@@ -171,7 +169,7 @@ export function WorkNow({ today, suggestedId, heading = true }: { today: DateStr
           <Icon name="clock" size={16} /> Włącz stoper
         </button>
       </div>
-      <p className="hint">Stoper liczy w górę, aż go zatrzymasz. Czas zapisze się przy zadaniu{work ? ' i w module Praca' : ''}.</p>
+      <p className="hint">Stoper liczy w górę, aż go zatrzymasz. Czas zapisze się przy zadaniu i w Czasie pracy.</p>
     </section>
   );
 }

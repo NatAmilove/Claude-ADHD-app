@@ -1,18 +1,21 @@
 import { BackBar } from '../components/BackBar';
 import { useState } from 'react';
 import type { Task } from '../data/types';
-import { CATEGORIES, MAX_PRIORITIES } from '../data/types';
+import { MAX_PRIORITIES } from '../data/types';
 import { plural } from '../lib/plural';
 import { useStore } from '../store/StoreContext';
-import { inboxItems, prioritiesFor, scheduledItems, snoozedCount, type InboxFilter } from '../store/selectors';
+import { areaOfView, inboxItems, prioritiesFor, scheduledItems, snoozedCount, type InboxFilter, type InboxView } from '../store/selectors';
+import { allAreas, taskAreas } from '../store/areas';
+import { closedProjects, openProjects } from '../store/projects';
+import { newProject } from '../store/work';
+import { ProjectRow } from '../components/ProjectRow';
+import { navigate } from '../lib/router';
 import { Icon } from '../components/Icon';
 import { QuickAdd } from '../components/QuickAdd';
 import { TaskRow } from '../components/TaskRow';
 import { useToast } from '../components/Toast';
 
-const FILTERS: { id: InboxFilter['category']; label: string }[] = [
-  { id: 'all', label: 'Wszystko' },
-  ...CATEGORIES,
+const TAIL: { id: InboxView; label: string }[] = [
   { id: 'notes', label: 'Notatki' },
   { id: 'done', label: 'Zrobione' },
   { id: 'dropped', label: 'Odpuszczone' },
@@ -24,16 +27,36 @@ export function InboxScreen({ today }: { today: string }) {
   const [filter, setFilter] = useState<InboxFilter>({ query: '', category: 'all' });
   const [searchOpen, setSearchOpen] = useState(false);
   const [confirmDemo, setConfirmDemo] = useState(false);
+  const [newProj, setNewProj] = useState<string | null>(null);
+  const [showClosed, setShowClosed] = useState(false);
+  const area = areaOfView(filter.category);
+  const FILTERS: { id: InboxView; label: string }[] = [
+    { id: 'all', label: 'Wszystko' },
+    { id: 'projects', label: 'Projekty' },
+    ...allAreas(state).map((a) => ({ id: `a:${a.id}` as InboxView, label: a.name })),
+    ...TAIL,
+  ];
+  const showProjects = filter.category === 'all' || filter.category === 'projects' || !!area;
+  const q0 = filter.query.trim().toLowerCase();
+  const projects = showProjects ? openProjects(state, area).filter((p) => !q0 || p.name.toLowerCase().includes(q0)) : [];
+  const createProject = () => {
+    const name = (newProj ?? '').trim();
+    if (!name) return;
+    const p = { ...newProject(name), areas: area ? [area] : undefined };
+    dispatch({ type: 'upsert', entity: 'projects', record: p });
+    setNewProj(null);
+    navigate({ name: 'project', id: p.id });
+  };
 
   const items = inboxItems(state, today, filter);
   const snoozed = snoozedCount(state, today);
   const q = filter.query.trim().toLowerCase();
   const scheduled =
-    filter.category === 'done' || filter.category === 'notes' || filter.category === 'dropped' || filter.dated === 'undated'
+    filter.category === 'done' || filter.category === 'notes' || filter.category === 'dropped' || filter.category === 'projects' || filter.dated === 'undated'
       ? []
       : scheduledItems(state, today).filter(
           (t) =>
-            (filter.category === 'all' || t.category === filter.category) &&
+            (filter.category === 'all' || (!!area && taskAreas(t).includes(area))) &&
             (!q || t.title.toLowerCase().includes(q)),
         );
   const hasDemo = state.tasks.some((t) => t.demo);
@@ -49,10 +72,7 @@ export function InboxScreen({ today }: { today: string }) {
   };
 
   const add = (text: string) => {
-    const category = CATEGORIES.some((c) => c.id === filter.category)
-      ? (filter.category as Task['category'])
-      : undefined;
-    dispatch({ type: 'add', text, category });
+    dispatch({ type: 'add', text, areas: area ? [area] : undefined });
   };
 
   return (
@@ -76,7 +96,12 @@ export function InboxScreen({ today }: { today: string }) {
       </header>
 
       <QuickAdd onAdd={add} placeholder="Zapisz sprawę lub myśl…" />
-      <p className="hint">Porządkowanie później – albo wcale. Możesz dopisać #dom, #praca, #zakupy…</p>
+      <p className="hint">Porządkowanie później – albo wcale. Możesz dopisać obszar: #dom, #praca, #zdrowie…</p>
+      {showProjects && projects.length === 0 && filter.category !== 'projects' && newProj === null && (
+        <button className="link-like small new-project-link" onClick={() => setNewProj('')}>
+          <Icon name="layers" size={14} /> Duża sprawa? Utwórz projekt i podziel ją na etapy
+        </button>
+      )}
 
       {searchOpen && (
         <input
@@ -120,7 +145,60 @@ export function InboxScreen({ today }: { today: string }) {
       )}
       {filter.category === 'dropped' && <p className="muted small">Świadomie odpuszczone sprawy. Możesz każdą przywrócić – wróci do Skrzynki.</p>}
 
-      {items.length === 0 ? (
+      {showProjects && (projects.length > 0 || filter.category === 'projects' || newProj !== null) && (
+        <section className="section project-section" aria-labelledby="proj-head">
+          <div className="row between">
+            <h2 id="proj-head">Projekty</h2>
+            {newProj === null && (
+              <button className="link-like small" onClick={() => setNewProj('')}>
+                <Icon name="plus" size={14} /> Nowy projekt
+              </button>
+            )}
+          </div>
+          {newProj !== null && (
+            <form
+              className="row gap new-project"
+              onSubmit={(e) => {
+                e.preventDefault();
+                createProject();
+              }}
+            >
+              <input className="text-input" autoFocus value={newProj} maxLength={120} placeholder="np. Remont łazienki" aria-label="Nazwa projektu" onChange={(e) => setNewProj(e.target.value)} />
+              <button type="submit" className="btn primary small" disabled={!newProj.trim()}>
+                Utwórz
+              </button>
+              <button type="button" className="btn ghost small" onClick={() => setNewProj(null)}>
+                Anuluj
+              </button>
+            </form>
+          )}
+          {filter.category === 'projects' && projects.length === 0 && newProj === null && (
+            <p className="empty">Projekt to duża sprawa podzielona na etapy – „zjedz słonia po kawałku”. Utwórz nowy albo zamień zadanie w projekt na jego ekranie.</p>
+          )}
+          <div className="list">
+            {projects.map((p) => (
+              <ProjectRow key={p.id} project={p} today={today} />
+            ))}
+          </div>
+          {filter.category === 'projects' && closedProjects(state).length > 0 && (
+            <>
+              <button className="link-like small" aria-expanded={showClosed} onClick={() => setShowClosed((v) => !v)}>
+                {showClosed ? 'Ukryj zakończone' : `Zakończone projekty (${closedProjects(state).length})`}
+              </button>
+              {showClosed && (
+                <div className="list">
+                  {closedProjects(state).map((p) => (
+                    <ProjectRow key={p.id} project={p} today={today} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+          {projects.length > 0 && filter.category !== 'projects' && <h2 className="tasks-head">Sprawy</h2>}
+        </section>
+      )}
+
+      {filter.category === 'projects' ? null : items.length === 0 ? (
         <p className="empty">
           {filter.query || filter.category !== 'all' ? 'Nic tu nie pasuje.' : 'Pusto. Głowa może odpocząć.'}
         </p>

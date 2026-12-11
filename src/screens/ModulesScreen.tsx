@@ -17,7 +17,10 @@ export function ModulesScreen() {
         <h1>Dobierz moduły do Twoich potrzeb</h1>
       </header>
       <p className="muted">
-        Każdy mózg działa inaczej. Włącz tylko to, co Ci pomaga. Dzisiaj, Skrzynka i „Zacznij teraz” działają zawsze.
+        Każdy mózg działa inaczej. Włącz tylko to, co Ci pomaga. Dzisiaj, Skrzynka (z projektami) i „Zacznij teraz” działają zawsze.
+      </p>
+      <p className="note subtle">
+        Lista zakupów, Kolekcje i Chcę kupić nie są już osobnymi modułami – są zawsze w <a href="#/lists">Moich listach</a>. Mierzenie czasu jest w Więcej → <a href="#/time">Czas pracy</a>, a projekty w Skrzynce.
       </p>
 
       <div className="list">

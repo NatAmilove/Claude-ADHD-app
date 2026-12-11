@@ -1,4 +1,5 @@
-import type { AppData, Category, DateStr, Step, Task } from '../data/types';
+import type { AppData, DateStr, Step, Task } from '../data/types';
+import { taskAreas } from './areas';
 import { MAX_PRIORITIES } from '../data/types';
 import { addDays, daysBetween, toDateStr } from '../lib/date';
 
@@ -97,13 +98,18 @@ export function minimumPlan(state: AppData, date: DateStr): Task[] {
 
 export interface InboxFilter {
   query: string;
-  category: Category | 'all' | 'notes' | 'done' | 'dropped';
+  /** 'all' | 'projects' | 'notes' | 'done' | 'dropped' | `a:<id obszaru>` */
+  category: InboxView;
   /** Z datą (termin) / bez daty. */
   dated?: 'all' | 'dated' | 'undated';
 }
 
 /** Skrzynka: wszystko otwarte, czego nie ma w dzisiejszym planie i co nie jest odłożone. */
+export type InboxView = 'all' | 'projects' | 'notes' | 'done' | 'dropped' | `a:${string}`;
+export const areaOfView = (v: InboxView) => (v.startsWith('a:') ? v.slice(2) : undefined);
+
 export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task[] {
+  const area = areaOfView(f.category);
   const q = f.query.trim().toLowerCase();
   return state.tasks.filter((t) => {
     if (f.category === 'done') {
@@ -115,9 +121,11 @@ export function inboxItems(state: AppData, today: DateStr, f: InboxFilter): Task
       if (f.dated === 'undated' && t.due) return false;
       if (!isOpen(t)) return false;
       if (t.plannedFor && t.kind === 'task') return false; // w planie dnia (także przeniesione) albo zaplanowane na później
+      if (t.projectId && (state.projects ?? []).some((p) => p.id === t.projectId)) return false; // etap – widać go w projekcie
+      if (f.category === 'projects') return false;
       if (isSnoozed(t, today)) return false;
       if (f.category === 'notes' && t.kind !== 'note') return false;
-      if (f.category !== 'all' && f.category !== 'notes' && t.category !== f.category) return false;
+      if (area && !taskAreas(t).includes(area)) return false;
     }
     if (!q) return true;
     return (

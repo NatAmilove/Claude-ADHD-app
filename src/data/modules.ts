@@ -31,24 +31,9 @@ export const MODULES: ModuleInfo[] = [
     description: 'Miejsce na sprawy, nad którymi trzeba dłużej pomyśleć. Wracają, kiedy przyjdzie pora.',
   },
   {
-    id: 'collections',
-    name: 'Kolekcje',
-    description: 'Książki, kursy, pomysły na prezenty i co tylko zechcesz. Półki z książkami i notatka, na czym stanęło.',
-  },
-  {
     id: 'dates',
     name: 'Kalendarz',
     description: 'Wydarzenia, sprawy cykliczne (rachunki, podlewanie kwiatów), urodziny i rocznice z odliczaniem. Sprawy z datą pokazują się tu same.',
-  },
-  {
-    id: 'wishlist',
-    name: 'Chcę kupić',
-    description: 'Lista rzeczy, które chcesz albo potrzebujesz kupić – z linkiem, ceną i datą promocji. Najpierw czas do namysłu, potem decyzja.',
-  },
-  {
-    id: 'shopping',
-    name: 'Lista zakupów',
-    description: 'Co kupić – osobno dla każdego sklepu albo „gdziekolwiek”. W sklepie odhaczasz do koszyka, a stałe zakupy dopiszesz jednym dotknięciem.',
   },
   {
     id: 'gratitude',
@@ -60,16 +45,13 @@ export const MODULES: ModuleInfo[] = [
     name: 'Modlitwa',
     description: 'Intencje, o które chcesz się modlić. Wysłuchane przechodzą na osobną listę – żeby pamiętać.',
   },
-  {
-    id: 'work',
-    name: 'Praca',
-    description: 'Mierzenie czasu pracy stoperem, projekty i klienci, podsumowania tygodnia i miesiąca ze stawką godzinową i eksportem do Excela.',
-  },
-  { id: 'home', name: 'Dom', description: 'Powtarzalne obowiązki domowe.', soon: true },
-  { id: 'cooking', name: 'Gotowanie', description: 'Plan posiłków.', soon: true },
   { id: 'rest', name: 'Odpoczynek', description: 'Pomysły na odpoczynek, który się liczy.', soon: true },
 ];
 
+/** Te dawne moduły są teraz zawsze dostępne w Moich listach. */
+const ALWAYS_ON: ModuleId[] = ['shopping', 'collections', 'wishlist'];
+
 export function moduleOn(state: AppData, id: ModuleId): boolean {
-  return !!state.settings?.modules[id];
+  if (ALWAYS_ON.includes(id)) return true;
+  return !!state.settings?.modules?.[id];
 }

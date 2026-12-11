@@ -28,7 +28,7 @@ describe('lista ta-dam', () => {
     ]);
     const list = tadamFor(s, today);
     expect(list.map((t) => t.id).sort()).toEqual(['p', 'r']);
-    expect(s.tasks.find((t) => t.id === 'p')).toMatchObject({ status: 'done', category: 'dom', title: 'Pranie' });
+    expect(s.tasks.find((t) => t.id === 'p')).toMatchObject({ status: 'done', areas: ['dom'], title: 'Pranie' });
     expect(s.tasks.find((t) => t.id === 'r')!.rest).toBe(true);
   });
 

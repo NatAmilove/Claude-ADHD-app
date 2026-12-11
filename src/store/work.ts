@@ -25,7 +25,7 @@ export const hhmm = (iso: string) => {
 export const entryDay = (e: TimeEntry): DateStr => toDateStr(new Date(e.start));
 
 export const activeProjects = (state: AppData): Project[] =>
-  [...(state.projects ?? [])].filter((p) => !p.archived).sort((a, b) => (a.client ?? '').localeCompare(b.client ?? '', 'pl') || a.name.localeCompare(b.name, 'pl'));
+  [...(state.projects ?? [])].filter((p) => !p.archived && !p.doneAt).sort((a, b) => (a.client ?? '').localeCompare(b.client ?? '', 'pl') || a.name.localeCompare(b.name, 'pl'));
 
 export const projectLabel = (p: Project | undefined) => (p ? (p.client ? `${p.name} · ${p.client}` : p.name) : 'Bez projektu');
 

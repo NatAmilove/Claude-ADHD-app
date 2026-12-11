@@ -471,3 +471,18 @@ Wszystkie punkty z `DO-ZROBIENIA.md` zgłoszone 10.12.2026.
   - **Projekty i klienci:** projekt ma nazwę, klienta (z podpowiedziami) i opcjonalną stawkę zł/h; archiwum zamiast usuwania. Przy zadaniu można wybrać projekt – stoper zapisze czas w nim.
   - **Podsumowanie:** ten / poprzedni tydzień, ten / poprzedni miesiąc; suma godzin i kwota do rozliczenia; klient → projekty. „Pobierz CSV (Excel)” (średnik i przecinek dziesiętny dla polskiego Excela) i „Kopiuj podsumowanie” do wiadomości lub faktury.
 - Dane: nowe rodzaje rekordów `proj` (projekty) i `time` (wpisy czasu) – synchronizują się jak reszta. Istniejące dane bez zmian.
+
+## Wdrożone: wersja 0.3.0 – uproszczenie: Moje listy, projekty, obszary życia (11.12.2026)
+
+Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte pytania zostały bez odpowiedzi, więc przyjęte są podpowiedzi z tablicy: podsumowanie czasu zostaje, domyślne obszary Dom, Praca, Rodzina, Zdrowie, Finanse, Ja; Do przemyślenia zostaje modułem; projekty z Pracy stają się projektami w Skrzynce.
+
+- [x] **Projekty („Zjedz słonia po kawałku”).** W Skrzynce filtr Projekty i sekcja Projekty nad sprawami (także w widoku obszaru). Projekt ma nazwę, opis, obszary, termin, etapy z paskiem postępu, zmierzony czas oraz opcjonalnie klienta i stawkę. Etap to zwykłe zadanie (plan na dziś, kroki, stoper, „Zacznij teraz”); etapy nie pojawiają się osobno na liście Skrzynki. „Projekt zakończony” / „Przywróć”. Usunięcie projektu zostawia etapy jako zwykłe zadania (z „Cofnij”); wpisy czasu zostają.
+- [x] **Zadanie → projekt.** Na ekranie zadania „Duża sprawa? Zamień w projekt i podziel na etapy”: nazwa, opis, termin i obszary przechodzą do projektu, kroki stają się etapami (zrobione zostają zrobione). Komunikat z „Cofnij”. Notatek się nie zamienia. Na ekranie zadania można też wybrać projekt, którego jest etapem.
+- [x] **Obszary życia zamiast kategorii.** Wybór kilku obszarów naraz, „Własny obszar” (zapisuje się w ustawieniach konta). Filtr obszarów w Skrzynce. Szybkie dodawanie rozpoznaje #dom, #praca, własne obszary i kilka hashtagów naraz (#gotowanie → Dom).
+  - Stare dane nie są przepisywane: obszar liczony jest z dawnej kategorii przy wyświetlaniu (Gotowanie → Dom, Zakupy → obszar Zakupy tylko jeśli był używany, Inne → bez obszaru). Pole `areas` zapisuje się dopiero, gdy ktoś zmieni obszary.
+- [x] **Moje listy.** Nowa zakładka (telefon: dolny pasek, komputer: menu boczne) z Listą zakupów, Kolekcjami i Chcę kupić. Te trzy przestały być modułami do włączania – działają zawsze, dane i wspólne listy bez zmian.
+- [x] **Czas pracy zamiast modułu Praca.** Więcej → Czas pracy: wpisy, podsumowanie, klienci i stawki. Adres `#/work` dalej działa (nowy: `#/time`). „Nad czym teraz pracuję” pokazuje projekty bez włączania modułu.
+- [x] **Nawigacja.** Dzisiaj · Skrzynka · (Kalendarz, jeśli włączony) · Moje listy · Więcej. Pozostałe moduły w Więcej.
+- [x] **Informacja o przeniesieniu.** Raz na urządzeniu (także po zalogowaniu na nowym) osoby korzystające wcześniej z aplikacji widzą na ekranie Dzisiaj kartę „Kilka rzeczy zmieniło miejsce”: Moje listy zawsze, a Czas pracy / obszary / etapy tylko, jeśli kogoś dotyczą. Przyciski „Zobacz Moje listy” i „Rozumiem”. Zastępuje kartę „Nowa wersja”. Nowe konta jej nie widzą.
+- Bez modułów Dom i Gotowanie: obszar Dom, sprawy cykliczne w Kalendarzu, przepisy w Kolekcjach.
+- Dane: tylko nowe, opcjonalne pola (`areas` przy sprawie i projekcie, opis/termin/zakończenie projektu, własne obszary w ustawieniach). Nic nie jest kasowane ani przepisywane.

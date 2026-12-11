@@ -1,8 +1,12 @@
 import { AutoTextarea } from '../components/AutoTextarea';
 import { addMinutes, minutesLabel } from '../store/calendar';
 import { useState } from 'react';
-import type { Category, Energy, Status, Task } from '../data/types';
-import { CATEGORIES, MAX_PRIORITIES, STATUSES } from '../data/types';
+import type { Energy, Status, Task } from '../data/types';
+import { MAX_PRIORITIES, STATUSES } from '../data/types';
+import { AreaPicker } from '../components/AreaPicker';
+import { taskAreas } from '../store/areas';
+import { isProjectClosed } from '../store/projects';
+import { newId } from '../lib/id';
 import { addDays, formatDue, formatLongDate, parseDateStr } from '../lib/date';
 import { navigate } from '../lib/router';
 import { parentOf } from '../lib/structure';
@@ -10,7 +14,6 @@ import { BackBar } from '../components/BackBar';
 import { useStore } from '../store/StoreContext';
 import { isPlannedOn, prioritiesFor, progress } from '../store/selectors';
 import { Icon } from '../components/Icon';
-import { moduleOn } from '../data/modules';
 import { projectLabel } from '../store/work';
 import { useToast } from '../components/Toast';
 
@@ -57,8 +60,25 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
   const update = (patch: Partial<Task>) => dispatch({ type: 'update', id: task.id, patch });
   const p = progress(task);
   const isNote = task.kind === 'note';
+  const projectOptions = (state.projects ?? []).filter((pr) => !isProjectClosed(pr) || pr.id === task.projectId);
   const plannedToday = isPlannedOn(task, today);
   const prioritiesFull = prioritiesFor(state, today).filter((t) => t.id !== task.id).length >= MAX_PRIORITIES;
+
+  const toProject = () => {
+    const index = state.tasks.findIndex((t) => t.id === task.id);
+    const projectId = newId();
+    const snapshot = task;
+    dispatch({ type: 'taskToProject', id: task.id, projectId });
+    navigate({ name: 'project', id: projectId });
+    toast({
+      text: snapshot.steps.length ? 'Gotowe. Kroki są teraz etapami projektu.' : 'Gotowe. Dodaj pierwsze etapy.',
+      actionLabel: 'Cofnij',
+      onAction: () => {
+        dispatch({ type: 'undoTaskToProject', task: snapshot, index, projectId });
+        navigate({ name: 'task', id: snapshot.id });
+      },
+    });
+  };
 
   const addStep = (text: string) => {
     if (!text.trim()) return;
@@ -119,14 +139,7 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
         />
       </label>
 
-      <div className="field">
-        <span className="field-label">Kategoria</span>
-        <ChipSelect<Category>
-          options={CATEGORIES}
-          value={task.category}
-          onChange={(category) => update({ category })}
-        />
-      </div>
+      <AreaPicker value={taskAreas(task)} onChange={(areas) => update({ areas })} />
 
       {task.resumeNote && (
         <div className="card soft">
@@ -237,6 +250,14 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
             </div>
           )}
         </section>
+      )}
+
+      {!isNote && !task.projectId && task.status !== 'done' && !task.droppedAt && (
+        <div className="to-project">
+          <button className="link-like small" onClick={toProject}>
+            <Icon name="layers" size={14} /> Duża sprawa? Zamień w projekt i podziel na etapy
+          </button>
+        </div>
       )}
 
       {!isNote && (
@@ -373,19 +394,25 @@ function TaskEditor({ task, today, state, dispatch }: { task: Task; today: strin
               <span className="muted small">Liczy się samo w „Zacznij teraz” i przy stoperze. Możesz też wpisać albo poprawić ręcznie.</span>
             </Field>
 
-            {moduleOn(state, 'work') && (state.projects ?? []).length > 0 && (
-              <Field label="Projekt">
-                <select className="date-input work-select" aria-label="Projekt" value={task.projectId ?? ''} onChange={(e) => update({ projectId: e.target.value || undefined })}>
-                  <option value="">Bez projektu</option>
-                  {(state.projects ?? [])
-                    .filter((p) => !p.archived || p.id === task.projectId)
-                    .map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {projectLabel(p)}
-                      </option>
-                    ))}
+            {projectOptions.length > 0 && (
+              <Field label="Etap projektu">
+                <select className="date-input work-select" aria-label="Etap projektu" value={task.projectId ?? ''} onChange={(e) => update({ projectId: e.target.value || undefined })}>
+                  <option value="">Samodzielne zadanie</option>
+                  {projectOptions.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {projectLabel(p)}
+                    </option>
+                  ))}
                 </select>
-                <span className="muted small">Stoper przy tym zadaniu zapisze czas w tym projekcie.</span>
+                <span className="muted small">
+                  Zadanie w projekcie staje się jego etapem. Stoper zapisze czas w tym projekcie.
+                  {task.projectId && (
+                    <>
+                      {' '}
+                      <a href={`#/project/${task.projectId}`}>Otwórz projekt</a>
+                    </>
+                  )}
+                </span>
               </Field>
             )}
 

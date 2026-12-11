@@ -3,7 +3,6 @@ import type {
   PrayerIntention,
   GratitudeEntry,
   AppData,
-  Category,
   DateStr,
   DayState,
   Energy,
@@ -32,10 +31,11 @@ import { MAX_PRIORITIES } from '../data/types';
 import { newId } from '../lib/id';
 import { toDateStr } from '../lib/date';
 import { parseQuickAdd } from '../lib/quickAdd';
+import { areaResolver, taskAreas } from './areas';
 import { isCarried, prioritiesFor } from './selectors';
 
 export type Action =
-  | { type: 'add'; text: string; category?: Category; planFor?: DateStr; id?: string }
+  | { type: 'add'; text: string; areas?: string[]; projectId?: string; planFor?: DateStr; id?: string }
   | { type: 'update'; id: string; patch: Partial<Omit<Task, 'id' | 'createdAt'>> }
   | { type: 'delete'; id: string }
   | { type: 'restore'; task: Task; index: number }
@@ -58,6 +58,14 @@ export type Action =
   | { type: 'clearTimer' }
   | { type: 'startStopwatch'; taskId?: string; text?: string; projectId?: string; now?: number }
   | { type: 'stopStopwatch'; now?: number }
+  /** Zadanie staje się projektem: jego kroki – etapami (zwykłymi zadaniami). */
+  | { type: 'taskToProject'; id: string; projectId: string }
+  /** Cofnięcie zamiany w projekt: wraca zadanie, znika projekt i jego etapy. */
+  | { type: 'undoTaskToProject'; task: Task; index: number; projectId: string }
+  /** Usuwa projekt; jego etapy zostają jako zwykłe zadania. Wpisy czasu zostają. */
+  | { type: 'deleteProject'; id: string }
+  | { type: 'restoreProject'; project: Project; stageIds: string[] }
+  | { type: 'addArea'; id: string; name: string }
   | { type: 'clearDemo' }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'setModule'; id: ModuleId; on: boolean }
@@ -190,9 +198,10 @@ const stopFor = (state: AppData, taskId: string) => (state.stopwatch?.taskId ===
 export function reducer(state: AppData, action: Action): AppData {
   switch (action.type) {
     case 'add': {
-      const parsed = parseQuickAdd(action.text);
+      const parsed = parseQuickAdd(action.text, areaResolver(state));
       if (!parsed.title) return state;
       const at = nowIso();
+      const areas = [...new Set([...(action.areas ?? []), ...parsed.areas])];
       let priority = false;
       if (action.planFor) {
         priority = prioritiesFor(state, action.planFor).length < MAX_PRIORITIES;
@@ -201,7 +210,8 @@ export function reducer(state: AppData, action: Action): AppData {
         id: action.id ?? newId(),
         title: parsed.title,
         kind: 'task',
-        category: action.category ?? parsed.category,
+        areas: areas.length ? areas : undefined,
+        projectId: action.projectId,
         steps: [],
         status: 'todo',
         plannedFor: action.planFor,
@@ -223,14 +233,14 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'addDone': {
       // Coś, co już się udało, choć nie było w planie – od razu na liście ta-dam.
-      const parsed = parseQuickAdd(action.text);
+      const parsed = parseQuickAdd(action.text, areaResolver(state));
       if (!parsed.title) return state;
       const at = nowIso();
       const task: Task = {
         id: action.id ?? newId(),
         title: parsed.title,
         kind: 'task',
-        category: parsed.category,
+        areas: parsed.areas.length ? parsed.areas : undefined,
         steps: [],
         status: 'done',
         doneAt: at,
@@ -405,6 +415,82 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'stopStopwatch':
       return stopWatch(state, action.now);
+
+    case 'addArea': {
+      const name = action.name.trim();
+      if (!name) return state;
+      const own = state.settings?.areas ?? [];
+      if (own.some((a) => a.id === action.id)) return state;
+      const settings: Settings = { modules: {}, ...state.settings, areas: [...own, { id: action.id, name }], updatedAt: nowIso() };
+      return { ...state, settings };
+    }
+
+    case 'taskToProject': {
+      const base = stopFor(state, action.id);
+      const t = base.tasks.find((x) => x.id === action.id);
+      if (!t || t.kind !== 'task') return state;
+      const at = nowIso();
+      const areas = taskAreas(t);
+      const project: Project = {
+        id: action.projectId,
+        name: t.title,
+        description: t.description,
+        areas: areas.length ? areas : undefined,
+        due: t.due,
+        createdAt: at,
+        updatedAt: at,
+      };
+      // Każdy krok to etap. Kolejność zachowana dzięki rosnącym datom utworzenia.
+      const t0 = Date.now();
+      const stages: Task[] = t.steps.map((st, i) => {
+        const c = new Date(t0 + i).toISOString();
+        return {
+          id: newId(),
+          title: st.text,
+          kind: 'task',
+          projectId: project.id,
+          areas: project.areas,
+          steps: [],
+          status: st.done ? 'done' : 'todo',
+          doneAt: st.done ? at : undefined,
+          createdAt: c,
+          updatedAt: at,
+        };
+      });
+      return {
+        ...base,
+        tasks: [...stages, ...base.tasks.filter((x) => x.id !== t.id)],
+        projects: [...(base.projects ?? []), project],
+        timer: base.timer?.taskId === t.id ? undefined : base.timer,
+      };
+    }
+
+    case 'undoTaskToProject': {
+      const tasks = state.tasks.filter((x) => x.projectId !== action.projectId && x.id !== action.task.id);
+      const i = Math.max(0, Math.min(action.index, tasks.length));
+      tasks.splice(i, 0, { ...action.task, updatedAt: nowIso() });
+      return { ...state, tasks, projects: (state.projects ?? []).filter((p) => p.id !== action.projectId) };
+    }
+
+    case 'deleteProject': {
+      const at = nowIso();
+      return {
+        ...state,
+        tasks: state.tasks.map((x) => (x.projectId === action.id ? { ...x, projectId: undefined, updatedAt: at } : x)),
+        projects: (state.projects ?? []).filter((p) => p.id !== action.id),
+        stopwatch: state.stopwatch?.projectId === action.id ? { ...state.stopwatch, projectId: undefined } : state.stopwatch,
+      };
+    }
+
+    case 'restoreProject': {
+      const at = nowIso();
+      const ids = new Set(action.stageIds);
+      return {
+        ...state,
+        tasks: state.tasks.map((x) => (ids.has(x.id) ? { ...x, projectId: action.project.id, updatedAt: at } : x)),
+        projects: [...(state.projects ?? []).filter((p) => p.id !== action.project.id), { ...action.project, updatedAt: at }],
+      };
+    }
 
     case 'clearDemo': {
       const tasks = state.tasks.filter((t) => !t.demo);

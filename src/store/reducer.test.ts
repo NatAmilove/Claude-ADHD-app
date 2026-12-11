@@ -21,9 +21,10 @@ describe('dodawanie', () => {
     expect(run([{ type: 'add', text: '   ' }]).tasks).toHaveLength(0);
   });
 
-  it('rozpoznaje #kategorię', () => {
+  it('rozpoznaje #obszar', () => {
     const s = run([{ type: 'add', text: 'Kupić mleko #zakupy' }]);
-    expect(s.tasks[0]).toMatchObject({ title: 'Kupić mleko', category: 'zakupy' });
+    expect(s.tasks[0]).toMatchObject({ title: 'Kupić mleko', areas: ['zakupy'] });
+    expect(s.tasks[0].category).toBeUndefined();
   });
 });
 

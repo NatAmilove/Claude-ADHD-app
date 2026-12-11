@@ -737,3 +737,21 @@ select.date-input { min-height: 42px; color: var(--text); }
 .work-summary h3 { margin: 0; font-size: 1rem; }
 .work-summary-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .work-now .chips { flex-wrap: wrap; }
+
+/* Projekty („Zjedz słonia po kawałku”) i obszary życia */
+.project-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.project-row .task-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.project-bar { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.project-bar > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.project-bar.big { height: 8px; margin: 4px 0 6px; }
+.project-section { display: flex; flex-direction: column; gap: 8px; }
+.new-project { flex-wrap: wrap; }
+.new-project .text-input { flex: 1 1 200px; min-width: 0; }
+.tasks-head { margin-top: 12px; }
+.area-add { flex-wrap: wrap; margin-top: 6px; }
+.area-add .mini-input { width: auto; flex: 1 1 140px; max-width: 220px; }
+.to-project { margin: -4px 0 4px; }
+.to-project .link-like { display: inline-flex; align-items: center; gap: 6px; }
+.moved-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; }
+.lists-hub .task-row > svg:last-child { color: var(--muted); flex: none; }
+.lists-hub .task-main { display: flex; flex-direction: column; gap: 2px; }

@@ -25,6 +25,18 @@ export function MoreScreen() {
             </span>
           </a>
         ))}
+        <a className="task-row" href={href({ name: 'lists' })}>
+          <Icon name="list" />
+          <span className="task-main">
+            <span className="task-title">Moje listy – zakupy, kolekcje, chcę kupić</span>
+          </span>
+        </a>
+        <a className="task-row" href={href({ name: 'work' })}>
+          <Icon name="clock" />
+          <span className="task-main">
+            <span className="task-title">Czas pracy – stoper i podsumowania</span>
+          </span>
+        </a>
         <a className="task-row" href={href({ name: 'tadam' })}>
           <Icon name="star" />
           <span className="task-main">

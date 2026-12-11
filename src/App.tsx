@@ -13,6 +13,8 @@ import { FeedbackScreen } from './screens/FeedbackScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { TodayScreen } from './screens/TodayScreen';
 import { InboxScreen } from './screens/InboxScreen';
+import { ProjectScreen } from './screens/ProjectScreen';
+import { ListsScreen } from './screens/ListsScreen';
 import { TaskScreen } from './screens/TaskScreen';
 import { FocusScreen } from './screens/FocusScreen';
 import { AccountScreen } from './screens/AccountScreen';
@@ -54,6 +56,8 @@ export function App() {
       {route.name === 'today' && <TodayScreen today={today} />}
       {route.name === 'inbox' && <InboxScreen today={today} />}
       {route.name === 'task' && <TaskScreen id={route.id} today={today} />}
+      {route.name === 'project' && <ProjectScreen id={route.id} today={today} />}
+      {route.name === 'lists' && <ListsScreen />}
       {route.name === 'focus' && <FocusScreen id={route.id} />}
       {route.name === 'account' && <AccountScreen mode={route.mode} />}
       {route.name === 'modules' && <ModulesScreen />}

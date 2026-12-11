@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { BackBar } from '../components/BackBar';
-import { ModuleOff } from '../components/ModuleOff';
 import { WorkNow } from '../components/WorkNow';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
@@ -30,7 +29,7 @@ import type { DateStr, Project, TimeEntry } from '../data/types';
 
 type Tab = 'entries' | 'summary' | 'projects';
 
-/** Moduł Praca: stoper, wpisy czasu, projekty i klienci, podsumowania do rozliczeń. */
+/** Czas pracy (w „Więcej”): stoper, wpisy czasu, klienci i stawki projektów, podsumowania do rozliczeń. */
 export function WorkScreen() {
   const { state } = useStore();
   const today = useToday();
@@ -39,17 +38,17 @@ export function WorkScreen() {
     <main className="screen wide">
       <BackBar />
       <header className="screen-head">
-        <p className="eyebrow">Praca</p>
-        <h1>Czas pracy</h1>
+        <p className="eyebrow">Czas pracy</p>
+        <h1>Ile czasu na co</h1>
       </header>
-      <ModuleOff id="work" name="Praca" />
+      <p className="muted small">Stoper, wpisy i podsumowania. Same projekty z etapami są w Skrzynce, w filtrze Projekty.</p>
       <WorkNow today={today} suggestedId={suggestedTask(state, today)?.id} />
       <div className="chips wrap" role="tablist" aria-label="Widok">
         {(
           [
             ['entries', 'Wpisy'],
             ['summary', 'Podsumowanie'],
-            ['projects', 'Projekty i klienci'],
+            ['projects', 'Klienci i stawki'],
           ] as [Tab, string][]
         ).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={`chip${tab === id ? ' selected' : ''}`} onClick={() => setTab(id)}>
@@ -308,7 +307,7 @@ function ProjectsTab() {
 
   return (
     <section className="section">
-      <p className="muted small">Projekt może mieć klienta i stawkę godzinową – wtedy podsumowanie policzy kwotę do rozliczenia.</p>
+      <p className="muted small">Projekt może mieć klienta i stawkę godzinową – wtedy podsumowanie policzy kwotę do rozliczenia. Etapy projektu dodasz na jego ekranie w Skrzynce.</p>
       {editing === 'new' ? (
         <ProjectForm onDone={() => setEditing(null)} />
       ) : (
