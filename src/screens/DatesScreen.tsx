@@ -12,12 +12,19 @@ const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'l
 export const dayMonth = (d: ImportantDate) => `${d.day} ${MONTHS[d.month - 1]}`;
 
 /** Ważne daty (urodziny, imieniny, rocznice) – teraz część Kalendarza. */
+const WINDOW = 30;
+
 export function ImportantDates({ today }: { today: string }) {
   const { state } = useStore();
   const dates = sortedDates(state, today);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
-  const soon = dates.filter((d) => daysUntil(d, today) <= d.remindDays);
-  const rest = dates.filter((d) => daysUntil(d, today) > d.remindDays);
+  const [showAll, setShowAll] = useState(false);
+  const soon = dates.filter((d) => daysUntil(d, today) <= Math.min(d.remindDays, WINDOW));
+  const rest = dates.filter((d) => !soon.includes(d));
+  // Widać to, co w ciągu 30 dni. Resztę roku – po kliknięciu (i zawsze tę, którą ktoś właśnie edytuje).
+  const near = rest.filter((d) => daysUntil(d, today) <= WINDOW || d.id === editing);
+  const later = rest.filter((d) => !near.includes(d));
+  const shown = showAll ? rest : near;
 
   return (
     <section className="section" id="important-dates">
@@ -36,9 +43,10 @@ export function ImportantDates({ today }: { today: string }) {
 
       {rest.length > 0 && (
         <section className="section">
-          <h3 className="sub-head">W ciągu roku</h3>
+          <h3 className="sub-head">{showAll ? 'W ciągu roku' : 'W ciągu 30 dni'}</h3>
+          {shown.length === 0 && <p className="muted small">W najbliższych 30 dniach nic więcej.</p>}
           <div className="list">
-            {rest.map((d) =>
+            {shown.map((d) =>
               editing === d.id ? (
                 <DateForm key={d.id} initial={d} onClose={() => setEditing(null)} />
               ) : (
@@ -58,6 +66,11 @@ export function ImportantDates({ today }: { today: string }) {
               ),
             )}
           </div>
+          {later.length > 0 && (
+            <button className="link-like small" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+              {showAll ? 'Pokaż tylko najbliższe 30 dni' : `Zobacz więcej (${later.length})`}
+            </button>
+          )}
         </section>
       )}
 

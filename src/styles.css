@@ -305,7 +305,8 @@ h2 { font-size: 1rem; font-weight: 600; }
 .tadam-item.rest { background: var(--surface-soft); }
 .tadam-mark { width: 24px; text-align: center; color: var(--accent); font-weight: 700; flex-shrink: 0; }
 .tadam-more a { font-size: 0.88rem; color: var(--accent); }
-.day-label { font-size: 1rem; text-transform: capitalize; }
+.day-label { font-size: 1rem; }
+.day-label::first-letter { text-transform: uppercase; }
 
 /* Towarzysz */
 .pet-art { display: block; overflow: visible; }
@@ -755,3 +756,9 @@ select.date-input { min-height: 42px; color: var(--text); }
 .moved-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; }
 .lists-hub .task-row > svg:last-child { color: var(--muted); flex: none; }
 .lists-hub .task-main { display: flex; flex-direction: column; gap: 2px; }
+.cal-cell.out { visibility: hidden; }
+.tadam-month { margin-top: 4px; }
+.tadam-month .day-label { margin: 0; }
+.area-new { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.new-list { display: flex; flex-direction: column; gap: 10px; }
+.new-list h2 { margin: 0; }

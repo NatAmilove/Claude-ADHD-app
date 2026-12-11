@@ -486,3 +486,11 @@ Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte 
 - [x] **Informacja o przeniesieniu.** Raz na urządzeniu (także po zalogowaniu na nowym) osoby korzystające wcześniej z aplikacji widzą na ekranie Dzisiaj kartę „Kilka rzeczy zmieniło miejsce”: Moje listy zawsze, a Czas pracy / obszary / etapy tylko, jeśli kogoś dotyczą. Przyciski „Zobacz Moje listy” i „Rozumiem”. Zastępuje kartę „Nowa wersja”. Nowe konta jej nie widzą.
 - Bez modułów Dom i Gotowanie: obszar Dom, sprawy cykliczne w Kalendarzu, przepisy w Kolekcjach.
 - Dane: tylko nowe, opcjonalne pola (`areas` przy sprawie i projekcie, opis/termin/zakończenie projektu, własne obszary w ustawieniach). Nic nie jest kasowane ani przepisywane.
+
+## Wdrożone: wersja 0.3.1 – poprawki po pierwszych testach 0.3.0 (11.12.2026)
+
+- [x] **Nowa lista w Moich listach.** „Nowa lista” → nazwa i rodzaj: „Własna lista” (kolekcja z półkami Na liście / W trakcie / Zrobione, ikonka 📝) albo „Lista zakupów do sklepu” (osobny sklep w Liście zakupów, do udostępnienia). Po utworzeniu od razu otwiera się nowa lista. Sekcja „Twoje listy” pokazuje wszystkie sklepy i kolekcje.
+- [x] **Własny obszar w Skrzynce.** Pod filtrami „+ Własny obszar”: po dodaniu Skrzynka od razu filtruje po nowym obszarze, a sprawy dopisane w tym widoku dostają ten obszar. Ta sama nazwa nie tworzy duplikatu.
+- [x] **Ważne daty w Kalendarzu.** „Niedługo” (w oknie przypomnienia, max 30 dni) i „W ciągu 30 dni”; pozostałe daty schowane pod „Zobacz więcej (N)”, z powrotem „Pokaż tylko najbliższe 30 dni”.
+- [x] **Ta-dam – widok miesiąca.** Kratki pokazują wybrany miesiąc kalendarzowy (strzałki: poprzedni / następny, do bieżącego). „Wszystko” → „Cały miesiąc”: lista dni z wybranego miesiąca. „Dziś” wraca do bieżącego miesiąca. Starsze wpisy dalej są – w poprzednich miesiącach.
+- Poprawka: nagłówki dni („Czwartek, 5 listopada”) – wielka litera tylko na początku.

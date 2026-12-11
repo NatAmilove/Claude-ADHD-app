@@ -1,15 +1,38 @@
+import { useState } from 'react';
 import { BackBar } from '../components/BackBar';
 import { Icon } from '../components/Icon';
-import { href } from '../lib/router';
+import { href, navigate } from '../lib/router';
 import { plural } from '../lib/plural';
-import { allToBuyCount, shops } from '../store/shopping';
+import { newCollection, sortedCollections } from '../store/collections';
+import { allToBuyCount, newShop, shops, toBuyCount } from '../store/shopping';
 import { useStore } from '../store/StoreContext';
 import { useSync } from '../sync/SyncContext';
 
 /** „Moje listy”: lista zakupów, kolekcje i „Chcę kupić” w jednym miejscu. */
 export function ListsScreen() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const sync = useSync();
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [kind, setKind] = useState<'list' | 'shop'>('list');
+  const sharedIds = new Set(sync.shared.map((l) => l.id));
+
+  const create = (e: React.FormEvent) => {
+    e.preventDefault();
+    const n = name.trim();
+    if (!n) return;
+    if (kind === 'shop') {
+      const shop = newShop(state, n);
+      dispatch({ type: 'upsert', entity: 'shops', record: shop });
+      // Lista zakupów otworzy się od razu na nowym sklepie.
+      localStorage.setItem('spokojny-dzien:shop-view', shop.id);
+      navigate({ name: 'shopping' });
+    } else {
+      const c = { ...newCollection(state, 'custom', n), emoji: '📝' };
+      dispatch({ type: 'upsert', entity: 'collections', record: c });
+      navigate({ name: 'collection', id: c.id });
+    }
+  };
   const toBuy = allToBuyCount(state);
   const sharedShops = shops(state).filter((s) => sync.shared.some((l) => l.id === s.id)).length;
   const collections = (state.collections ?? []).length;
@@ -39,6 +62,28 @@ export function ListsScreen() {
     },
   ];
 
+  const own = [
+    ...shops(state).map((sh) => ({
+      id: sh.id,
+      emoji: '🛒',
+      name: sh.name,
+      meta: `zakupy · ${toBuyCount(state, sh.id)} do kupienia${sharedIds.has(sh.id) ? ' · wspólna' : ''}`,
+      href: href({ name: 'shopping' }),
+      onClick: () => localStorage.setItem('spokojny-dzien:shop-view', sh.id),
+    })),
+    ...sortedCollections(state).map((c) => ({
+      id: c.id,
+      emoji: c.emoji ?? '✨',
+      name: c.name,
+      meta: (() => {
+        const n = (state.items ?? []).filter((i) => i.collectionId === c.id).length;
+        return n === 0 ? 'pusta' : `${n} ${plural(n, ['pozycja', 'pozycje', 'pozycji'])}`;
+      })(),
+      href: href({ name: 'collection', id: c.id }),
+      onClick: undefined,
+    })),
+  ];
+
   return (
     <main className="screen">
       <BackBar />
@@ -60,6 +105,60 @@ export function ListsScreen() {
           </a>
         ))}
       </div>
+      {adding ? (
+        <form className="card soft new-list" onSubmit={create}>
+          <h2>Nowa lista</h2>
+          <label className="field">
+            <span className="field-label">Nazwa</span>
+            <input className="text-input" autoFocus value={name} maxLength={60} placeholder={kind === 'shop' ? 'np. Lidl, Apteka' : 'np. Do spakowania, Filmy, Przepisy'} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <div className="chips wrap" role="radiogroup" aria-label="Rodzaj listy">
+            <button type="button" role="radio" aria-checked={kind === 'list'} className={`chip${kind === 'list' ? ' selected' : ''}`} onClick={() => setKind('list')}>
+              Własna lista
+            </button>
+            <button type="button" role="radio" aria-checked={kind === 'shop'} className={`chip${kind === 'shop' ? ' selected' : ''}`} onClick={() => setKind('shop')}>
+              Lista zakupów do sklepu
+            </button>
+          </div>
+          <p className="muted small">
+            {kind === 'shop'
+              ? 'Osobna lista w Liście zakupów – do konkretnego sklepu. Można ją udostępnić bliskim.'
+              : 'Lista na cokolwiek: rzeczy do spakowania, filmy, przepisy, miejsca. Pozycje mają trzy etapy: na liście, w trakcie, zrobione.'}
+          </p>
+          <div className="row gap">
+            <button type="submit" className="btn primary small" disabled={!name.trim()}>
+              Utwórz
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => setAdding(false)}>
+              Anuluj
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button className="btn ghost" onClick={() => setAdding(true)}>
+          <Icon name="plus" size={18} /> Nowa lista
+        </button>
+      )}
+
+      {own.length > 0 && (
+        <section className="section">
+          <h2>Twoje listy</h2>
+          <div className="list">
+            {own.map((l) => (
+              <a key={l.id} className="task-row" href={l.href} onClick={l.onClick}>
+                <span className="tadam-mark" aria-hidden="true">
+                  {l.emoji}
+                </span>
+                <span className="task-main">
+                  <span className="task-title">{l.name}</span>
+                  <span className="task-meta">{l.meta}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       <p className="muted small">Wspólne listy i linki zaproszeń działają tak jak wcześniej – zmieniło się tylko miejsce w menu.</p>
     </main>
   );

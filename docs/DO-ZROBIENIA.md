@@ -8,6 +8,7 @@ Tu trafiają zgłoszone zmiany. Nic z tej listy nie jest realizowane, dopóki w�
 
 ## Wdrożone
 
+- 11.12.2026 – wersja 0.3.1: nowa lista w Moich listach, własny obszar w Skrzynce, Ważne daty z najbliższych 30 dni, Ta-dam w widoku miesiąca. Szczegóły w `DECYZJE.md`.
 - 11.12.2026 – wersja 0.3.0: uproszczenie aplikacji – Moje listy, projekty z etapami w Skrzynce, obszary życia, Czas pracy zamiast modułu Praca, jednorazowa informacja o przeniesieniach. Szczegóły w `DECYZJE.md`.
 - 10.12.2026 – wersja 0.2.0: wersja aplikacji i „Co nowego”, dodawanie i usuwanie kont w panelu admina, poprawiona tabela użytkowników, wczytywanie kopii zapasowej, „Nad czym teraz pracuję”, stoper liczący w górę, moduł Praca. Szczegóły w `DECYZJE.md`.
 

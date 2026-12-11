@@ -5,7 +5,7 @@ import { MAX_PRIORITIES } from '../data/types';
 import { plural } from '../lib/plural';
 import { useStore } from '../store/StoreContext';
 import { areaOfView, inboxItems, prioritiesFor, scheduledItems, snoozedCount, type InboxFilter, type InboxView } from '../store/selectors';
-import { allAreas, taskAreas } from '../store/areas';
+import { allAreas, newAreaId, taskAreas } from '../store/areas';
 import { closedProjects, openProjects } from '../store/projects';
 import { newProject } from '../store/work';
 import { ProjectRow } from '../components/ProjectRow';
@@ -29,6 +29,16 @@ export function InboxScreen({ today }: { today: string }) {
   const [confirmDemo, setConfirmDemo] = useState(false);
   const [newProj, setNewProj] = useState<string | null>(null);
   const [showClosed, setShowClosed] = useState(false);
+  const [newArea, setNewArea] = useState<string | null>(null);
+  const addArea = () => {
+    const n = (newArea ?? '').trim();
+    if (!n) return;
+    const existing = allAreas(state).find((a) => a.name.toLowerCase() === n.toLowerCase());
+    const id = existing?.id ?? newAreaId(state, n);
+    if (!existing) dispatch({ type: 'addArea', id, name: n.slice(0, 40) });
+    setFilter((f) => ({ ...f, category: `a:${id}` }));
+    setNewArea(null);
+  };
   const area = areaOfView(filter.category);
   const FILTERS: { id: InboxView; label: string }[] = [
     { id: 'all', label: 'Wszystko' },
@@ -127,6 +137,27 @@ export function InboxScreen({ today }: { today: string }) {
           </button>
         ))}
       </div>
+      {newArea === null ? (
+        <button className="link-like small area-new" onClick={() => setNewArea('')}>
+          <Icon name="plus" size={14} /> Własny obszar
+        </button>
+      ) : (
+        <form
+          className="row gap area-add"
+          onSubmit={(e) => {
+            e.preventDefault();
+            addArea();
+          }}
+        >
+          <input className="mini-input" autoFocus value={newArea} maxLength={40} placeholder="np. Ogród, Studia" aria-label="Nazwa nowego obszaru" onChange={(e) => setNewArea(e.target.value)} />
+          <button type="submit" className="btn soft small" disabled={!newArea.trim()}>
+            Dodaj obszar
+          </button>
+          <button type="button" className="btn ghost small" onClick={() => setNewArea(null)}>
+            Anuluj
+          </button>
+        </form>
+      )}
 
       {filter.category !== 'done' && filter.category !== 'dropped' && (
         <div className="segmented" role="radiogroup" aria-label="Daty">
