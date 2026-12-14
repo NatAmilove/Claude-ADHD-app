@@ -1,6 +1,6 @@
 import { BackBar } from '../components/BackBar';
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, type AdminUser, type FeedbackItem, type FeedbackKind, type FeedbackStatus, type Role } from '../sync/api';
+import { api, ApiError, type AdminStats, type AdminUser, type FeedbackItem, type FeedbackKind, type FeedbackStatus, type Role } from '../sync/api';
 import { FEEDBACK_KINDS, FEEDBACK_STATUS, fmtDate } from './FeedbackScreen';
 import { useSync } from '../sync/SyncContext';
 import { useToast } from '../components/Toast';
@@ -202,7 +202,7 @@ function UsersTab() {
             <div className="admin-table" role="table" aria-label="Konta">
               <div className="admin-row head" role="row">
                 <span role="columnheader">E-mail</span>
-                <span role="columnheader">Rola</span>
+                <span role="columnheader" className="admin-role">Rola</span>
                 <span role="columnheader">Założone</span>
                 <span role="columnheader">Ostatnio</span>
                 <span role="columnheader" className="num">
@@ -223,16 +223,16 @@ function UsersTab() {
                       {u.email}
                       {self && <span className="pill">to Ty</span>}
                     </span>
-                    <span role="cell">
+                    <span role="cell" className="admin-role">
                       <span className={`pill${u.role === 'admin' ? ' accent' : ''}`}>{u.role === 'admin' ? 'admin' : 'użytkownik'}</span>
                     </span>
-                    <span role="cell" className="muted small" data-label="założone">
+                    <span role="cell" className="admin-meta admin-created" data-label="założone">
                       {fmt(u.created_at)}
                     </span>
-                    <span role="cell" className="muted small" data-label="ostatnio">
+                    <span role="cell" className="admin-meta admin-seen" data-label="ostatnio">
                       {fmt(u.last_seen)}
                     </span>
-                    <span role="cell" className="muted small num" data-label="wpisów">
+                    <span role="cell" className="admin-meta admin-count num" data-label="wpisów">
                       {u.records}
                     </span>
                     <span role="cell" className="admin-actions">
@@ -289,10 +289,118 @@ function UsersTab() {
   );
 }
 
-/** Panel admina: skrzynka zgłoszeń i użytkownicy. */
+/** Moduły w statystykach: klucz z serwera (rodzaje wpisów) i ewentualny przełącznik w ustawieniach. */
+const STAT_MODULES: { key: string; name: string; toggle?: string }[] = [
+  { key: 'tasks', name: 'Skrzynka i zadania' },
+  { key: 'day', name: 'Plan dnia i energia' },
+  { key: 'projects', name: 'Projekty' },
+  { key: 'shopping', name: 'Lista zakupów' },
+  { key: 'collections', name: 'Kolekcje i własne listy' },
+  { key: 'wishlist', name: 'Chcę kupić' },
+  { key: 'dates', name: 'Kalendarz i ważne daty', toggle: 'dates' },
+  { key: 'habits', name: 'Nawyki', toggle: 'habits' },
+  { key: 'work', name: 'Czas pracy' },
+  { key: 'think', name: 'Do przemyślenia', toggle: 'think' },
+  { key: 'gratitude', name: 'Wdzięczność', toggle: 'gratitude' },
+  { key: 'prayer', name: 'Modlitwa', toggle: 'prayer' },
+  { key: 'companion', name: 'Towarzysz', toggle: 'companion' },
+  { key: 'numbers', name: 'Liczby i postęp', toggle: 'numbers' },
+];
+
+const konta = (n: number) => (n === 1 ? 'konto' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'konta' : 'kont');
+
+/** Statystyki modułów: tylko liczby z tego, co już jest na serwerze. Bez treści i bez śledzenia. */
+function StatsTab() {
+  const sync = useSync();
+  const token = sync.session?.token ?? null;
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [error, setError] = useState<string>();
+
+  const load = useCallback(async () => {
+    if (!token) return;
+    try {
+      setStats(await api.adminStats(token));
+      setError(undefined);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Nie udało się pobrać statystyk.');
+    }
+  }, [token]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const rows = stats
+    ? STAT_MODULES.map((m) => {
+        const v = stats.modules[m.key] ?? { users: 0, records: 0, active30: 0 };
+        return { ...m, ...v, enabled: m.toggle ? (stats.enabled[m.toggle] ?? 0) : null };
+      }).sort((a, b) => b.active30 - a.active30 || b.users - a.users || (b.enabled ?? 0) - (a.enabled ?? 0))
+    : [];
+  const total = stats?.totals.accounts || 1;
+  const pct = (n: number) => `${Math.round((n / total) * 100)}%`;
+
+  return (
+    <>
+      <p className="muted">
+        Z których części aplikacji korzystają konta. Liczymy tylko to, co i tak jest zapisane na serwerze: kto coś zapisał w danym module. Same otwarcia ekranu nie są liczone, a treści nie są tu pokazywane.
+      </p>
+      {error && <p className="note">{error}</p>}
+      {!stats && !error && <p className="muted">Wczytuję…</p>}
+      {stats && (
+        <>
+          <section className="stat-tiles" aria-label="Podsumowanie">
+            <div className="stat-tile">
+              <span className="stat-num">{stats.totals.accounts}</span>
+              <span className="stat-label">kont</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-num">{stats.totals.active7}</span>
+              <span className="stat-label">aktywnych w 7 dni</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-num">{stats.totals.active30}</span>
+              <span className="stat-label">aktywnych w 30 dni</span>
+            </div>
+          </section>
+
+          <div className="widget">
+            <div className="widget-head">
+              <h2>Moduły</h2>
+              <button className="link-like small" onClick={() => void load()}>
+                Odśwież
+              </button>
+            </div>
+            <p className="muted small stats-legend">Kolejność: najpierw moduły, w których najwięcej kont coś zapisało w ostatnich 30 dniach. Pasek pokazuje, jaka część wszystkich kont kiedykolwiek z modułu skorzystała.</p>
+            <ul className="stats-list">
+              {rows.map((r) => (
+                <li key={r.key} className="stats-row">
+                  <div className="stats-top">
+                    <strong>{r.name}</strong>
+                    <span className="muted small">
+                      {r.users} {konta(r.users)} · {pct(r.users)}
+                    </span>
+                  </div>
+                  <div className="stats-bar" aria-hidden="true">
+                    <span style={{ width: pct(r.users) }} />
+                  </div>
+                  <p className="muted small stats-meta">
+                    w 30 dni: {r.active30} · wpisów: {r.records}
+                    {r.enabled !== null && ` · włączony u ${r.enabled}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Panel admina: skrzynka zgłoszeń, użytkownicy i statystyki. */
 export function AdminScreen() {
   const sync = useSync();
-  const [tab, setTab] = useState<'inbox' | 'users'>('inbox');
+  const [tab, setTab] = useState<'inbox' | 'users' | 'stats'>('inbox');
   if (!sync.isAdmin) {
     return (
       <main className="screen">
@@ -306,7 +414,7 @@ export function AdminScreen() {
       <BackBar />
       <header className="screen-head">
         <p className="eyebrow">Panel admina</p>
-        <h1>{tab === 'inbox' ? 'Skrzynka zgłoszeń' : 'Użytkownicy'}</h1>
+        <h1>{tab === 'inbox' ? 'Skrzynka zgłoszeń' : tab === 'users' ? 'Użytkownicy' : 'Statystyki'}</h1>
       </header>
       <div className="chips" role="tablist">
         <button role="tab" aria-selected={tab === 'inbox'} className={`chip${tab === 'inbox' ? ' selected' : ''}`} onClick={() => setTab('inbox')}>
@@ -315,8 +423,11 @@ export function AdminScreen() {
         <button role="tab" aria-selected={tab === 'users'} className={`chip${tab === 'users' ? ' selected' : ''}`} onClick={() => setTab('users')}>
           Użytkownicy
         </button>
+        <button role="tab" aria-selected={tab === 'stats'} className={`chip${tab === 'stats' ? ' selected' : ''}`} onClick={() => setTab('stats')}>
+          Statystyki
+        </button>
       </div>
-      {tab === 'inbox' ? <InboxTab /> : <UsersTab />}
+      {tab === 'inbox' ? <InboxTab /> : tab === 'users' ? <UsersTab /> : <StatsTab />}
     </main>
   );
 }

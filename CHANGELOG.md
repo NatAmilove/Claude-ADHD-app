@@ -3,6 +3,10 @@
 Dziennik wersji pisany prostym językiem. Najnowsza wersja jest na górze; to samo pokazuje aplikacja w „Moim panelu” (O aplikacji → Co nowego).
 Format: nagłówek `## numer · data`, pod nim punkty zaczynające się od `- `.
 
+## 0.3.4 · 14.12.2026
+- Panel admina: tabela użytkowników nie rozjeżdża się już na telefonie ani na węższych oknach – na wąskim ekranie każde konto to porządna karta, na szerokim zwykła tabela.
+- Panel admina: nowa zakładka „Statystyki” – z których modułów konta korzystają. Tylko liczby zbiorcze, bez treści.
+
 ## 0.3.3 · 14.12.2026
 - Dyktowanie: przy polu szybkiego zapisu (Dzisiaj i Skrzynka) jest mikrofon. Mów, a tekst sam się wpisze – potem wystarczy go zapisać. Działa w Chrome, Edge i Safari (także na telefonie), wymaga internetu i zgody na mikrofon.
 

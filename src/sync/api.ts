@@ -46,6 +46,14 @@ export interface AuthResult {
 }
 
 export type Role = 'admin' | 'user';
+
+/** Zbiorcze statystyki dla admina – tylko liczby, bez treści. */
+export interface AdminStats {
+  totals: { accounts: number; active7: number; active30: number };
+  /** Klucz to moduł (tasks, habits, dates…): konta z wpisami, liczba wpisów, konta z zapisem w 30 dni. */
+  modules: Record<string, { users: number; records: number; active30: number }>;
+  enabled: Record<string, number>;
+}
 export interface PublicUser {
   email: string;
   plan: string;
@@ -117,6 +125,7 @@ export const api = {
   sendFeedback: (token: string | undefined, kind: FeedbackKind, message: string, page: string) =>
     call<{ ok: true; id: number }>('POST', 'feedback', token, { kind, message, page }),
   myFeedback: (token: string) => call<{ items: FeedbackItem[] }>('GET', 'feedback', token),
+  adminStats: (token: string) => call<AdminStats>('GET', 'admin/stats', token),
   adminFeedback: (token: string) => call<{ items: FeedbackItem[] }>('GET', 'admin/feedback', token),
   setFeedback: (token: string, id: number, status: FeedbackStatus, reply?: string) =>
     call<{ ok: true }>('POST', 'admin/feedback', token, reply === undefined ? { id, status } : { id, status, reply }),

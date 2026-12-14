@@ -104,6 +104,58 @@ try {
             }
             respond(200, ['users' => $rows]);
 
+        case 'GET admin/stats':
+            // Same agregaty: ile kont korzysta z danego rodzaju wpisów. Bez treści, bez nowych pomiarów.
+            require_admin();
+            $pdo = db();
+            $totals = $pdo->query(
+                'SELECT (SELECT COUNT(*) FROM users) AS accounts,
+                        (SELECT COUNT(DISTINCT user_id) FROM tokens WHERE last_used_at >= NOW() - INTERVAL 7 DAY) AS active7,
+                        (SELECT COUNT(DISTINCT user_id) FROM tokens WHERE last_used_at >= NOW() - INTERVAL 30 DAY) AS active30'
+            );
+            $t = array_map('intval', $totals->fetch());
+
+            // Rodzaje wpisów zgrupowane w moduły; konto liczymy raz na moduł, nawet gdy ma kilka rodzajów.
+            $groups = [
+                'task' => 'tasks', 'day' => 'day', 'proj' => 'projects', 'time' => 'work',
+                'habit' => 'habits', 'hlog' => 'habits', 'idate' => 'dates', 'cal' => 'dates',
+                'thought' => 'think', 'wish' => 'wishlist', 'prayer' => 'prayer', 'grat' => 'gratitude',
+                'coll' => 'collections', 'citem' => 'collections', 'shop' => 'shopping', 'sitem' => 'shopping',
+                'pet' => 'companion',
+            ];
+            $since = gmdate('Y-m-d\TH:i:s', time() - 30 * 86400);
+            $rows = $pdo->prepare(
+                "SELECT user_id, kind, SUM(deleted = 0) AS records, MAX(CASE WHEN deleted = 0 THEN updated_at END) >= ? AS recent
+                 FROM records WHERE kind <> 'settings' GROUP BY user_id, kind"
+            );
+            $rows->execute([$since]);
+            $acc = [];
+            foreach ($rows->fetchAll() as $r) {
+                $g = $groups[$r['kind']] ?? null;
+                if ($g === null) continue;
+                $acc[$g] ??= ['users' => [], 'records' => 0, 'active' => []];
+                $acc[$g]['records'] += (int)$r['records'];
+                if ((int)$r['records'] > 0) $acc[$g]['users'][$r['user_id']] = true;
+                if ((int)$r['recent'] === 1) $acc[$g]['active'][$r['user_id']] = true;
+            }
+            $byKind = [];
+            foreach ($acc as $g => $v) {
+                $byKind[$g] = ['users' => count($v['users']), 'records' => $v['records'], 'active30' => count($v['active'])];
+            }
+
+            $enabled = [];
+            $set = $pdo->query("SELECT data FROM records WHERE kind = 'settings' AND deleted = 0");
+            foreach ($set as $r) {
+                $mods = json_decode((string)$r['data'], true)['modules'] ?? [];
+                if (!is_array($mods)) continue;
+                foreach ($mods as $id => $on) {
+                    if ($on === true && is_string($id) && preg_match('/^[a-z]{1,20}$/', $id)) {
+                        $enabled[$id] = ($enabled[$id] ?? 0) + 1;
+                    }
+                }
+            }
+            respond(200, ['totals' => $t, 'modules' => (object)$byKind, 'enabled' => (object)$enabled]);
+
         case 'POST admin/users/create':
             require_admin();
             $in = body();

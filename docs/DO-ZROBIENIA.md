@@ -4,18 +4,11 @@ Tu trafiają zgłoszone zmiany. Nic z tej listy nie jest realizowane, dopóki w�
 
 ## Czeka na decyzję
 
-### Zgłoszone 2026-12-14: statystyki modułów w panelu admina
-Cel: widzieć, z których modułów ludzie naprawdę korzystają, a które można uprościć albo usunąć.
-
-Propozycja (bez nowego śledzenia – liczone z danych, które już są na serwerze):
-- Nowa zakładka „Statystyki” w panelu admina. Dla każdego modułu: ile kont ma go **włączonego**, ile kont **coś w nim zapisało**, ile było **aktywnych w ostatnich 30 dniach** (zmiana w tym module) i ile jest wpisów łącznie.
-- Na górze: liczba kont, aktywne w 7 i 30 dniach.
-- Tylko liczby zbiorcze – bez treści wpisów i bez podglądu, kto co zapisał.
-- Ograniczenie: widać, gdzie ktoś coś **zapisuje**, ale nie to, co tylko **ogląda** (np. Kalendarz bez dodawania wpisów). Jeśli to będzie potrzebne, w drugim kroku można dodać anonimowy licznik otwarć ekranów (wymaga wtedy wzmianki w polityce prywatności).
-- Szacunek pracy: ok. pół dnia.
+(Nic nie czeka.)
 
 ## Wdrożone
 
+- 14.12.2026 – wersja 0.3.4: statystyki modułów w panelu admina i poprawiona tabela użytkowników. Szczegóły w `DECYZJE.md`.
 - 14.12.2026 – wersja 0.3.3: dyktowanie (mikrofon przy szybkim zapisie). Szczegóły w `DECYZJE.md`.
 - 14.12.2026 – wersja 0.3.2: zwykłe listy z odhaczaniem w Moich listach. Szczegóły w `DECYZJE.md`.
 - 11.12.2026 – wersja 0.3.1: nowa lista w Moich listach, własny obszar w Skrzynce, Ważne daty z najbliższych 30 dni, Ta-dam w widoku miesiąca. Szczegóły w `DECYZJE.md`.

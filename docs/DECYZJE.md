@@ -510,3 +510,15 @@ Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte 
 - Prywatność: mowę przetwarza dostawca przeglądarki (Chrome – Google, Safari – Apple). Do wpisania w przyszłej polityce prywatności.
 - Spokojne komunikaty: brak zgody na mikrofon, brak internetu, nic nie było słychać.
 - Notatki głosowe z nagraniem i porządkowaniem przez AI zostają pomysłem na płatny plan (`DO-ZROBIENIA.md`).
+
+## Wdrożone: wersja 0.3.4 – statystyki modułów i tabela użytkowników (14.12.2026)
+
+- [x] **Tabela użytkowników** w panelu admina: układ zależy od szerokości samej tabeli (container query), nie okna. Wcześniej przy oknach 720–1000 px kolumny się nie mieściły i e-mail łamał się po jednej literze. Teraz: wąsko karta (e-mail i rola u góry, Założone / Ostatnio / Wpisów w trzech równych kolumnach z podpisami, akcje na dole), szeroko klasyczna tabela.
+- [x] **Zakładka „Statystyki”** (endpoint `GET admin/stats`, tylko dla admina). Liczone z tego, co już jest na serwerze, bez nowego śledzenia:
+  - u góry: liczba kont, aktywne w 7 i 30 dniach (ostatnie użycie tokenu logowania);
+  - dla każdego modułu: ile kont ma w nim wpisy (pasek = odsetek wszystkich kont), ile kont coś w nim zmieniło w ostatnich 30 dniach, ile jest wpisów i – dla modułów z przełącznikiem – u ilu kont jest włączony;
+  - rodzaje wpisów zgrupowane w moduły (np. nawyki + odhaczenia = Nawyki), konto liczone raz na moduł;
+  - kolejność: najpierw moduły z największą liczbą aktywnych kont w 30 dniach.
+- Tylko liczby zbiorcze: bez treści i bez informacji, kto co zapisał.
+- Ograniczenie: widać zapisy, nie samo oglądanie. Anonimowy licznik otwarć ekranów – ewentualnie później, z wpisem w polityce prywatności.
+
