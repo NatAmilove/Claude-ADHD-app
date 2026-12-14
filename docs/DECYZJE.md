@@ -502,3 +502,11 @@ Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte 
 - W ustawieniach każdej kolekcji przełącznik „Zwykła lista z odhaczaniem (bez półek)”; działa w obie strony, pozycje zostają.
 - Zwykłe listy nie pokazują się w Kolekcjach (są w Moich listach). Odhaczenie nie trafia na listę ta-dam ani nie daje iskierek – tak jak zakupy.
 - Pomysł na później zapisany w `DO-ZROBIENIA.md`: notatki głosowe z zamianą na tekst (wariant darmowy i płatny).
+
+## Wdrożone: wersja 0.3.3 – dyktowanie (14.12.2026)
+
+- [x] **Mikrofon w szybkim zapisie** (Dzisiaj i Skrzynka): „Dyktuj” włącza rozpoznawanie mowy po polsku, tekst pojawia się w polu na bieżąco i dopisuje się do tego, co już tam było. Po zakończeniu wypowiedzi słuchanie samo się wyłącza; zapis dalej jednym kliknięciem (nic nie zapisuje się samo). Podczas słuchania przycisk jest wypełniony i delikatnie pulsuje (bez animacji przy ustawieniu „ogranicz ruch”).
+- Technika: Web Speech API przeglądarki, bez kosztów i bez nagrywania czegokolwiek po naszej stronie. Działa w Chrome, Edge, Safari (też iPhone); w Firefoksie przycisku po prostu nie ma.
+- Prywatność: mowę przetwarza dostawca przeglądarki (Chrome – Google, Safari – Apple). Do wpisania w przyszłej polityce prywatności.
+- Spokojne komunikaty: brak zgody na mikrofon, brak internetu, nic nie było słychać.
+- Notatki głosowe z nagraniem i porządkowaniem przez AI zostają pomysłem na płatny plan (`DO-ZROBIENIA.md`).

@@ -762,3 +762,12 @@ select.date-input { min-height: 42px; color: var(--text); }
 .area-new { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
 .new-list { display: flex; flex-direction: column; gap: 10px; }
 .new-list h2 { margin: 0; }
+
+/* Dyktowanie */
+.mic-btn { color: var(--muted); background: transparent; }
+.mic-btn.on { color: var(--accent-text); background: var(--accent); }
+.quick-add.listening { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mic-btn.on { animation: mic-pulse 1.6s ease-in-out infinite; }
+  @keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
+}

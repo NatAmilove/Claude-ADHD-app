@@ -3,6 +3,9 @@
 Dziennik wersji pisany prostym językiem. Najnowsza wersja jest na górze; to samo pokazuje aplikacja w „Moim panelu” (O aplikacji → Co nowego).
 Format: nagłówek `## numer · data`, pod nim punkty zaczynające się od `- `.
 
+## 0.3.3 · 14.12.2026
+- Dyktowanie: przy polu szybkiego zapisu (Dzisiaj i Skrzynka) jest mikrofon. Mów, a tekst sam się wpisze – potem wystarczy go zapisać. Działa w Chrome, Edge i Safari (także na telefonie), wymaga internetu i zgody na mikrofon.
+
 ## 0.3.2 · 14.12.2026
 - Własne listy z Moich list (np. Do spakowania) mają teraz zwykłe odhaczanie, jak lista zakupów: dopisz kilka rzeczy naraz po przecinku, odhacz, „Wyczyść odhaczone”. Bez półek i statusów.
 - Każdą kolekcję można w jej ustawieniach przełączyć na zwykłą listę z odhaczaniem (i z powrotem).
