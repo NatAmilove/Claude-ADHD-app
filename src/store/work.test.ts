@@ -127,3 +127,14 @@ describe('wersja i kopia zapasowa', () => {
     expect(backupToBundle({ foo: 1 })).toBeNull();
   });
 });
+
+describe('Co nowego: zmiany w panelu admina', () => {
+  it('ukrywa punkty o panelu admina przed zwykłymi kontami', async () => {
+    const { releasesFor } = await import('../data/changelog');
+    const list = parseChangelog('## 2.0 · x\n- Panel admina: statystyki\n## 1.9 · y\n- Nowa lista\n- Panel admina: tabela\n');
+    expect(releasesFor(true, list).map((r) => r.items.length)).toEqual([1, 2]);
+    const user = releasesFor(false, list);
+    expect(user.map((r) => r.version)).toEqual(['1.9']);
+    expect(user[0].items).toEqual(['Nowa lista']);
+  });
+});

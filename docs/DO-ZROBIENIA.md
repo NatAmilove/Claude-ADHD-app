@@ -8,6 +8,7 @@ Tu trafiają zgłoszone zmiany. Nic z tej listy nie jest realizowane, dopóki w�
 
 ## Wdrożone
 
+- 14.12.2026 – wersja 0.3.5: zmiany w panelu admina widoczne w „Co nowego” tylko dla administratorów. Szczegóły w `DECYZJE.md`.
 - 14.12.2026 – wersja 0.3.4: statystyki modułów w panelu admina i poprawiona tabela użytkowników. Szczegóły w `DECYZJE.md`.
 - 14.12.2026 – wersja 0.3.3: dyktowanie (mikrofon przy szybkim zapisie). Szczegóły w `DECYZJE.md`.
 - 14.12.2026 – wersja 0.3.2: zwykłe listy z odhaczaniem w Moich listach. Szczegóły w `DECYZJE.md`.

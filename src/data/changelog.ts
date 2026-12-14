@@ -24,6 +24,14 @@ export function parseChangelog(text: string): Release[] {
 
 export const RELEASES = parseChangelog(raw);
 
+/** Punkty o panelu admina widzą tylko administratorzy. Wersje bez innych zmian znikają z listy reszty osób. */
+export const isAdminItem = (item: string) => /^panel admina\b/i.test(item);
+
+export function releasesFor(isAdmin: boolean, list: Release[] = RELEASES): Release[] {
+  if (isAdmin) return list;
+  return list.map((r) => ({ ...r, items: r.items.filter((it) => !isAdminItem(it)) })).filter((r) => r.items.length > 0);
+}
+
 export const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
 export const BUILD_DATE = typeof __BUILD_DATE__ === 'string' ? __BUILD_DATE__ : '';
 

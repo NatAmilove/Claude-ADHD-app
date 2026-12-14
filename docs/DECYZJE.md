@@ -522,3 +522,9 @@ Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte 
 - Tylko liczby zbiorcze: bez treści i bez informacji, kto co zapisał.
 - Ograniczenie: widać zapisy, nie samo oglądanie. Anonimowy licznik otwarć ekranów – ewentualnie później, z wpisem w polityce prywatności.
 
+## Wdrożone: wersja 0.3.5 – „Co nowego” bez wpisów admina dla zwykłych kont (14.12.2026)
+
+- [x] Punkty w CHANGELOG.md zaczynające się od „Panel admina” widzą tylko administratorzy (karta na ekranie Dzisiaj i lista w Moim panelu).
+- [x] Jeśli wersja ma wyłącznie takie punkty, zwykłe konta nie dostają karty „Nowa wersja”, a ta wersja nie pojawia się na ich liście zmian.
+- Zasada dla kolejnych wpisów: każdą zmianę dotyczącą tylko panelu admina zaczynamy od „Panel admina:”.
+
