@@ -124,3 +124,20 @@ describe('informacja o przeniesieniu', () => {
     expect(text).toContain('obszary życia');
   });
 });
+
+describe('zwykłe listy z odhaczaniem', () => {
+  it('listy z „Nowa lista” 0.3.1 są zwykłe, kolekcje z półkami nie', async () => {
+    const { isSimple, toggleChecked, isChecked, newCollection } = await import('./collections');
+    const s = emptyData();
+    const old = { ...newCollection(s, 'custom', 'Do spakowania'), emoji: '📝' };
+    expect(isSimple(old)).toBe(true);
+    expect(isSimple(newCollection(s, 'custom', 'Filmy'))).toBe(false);
+    expect(isSimple(newCollection(s, 'books'))).toBe(false);
+    expect(isSimple({ ...old, simple: false })).toBe(false);
+    const item = { id: 'i', collectionId: old.id, title: 'Szczoteczka', shelf: 0, createdAt: '', updatedAt: '' };
+    const on = toggleChecked(old, item);
+    expect(isChecked(old, on)).toBe(true);
+    expect(on.doneAt).toBeUndefined();
+    expect(isChecked(old, toggleChecked(old, on))).toBe(false);
+  });
+});

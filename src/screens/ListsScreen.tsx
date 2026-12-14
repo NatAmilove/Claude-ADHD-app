@@ -3,7 +3,7 @@ import { BackBar } from '../components/BackBar';
 import { Icon } from '../components/Icon';
 import { href, navigate } from '../lib/router';
 import { plural } from '../lib/plural';
-import { newCollection, sortedCollections } from '../store/collections';
+import { isChecked, isSimple, newCollection, sortedCollections } from '../store/collections';
 import { allToBuyCount, newShop, shops, toBuyCount } from '../store/shopping';
 import { useStore } from '../store/StoreContext';
 import { useSync } from '../sync/SyncContext';
@@ -28,14 +28,14 @@ export function ListsScreen() {
       localStorage.setItem('spokojny-dzien:shop-view', shop.id);
       navigate({ name: 'shopping' });
     } else {
-      const c = { ...newCollection(state, 'custom', n), emoji: '📝' };
+      const c = { ...newCollection(state, 'custom', n), emoji: '📝', simple: true };
       dispatch({ type: 'upsert', entity: 'collections', record: c });
       navigate({ name: 'collection', id: c.id });
     }
   };
   const toBuy = allToBuyCount(state);
   const sharedShops = shops(state).filter((s) => sync.shared.some((l) => l.id === s.id)).length;
-  const collections = (state.collections ?? []).length;
+  const collections = (state.collections ?? []).filter((c) => !isSimple(c)).length;
   const waiting = (state.wishes ?? []).filter((w) => w.status === 'waiting').length;
 
   const rows = [
@@ -76,7 +76,12 @@ export function ListsScreen() {
       emoji: c.emoji ?? '✨',
       name: c.name,
       meta: (() => {
-        const n = (state.items ?? []).filter((i) => i.collectionId === c.id).length;
+        const its = (state.items ?? []).filter((i) => i.collectionId === c.id);
+        if (isSimple(c)) {
+          const left = its.filter((i) => !isChecked(c, i)).length;
+          return its.length === 0 ? 'pusta' : left === 0 ? 'wszystko odhaczone' : `${left} do odhaczenia`;
+        }
+        const n = its.length;
         return n === 0 ? 'pusta' : `${n} ${plural(n, ['pozycja', 'pozycje', 'pozycji'])}`;
       })(),
       href: href({ name: 'collection', id: c.id }),
@@ -123,7 +128,7 @@ export function ListsScreen() {
           <p className="muted small">
             {kind === 'shop'
               ? 'Osobna lista w Liście zakupów – do konkretnego sklepu. Można ją udostępnić bliskim.'
-              : 'Lista na cokolwiek: rzeczy do spakowania, filmy, przepisy, miejsca. Pozycje mają trzy etapy: na liście, w trakcie, zrobione.'}
+              : 'Lista na cokolwiek: rzeczy do spakowania, filmy, przepisy, miejsca. Zwykłe odhaczanie, jak na liście zakupów.'}
           </p>
           <div className="row gap">
             <button type="submit" className="btn primary small" disabled={!name.trim()}>

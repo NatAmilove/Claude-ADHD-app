@@ -3,6 +3,7 @@ import type { Route } from './router';
 import { navigate } from './router';
 import { navLayout } from '../components/BottomNav';
 import { isPlannedOn } from '../store/selectors';
+import { isSimple } from '../store/collections';
 
 export interface Parent {
   route: Route;
@@ -63,8 +64,10 @@ export function parentOf(route: Route, state: AppData, today: DateStr): Parent |
       return null;
     case 'join':
       return { route: { name: 'shopping' }, label: 'Lista zakupów' };
-    case 'collection':
-      return { route: { name: 'collections' }, label: 'Kolekcje' };
+    case 'collection': {
+      const c = (state.collections ?? []).find((x) => x.id === route.id);
+      return c && isSimple(c) ? { route: { name: 'lists' }, label: 'Moje listy' } : { route: { name: 'collections' }, label: 'Kolekcje' };
+    }
     case 'thought':
       return { route: { name: 'think' }, label: 'Do przemyślenia' };
   }

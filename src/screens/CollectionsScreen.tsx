@@ -4,14 +4,15 @@ import type { Collection, CollectionItem } from '../data/types';
 import { moduleOn } from '../data/modules';
 import { href, navigate } from '../lib/router';
 import { useStore } from '../store/StoreContext';
-import { TEMPLATES, doneShelf, itemsOf, newCollection, newItem, onShelf, sortedCollections } from '../store/collections';
+import { TEMPLATES, doneShelf, isChecked, isSimple, itemsOf, newCollection, newItem, onShelf, sortedCollections, toggleChecked } from '../store/collections';
 import { Icon } from '../components/Icon';
 import { ModuleOff } from '../components/ModuleOff';
 import { useToast } from '../components/Toast';
 
 export function CollectionsScreen() {
   const { state, dispatch } = useStore();
-  const colls = sortedCollections(state);
+  // Zwykłe listy z odhaczaniem są w Moich listach, tu tylko kolekcje z półkami.
+  const colls = sortedCollections(state).filter((c) => !isSimple(c));
   const [adding, setAdding] = useState(colls.length === 0);
 
   return (
@@ -106,6 +107,7 @@ export function CollectionScreen({ id }: { id: string }) {
       </main>
     );
   }
+  if (isSimple(c)) return <SimpleList c={c} />;
   const items = itemsOf(state, c.id);
   const onThis = items.filter((i) => i.shelf === shelf);
   const gifts = c.template === 'gifts';
@@ -214,6 +216,93 @@ export function CollectionScreen({ id }: { id: string }) {
             ),
           )}
         </div>
+      )}
+    </main>
+  );
+}
+
+/** Zwykła lista z odhaczaniem: dopisz, odhacz, wyczyść odhaczone. Bez półek. */
+function SimpleList({ c }: { c: Collection }) {
+  const { state, dispatch } = useStore();
+  const toast = useToast();
+  const [text, setText] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const [settings, setSettings] = useState(false);
+  const all = (state.items ?? []).filter((i) => i.collectionId === c.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const todo = all.filter((i) => !isChecked(c, i));
+  const done = all.filter((i) => isChecked(c, i));
+
+  const add = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Kilka naraz – po przecinku albo w osobnych liniach.
+    const names = text.split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+    for (const n of names) dispatch({ type: 'upsert', entity: 'items', record: newItem(c.id, n) });
+    setText('');
+  };
+  const clearDone = () => {
+    const removed = done;
+    for (const i of removed) dispatch({ type: 'remove', entity: 'items', id: i.id });
+    toast({
+      text: `Usunięte odhaczone: ${removed.length}.`,
+      actionLabel: 'Cofnij',
+      onAction: () => removed.forEach((i) => dispatch({ type: 'upsert', entity: 'items', record: { ...i, updatedAt: new Date().toISOString() } })),
+    });
+  };
+  const row = (item: CollectionItem) =>
+    open === item.id ? (
+      <ItemEditor key={item.id} c={c} item={item} onClose={() => setOpen(null)} />
+    ) : (
+      <div key={item.id} className={`task-row${isChecked(c, item) ? ' done' : ''}`}>
+        <button
+          className={`check${isChecked(c, item) ? ' checked' : ''}`}
+          aria-label={isChecked(c, item) ? `Odznacz: ${item.title}` : `Odhacz: ${item.title}`}
+          onClick={() => dispatch({ type: 'upsert', entity: 'items', record: toggleChecked(c, item) })}
+        />
+        <button className="task-main as-button" onClick={() => setOpen(item.id)} aria-label={`Edytuj: ${item.title}`}>
+          <span className="task-title">{item.title}</span>
+          {item.note && <span className="task-meta">{item.note}</span>}
+        </button>
+      </div>
+    );
+
+  return (
+    <main className="screen">
+      <BackBar>
+        <button className="icon-btn" aria-label="Ustawienia listy" onClick={() => setSettings(!settings)}>
+          <Icon name="edit" size={18} />
+        </button>
+      </BackBar>
+      <header className="screen-head">
+        <p className="eyebrow">Lista</p>
+        <h1>
+          {c.emoji} {c.name}
+        </h1>
+      </header>
+      {settings && <CollectionSettings c={c} onClose={() => setSettings(false)} />}
+
+      <form className="quick-add" onSubmit={add}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Dopisz – kilka naraz po przecinku" aria-label="Nowa pozycja" enterKeyHint="done" />
+        <button className="icon-btn primary" type="submit" aria-label="Dodaj" disabled={!text.trim()}>
+          <Icon name="plus" size={18} />
+        </button>
+      </form>
+
+      {todo.length === 0 ? (
+        <p className="empty">{all.length === 0 ? 'Lista jest pusta. Dopisz pierwszą rzecz.' : 'Wszystko odhaczone.'}</p>
+      ) : (
+        <div className="list">{todo.map(row)}</div>
+      )}
+
+      {done.length > 0 && (
+        <section className="section">
+          <div className="row between">
+            <h2 className="sub-head">Odhaczone ({done.length})</h2>
+            <button className="link-like small" onClick={clearDone}>
+              Wyczyść odhaczone
+            </button>
+          </div>
+          <div className="list">{done.map(row)}</div>
+        </section>
       )}
     </main>
   );
@@ -345,8 +434,13 @@ function CollectionSettings({ c, onClose }: { c: Collection; onClose: () => void
     <section className="card soft habit-form">
       <div className="row gap">
         <input className="text-input emoji-input" value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} aria-label="Ikonka" />
-        <input className="text-input grow" value={name} onChange={(e) => setName(e.target.value)} aria-label="Nazwa kolekcji" />
+        <input className="text-input grow" value={name} onChange={(e) => setName(e.target.value)} aria-label="Nazwa" />
       </div>
+      <label className="row gap small">
+        <input type="checkbox" checked={isSimple(c)} onChange={(e) => dispatch({ type: 'upsert', entity: 'collections', record: { ...c, simple: e.target.checked } })} />
+        Zwykła lista z odhaczaniem (bez półek)
+      </label>
+      {!isSimple(c) && <>
       <span className="field-label">Półki (ostatnia = skończone, trafia na listę ta-dam)</span>
       {shelves.map((s, i) => (
         <div key={i} className="row gap">
@@ -364,6 +458,7 @@ function CollectionSettings({ c, onClose }: { c: Collection; onClose: () => void
           <Icon name="plus" size={18} />
         </button>
       </div>
+      </>}
       <div className="row gap wrap-row">
         <button className="btn primary small" onClick={save}>
           Zapisz
@@ -374,7 +469,7 @@ function CollectionSettings({ c, onClose }: { c: Collection; onClose: () => void
       </div>
       {confirm ? (
         <div className="row gap wrap-row">
-          <span className="small">Usunąć kolekcję razem z pozycjami?</span>
+          <span className="small">Usunąć {isSimple(c) ? 'listę' : 'kolekcję'} razem z pozycjami?</span>
           <button className="btn ghost small" onClick={() => setConfirm(false)}>
             Zostaw
           </button>
@@ -382,7 +477,7 @@ function CollectionSettings({ c, onClose }: { c: Collection; onClose: () => void
             className="btn soft small"
             onClick={() => {
               dispatch({ type: 'remove', entity: 'collections', id: c.id });
-              navigate({ name: 'collections' });
+              navigate({ name: isSimple(c) ? 'lists' : 'collections' });
             }}
           >
             Usuń
@@ -390,7 +485,7 @@ function CollectionSettings({ c, onClose }: { c: Collection; onClose: () => void
         </div>
       ) : (
         <button className="link-like quiet-link small" onClick={() => setConfirm(true)}>
-          Usuń kolekcję
+          Usuń {isSimple(c) ? 'listę' : 'kolekcję'}
         </button>
       )}
     </section>

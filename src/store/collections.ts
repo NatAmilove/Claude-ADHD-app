@@ -31,6 +31,17 @@ export const itemsOf = (state: AppData, collectionId: string) =>
 
 export const doneShelf = (c: Collection) => c.shelves.length - 1;
 
+/** Zwykła lista z odhaczaniem. Listy z „Nowa lista” w wersji 0.3.1 (własne, z ikonką 📝) też takie są. */
+export const isSimple = (c: Collection) => c.simple ?? (c.template === 'custom' && c.emoji === '📝');
+
+/** Odhaczenie na zwykłej liście: bez daty zrobienia, więc nie zasypuje listy ta-dam ani iskierek. */
+export function toggleChecked(c: Collection, item: CollectionItem): CollectionItem {
+  const checked = item.shelf === doneShelf(c);
+  return { ...item, shelf: checked ? 0 : doneShelf(c), doneAt: undefined, updatedAt: new Date().toISOString() };
+}
+
+export const isChecked = (c: Collection, item: CollectionItem) => item.shelf === doneShelf(c);
+
 /** Przeniesienie na półkę. Ostatnia półka = skończone: pozycja trafia na listę ta-dam. */
 export function onShelf(c: Collection, item: CollectionItem, shelf: number): CollectionItem {
   const s = Math.max(0, Math.min(doneShelf(c), shelf));

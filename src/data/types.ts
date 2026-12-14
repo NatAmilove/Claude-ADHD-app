@@ -214,6 +214,8 @@ export interface Collection {
   emoji?: string;
   template: CollectionTemplate;
   shelves: string[];
+  /** Zwykła lista z odhaczaniem (zakupy, pakowanie) zamiast półek. */
+  simple?: boolean;
   order: number;
   createdAt: string;
   updatedAt: string;

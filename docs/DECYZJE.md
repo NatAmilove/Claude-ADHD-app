@@ -494,3 +494,11 @@ Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte 
 - [x] **Ważne daty w Kalendarzu.** „Niedługo” (w oknie przypomnienia, max 30 dni) i „W ciągu 30 dni”; pozostałe daty schowane pod „Zobacz więcej (N)”, z powrotem „Pokaż tylko najbliższe 30 dni”.
 - [x] **Ta-dam – widok miesiąca.** Kratki pokazują wybrany miesiąc kalendarzowy (strzałki: poprzedni / następny, do bieżącego). „Wszystko” → „Cały miesiąc”: lista dni z wybranego miesiąca. „Dziś” wraca do bieżącego miesiąca. Starsze wpisy dalej są – w poprzednich miesiącach.
 - Poprawka: nagłówki dni („Czwartek, 5 listopada”) – wielka litera tylko na początku.
+
+## Wdrożone: wersja 0.3.2 – zwykłe listy z odhaczaniem (14.12.2026)
+
+- [x] **Własne listy = odhaczanie, nie półki.** Lista z „Nowa lista” → „Własna lista” to zwykła lista z kółkami do odhaczenia, jak lista zakupów: pole „Dopisz – kilka naraz po przecinku”, nieodhaczone na górze (w kolejności dopisania), „Odhaczone (n)” niżej, „Wyczyść odhaczone” z „Cofnij”. Kliknięcie nazwy otwiera edycję (nazwa, notatka, link). Powrót prowadzi do Moich list.
+- Listy utworzone w 0.3.1 (własne, z ikonką 📝) od razu działają jako zwykłe – bez przepisywania danych. Nowe dostają pole `simple: true`.
+- W ustawieniach każdej kolekcji przełącznik „Zwykła lista z odhaczaniem (bez półek)”; działa w obie strony, pozycje zostają.
+- Zwykłe listy nie pokazują się w Kolekcjach (są w Moich listach). Odhaczenie nie trafia na listę ta-dam ani nie daje iskierek – tak jak zakupy.
+- Pomysł na później zapisany w `DO-ZROBIENIA.md`: notatki głosowe z zamianą na tekst (wariant darmowy i płatny).
