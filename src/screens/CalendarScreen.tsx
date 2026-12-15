@@ -88,7 +88,7 @@ export function CalendarScreen({ today }: { today: string }) {
       </header>
       <ModuleOff id="dates" name="Kalendarz" />
 
-      <CalQuickAdd today={today} onMore={(preset) => setForm({ preset })} />
+      <CalQuickAdd today={today} day={sel} onMore={(preset) => setForm({ preset })} />
 
       <div className="cal-layout">
         <MonthGrid month={month} today={today} sel={sel} onPick={setSel} />
@@ -324,10 +324,10 @@ function Upcoming({ today, onPick }: { today: DateStr; onPick: (d: DateStr) => v
 
 // ---------- Szybkie dodawanie ----------
 
-function CalQuickAdd({ today, onMore }: { today: DateStr; onMore: (preset: Partial<FormInit>) => void }) {
+function CalQuickAdd({ today, day, onMore }: { today: DateStr; day: DateStr; onMore: (preset: Partial<FormInit>) => void }) {
   const [text, setText] = useState('');
   const save = useSaveQuick(today);
-  const q = text.trim() ? parseCalendarQuick(text, today) : null;
+  const q = text.trim() ? parseCalendarQuick(text, today, day) : null;
   const ok = !!q?.title && (q.kind === 'task' ? true : !!q.date);
   const submit = () => {
     if (!q || !ok) return;
@@ -346,7 +346,7 @@ function CalQuickAdd({ today, onMore }: { today: DateStr; onMore: (preset: Parti
         <label className="sr-only" htmlFor="cal-q">
           Szybkie dodawanie do kalendarza
         </label>
-        <input id="cal-q" className="grow cal-q-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Np. Ortodonta jutro 16–16:45 · Urodziny Oli 14.03 · Rachunek 10. co miesiąc" autoComplete="off" />
+        <input id="cal-q" className="grow cal-q-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={day === today ? 'Np. Ortodonta jutro 16–16:45 · Urodziny Oli 14.03 · Rachunek 10. co miesiąc' : `Dodaj na ${shortDate(day)}, np. Fryzjer 12:00`} autoComplete="off" />
         <button className="btn primary small" type="submit" disabled={!ok}>
           Dodaj
         </button>

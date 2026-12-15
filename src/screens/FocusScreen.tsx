@@ -8,7 +8,10 @@ import { fmtElapsed } from '../store/work';
 
 const TIMER_OPTIONS = [5, 10, 15];
 
-type Phase = 'focus' | 'stopping' | 'finished';
+type Phase = 'focus' | 'stopping' | 'finished' | 'completed';
+
+/** Wyjście tam, skąd się przyszło (Dzisiaj, Skrzynka, zadanie). */
+const leave = () => (window.history.length > 1 ? window.history.back() : navigate({ name: 'today' }));
 
 /**
  * „Zacznij teraz”: tylko nazwa, jeden krok, czas i trzy przyciski.
@@ -66,10 +69,43 @@ export function FocusScreen({ id }: { id: string }) {
     setPhase('finished');
   };
 
+  /** X: wychodzi od razu. Działający czas zatrzymuje się i zapisuje przy zadaniu. */
+  const close = () => {
+    if (timer || sw) dispatch({ type: 'pause', id: task.id });
+    leave();
+  };
+
+  const completeTask = () => {
+    dispatch({ type: 'complete', id: task.id });
+    setPhase('completed');
+  };
+
   const saveAndLeave = () => {
     dispatch({ type: 'pause', id: task.id, note });
     navigate({ name: 'task', id: task.id });
   };
+
+  if (phase === 'completed') {
+    return (
+      <main className="screen focus centered">
+        <Icon name="check" size={32} className="accent" />
+        <h1>Zrobione</h1>
+        <p className="muted">„{task.title}” jest w Ta-dam. Dobra robota.</p>
+        <button className="btn primary block" onClick={() => navigate({ name: 'today' })}>
+          Wróć do Dzisiaj
+        </button>
+        <button
+          className="btn ghost block"
+          onClick={() => {
+            dispatch({ type: 'reopen', id: task.id });
+            setPhase('focus');
+          }}
+        >
+          Cofnij – jeszcze nie skończone
+        </button>
+      </main>
+    );
+  }
 
   if (phase === 'finished') {
     return (
@@ -128,7 +164,7 @@ export function FocusScreen({ id }: { id: string }) {
   return (
     <main className="screen focus">
       <div className="top-bar">
-        <button className="icon-btn" aria-label="Zamknij" onClick={() => setPhase('stopping')}>
+        <button className="icon-btn" aria-label="Zamknij" onClick={close}>
           <Icon name="close" />
         </button>
         {p.total > 0 && (
@@ -215,6 +251,9 @@ export function FocusScreen({ id }: { id: string }) {
             <Icon name="check" size={16} /> Krok zrobiony
           </button>
         )}
+        <button className={`btn ${timer || sw ? 'primary' : 'soft'} block`} onClick={completeTask}>
+          <Icon name="check" size={16} /> Zadanie skończone
+        </button>
         <button className="btn soft block" onClick={doneForToday}>
           Zrobione na dziś
         </button>

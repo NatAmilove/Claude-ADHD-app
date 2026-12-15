@@ -312,7 +312,12 @@ export interface QuickParse {
 const EVENT_WORDS = /(?<!\p{L})(spotkani|szkoleni|webinar|wizyt|dentyst|lekarz|ortodont|stomatolog|fryzjer|kosmetyczk|manicure|badani|rezonans|usg|terapi|terapeut|psycholog|psychiatr|fizjoterap|rehabilitac|weterynarz|kurs|koncert|wyjazd|urlop|zebrani|konferencj|warsztat|kino|teatr|mecz|rozmow)\p{L}*/iu;
 
 /** Rozpoznaje datę, godzinę, powtarzanie i rodzaj wpisu z jednej linijki. Zawsze pokazujemy podgląd przed zapisem. */
-export function parseCalendarQuick(text: string, today: DateStr): QuickParse {
+/**
+ * `day` – dzień zaznaczony w kalendarzu: na niego trafia wpis bez daty w tekście.
+ * Zadanie bez daty trafia na niego tylko wtedy, gdy to nie dziś (inaczej zostaje w Skrzynce bez dnia).
+ * „dziś”, „jutro”, „w piątek” dalej liczą się od prawdziwego dzisiaj.
+ */
+export function parseCalendarQuick(text: string, today: DateStr, day: DateStr = today): QuickParse {
   let rest = ` ${text.trim()} `;
   const take = (re: RegExp) => {
     const m = rest.match(re);
@@ -400,8 +405,8 @@ export function parseCalendarQuick(text: string, today: DateStr): QuickParse {
   else if (q.time && !EVENT_WORDS.test(rest) && /^\s*\p{L}+(ć|c)(?=\s)/u.test(rest)) q.kind = 'task';
   else if (q.time || EVENT_WORDS.test(rest)) q.kind = 'event';
   else q.kind = 'task';
-  if (q.repeat && !q.date) q.date = firstFrom(q.repeat, today);
-  if (!q.date && q.kind !== 'task') q.date = today;
+  if (q.repeat && !q.date) q.date = firstFrom(q.repeat, day);
+  if (!q.date && (q.kind !== 'task' || day !== today)) q.date = day;
 
   q.title = rest.replace(/\s+/g, ' ').trim().replace(/^[-–,:]\s*/, '');
   return q;

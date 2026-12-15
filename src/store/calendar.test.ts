@@ -153,3 +153,17 @@ describe('Wydarzenia z godzinami i planowanie czasu', () => {
     expect([i.time, i.endTime, blockLength(i)]).toEqual(['12:00', '12:45', 45]);
   });
 });
+
+describe('szybkie dodawanie na zaznaczony dzień', () => {
+  const T = '2026-12-14';
+  const SAT = '2026-12-19';
+  it('wpis bez daty trafia na zaznaczony dzień', () => {
+    expect(parseCalendarQuick('Fryzjer 12:00', T, SAT)).toMatchObject({ kind: 'event', date: SAT, time: '12:00' });
+    expect(parseCalendarQuick('Spakować się', T, SAT)).toMatchObject({ kind: 'task', date: SAT });
+  });
+  it('dziś, jutro i daty w tekście liczą się jak dotąd', () => {
+    expect(parseCalendarQuick('Fryzjer jutro 12:00', T, SAT).date).toBe('2026-12-15');
+    expect(parseCalendarQuick('Dentysta dziś 9:00', T, SAT).date).toBe(T);
+    expect(parseCalendarQuick('Spakować się', T, T).date).toBeUndefined();
+  });
+});

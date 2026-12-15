@@ -528,3 +528,11 @@ Propozycja z tablicy https://claude.ai/artifact/XqPZUvxztsJhCNQtDeatD4. Otwarte 
 - [x] Jeśli wersja ma wyłącznie takie punkty, zwykłe konta nie dostają karty „Nowa wersja”, a ta wersja nie pojawia się na ich liście zmian.
 - Zasada dla kolejnych wpisów: każdą zmianę dotyczącą tylko panelu admina zaczynamy od „Panel admina:”.
 
+## Wdrożone: wersja 0.3.6 – Zacznij teraz i Kalendarz (15.12.2026)
+
+- [x] **„Zadanie skończone”** na ekranie skupienia, zawsze widoczne. Zatrzymuje odliczanie lub stoper (czas zapisuje się przy zadaniu), oznacza zadanie jako zrobione (trafia do Ta-dam) i pokazuje ekran „Zrobione” z „Wróć do Dzisiaj” i „Cofnij – jeszcze nie skończone”. Niedokończone kroki zostają. Przycisk jest wyróżniony, gdy czas leci; przed startem jest spokojniejszy, żeby nie konkurował z „Zaczynam”.
+- [x] **X wychodzi od razu** – wraca tam, skąd się przyszło. Działający czas zatrzymuje się i zapisuje; jeśli nic nie było uruchomione, zadanie zostaje bez zmian. „Zatrzymaj i wróć później” z polem „Na czym stanęło?” zostaje na dole.
+- [x] **Kalendarz:** pole szybkiego dodawania bierze zaznaczony dzień jako domyślny, gdy w tekście nie ma daty („Fryzjer 12:00” przy zaznaczonej sobocie → sobota). „Dziś”, „jutro”, „w piątek” i daty w tekście liczą się jak dotąd od prawdziwego dzisiaj. Podpowiedź w polu pokazuje zaznaczony dzień.
+- Zadanie bez daty: gdy zaznaczony jest inny dzień niż dziś, trafia na ten dzień; przy zaznaczonym dniu dzisiejszym zostaje jak dotąd w Skrzynce bez dnia.
+- Przyczyna błędu: przycisk „Dodaj na ten dzień” działał poprawnie; na dziś zapisywało pole u góry (`parseCalendarQuick` przyjmował dziś jako domyślny dzień).
+

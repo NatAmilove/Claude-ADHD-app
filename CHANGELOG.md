@@ -3,6 +3,11 @@
 Dziennik wersji pisany prostym językiem. Najnowsza wersja jest na górze; to samo pokazuje aplikacja w „Moim panelu” (O aplikacji → Co nowego).
 Format: nagłówek `## numer · data`, pod nim punkty zaczynające się od `- `.
 
+## 0.3.6 · 15.12.2026
+- Zacznij teraz: nowy przycisk „Zadanie skończone” – kończy całe zadanie od razu, także w trakcie odliczania. Czas zapisuje się przy zadaniu, a gdyby to była pomyłka, jest „Cofnij”.
+- Zacznij teraz: krzyżyk od razu wychodzi z zadania, bez dodatkowego okna. Czas, który już minął, zostaje zapisany.
+- Kalendarz: gdy zaznaczysz dzień i wpiszesz coś w pole u góry bez daty, wpis trafia na zaznaczony dzień, a nie na dziś.
+
 ## 0.3.5 · 14.12.2026
 - Panel admina: zmiany dotyczące panelu admina w „Co nowego” widzą tylko administratorzy.
 
